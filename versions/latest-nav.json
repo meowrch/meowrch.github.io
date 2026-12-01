@@ -25,9 +25,9 @@
     },
     "items": [
       {
-        "label": "Tour",
+        "label": "Getting to know",
         "translations": {
-          "ru": "Тур"
+          "ru": "Знакомство"
         },
         "link": "/meowrch-base/tour/"
       },

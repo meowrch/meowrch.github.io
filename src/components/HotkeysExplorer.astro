@@ -26,16 +26,27 @@ const locale = segments[0] === 'ru' ? 'ru' : 'en';
 const t = labels[locale];
 
 const categoryLabels = {
+	en: {
+		Apps: 'Apps',
+		System: 'System',
+		Windows: 'Windows',
+		Workspaces: 'Workspaces',
+		'Media & hardware': 'Media',
+		'Hotkeys & help': 'Help',
+	},
 	ru: {
 		Apps: 'Приложения',
 		System: 'Система',
 		Windows: 'Окна',
-		Workspaces: 'Рабочие столы',
-		'Media & hardware': 'Медиа и железо',
-		'Hotkeys & help': 'Хоткеи и справка',
+		Workspaces: 'Столы',
+		'Media & hardware': 'Медиа',
+		'Hotkeys & help': 'Справка',
 	},
 };
 const categoryLabel = (category) => categoryLabels[locale]?.[category] ?? category;
+
+/** Split a note on backticks so paths render as inline code, not literal ticks. */
+const noteParts = (note) => note.split('`').map((text, index) => ({ text, code: index % 2 === 1 }));
 ---
 
 <hotkeys-explorer class="hotkeys-explorer" data-locale={locale}>
@@ -79,7 +90,10 @@ const categoryLabel = (category) => categoryLabels[locale]?.[category] ?? catego
 			<section class="hotkeys-explorer__panel" data-wm-panel={set.id} hidden={index !== 0}>
 				{set.note && (
 					<p class="hotkeys-explorer__note">
-						<strong>{t.note}:</strong> {set.note}
+						<strong>{t.note}:</strong>{' '}
+						{noteParts((locale === 'ru' ? set.noteRu : undefined) ?? set.note).map((part) =>
+							part.code ? <code>{part.text}</code> : part.text
+						)}
 					</p>
 				)}
 				{hotkeyCategories.map((category) => {
@@ -186,51 +200,71 @@ const categoryLabel = (category) => categoryLabels[locale]?.[category] ?? catego
 	hotkeys-explorer {
 		display: block;
 		margin: 1.5rem 0;
-		padding: 1rem;
+		padding: 0.875rem 1rem 1rem;
 		border: 1px solid var(--sl-color-gray-5);
-		border-radius: 0.75rem;
-		background: var(--sl-color-black);
+		border-radius: 0.5rem;
+		background: var(--sl-color-bg-nav);
 	}
 
 	.hotkeys-explorer__toolbar {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.75rem;
+		gap: 0.5rem 0.75rem;
 		align-items: center;
-		justify-content: space-between;
 	}
 
 	.hotkeys-explorer__tabs {
 		display: inline-flex;
-		padding: 0.25rem;
-		border-radius: 0.5rem;
-		background: var(--sl-color-gray-6);
+		flex-shrink: 0;
+		gap: 0.125rem;
+		padding: 0.125rem;
+		border-radius: 0.375rem;
+		background: var(--sl-color-black);
 	}
 
 	.hotkeys-explorer__tab {
 		border: 0;
 		background: transparent;
 		color: var(--sl-color-gray-2);
-		padding: 0.4rem 0.9rem;
-		border-radius: 0.375rem;
+		padding: 0.3rem 0.7rem;
+		border-radius: 0.25rem;
 		font: inherit;
+		font-size: var(--sl-text-sm);
+		line-height: 1.3;
 		cursor: pointer;
 	}
 
+	.hotkeys-explorer__tab:hover {
+		color: var(--sl-color-white);
+	}
+
 	.hotkeys-explorer__tab.is-active {
-		background: var(--sl-color-accent-low);
+		background: var(--sl-color-gray-5);
 		color: var(--sl-color-white);
 	}
 
 	.hotkeys-explorer__search {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		flex: 1 1 16rem;
-		padding: 0.4rem 0.75rem;
+		gap: 0.4rem;
+		flex: 1 1 13rem;
+		min-width: 0;
+		padding: 0.3rem 0.6rem;
 		border: 1px solid var(--sl-color-gray-5);
-		border-radius: 0.5rem;
-		color: var(--sl-color-gray-2);
+		border-radius: 0.375rem;
+		background: var(--sl-color-black);
+		color: var(--sl-color-gray-3);
+		font-size: var(--sl-text-sm);
+	}
+
+	.hotkeys-explorer__search:focus-within {
+		border-color: var(--sl-color-accent);
+	}
+
+	.hotkeys-explorer__search :global(svg) {
+		flex-shrink: 0;
+		width: 0.875rem;
+		height: 0.875rem;
 	}
 
 	.hotkeys-explorer__search input {
@@ -238,43 +272,65 @@ const categoryLabel = (category) => categoryLabels[locale]?.[category] ?? catego
 		background: transparent;
 		color: var(--sl-color-white);
 		width: 100%;
+		min-width: 0;
 		font: inherit;
+		font-size: var(--sl-text-sm);
 		outline: none;
 	}
 
 	.hotkeys-explorer__filters {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.375rem;
-		margin: 0.9rem 0 0.5rem;
+		gap: 0.3rem;
+		margin: 0.75rem 0 0.25rem;
 	}
 
 	.hotkeys-explorer__chip {
+		flex: 0 0 auto;
 		border: 1px solid var(--sl-color-gray-5);
 		background: transparent;
 		color: var(--sl-color-gray-2);
 		border-radius: 999px;
-		padding: 0.2rem 0.75rem;
+		padding: 0.1rem 0.55rem;
 		font: inherit;
-		font-size: var(--sl-text-sm);
+		font-size: var(--sl-text-xs);
+		line-height: 1.6;
 		cursor: pointer;
+		white-space: nowrap;
+	}
+
+	.hotkeys-explorer__chip:hover {
+		color: var(--sl-color-white);
+		border-color: var(--sl-color-gray-3);
 	}
 
 	.hotkeys-explorer__chip.is-active {
-		background: var(--sl-color-accent);
+		background: var(--sl-color-accent-low);
 		border-color: var(--sl-color-accent);
-		color: var(--sl-color-text-invert);
+		color: var(--sl-color-white);
 	}
 
 	.hotkeys-explorer__note {
-		font-size: var(--sl-text-sm);
+		font-size: var(--sl-text-xs);
+		line-height: 1.6;
 		color: var(--sl-color-gray-2);
-		margin: 0.5rem 0 0;
+		margin: 0.75rem 0 0;
+	}
+
+	.hotkeys-explorer__note code {
+		font-size: 0.95em;
+		padding: 0.05rem 0.25rem;
+		border-radius: 0.2rem;
+		background: var(--sl-color-black);
 	}
 
 	.hotkeys-explorer__group h3 {
-		font-size: var(--sl-text-h4);
-		margin: 1.25rem 0 0.5rem;
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--sl-color-gray-2);
+		margin: 1.25rem 0 0.4rem;
 	}
 
 	.hotkeys-explorer ul {
@@ -282,49 +338,55 @@ const categoryLabel = (category) => categoryLabels[locale]?.[category] ?? catego
 		padding: 0;
 		margin: 0;
 		display: grid;
-		gap: 0.25rem;
+		gap: 0;
 	}
 
 	.hotkeys-explorer li {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.35rem 0.5rem;
-		border-radius: 0.375rem;
+		gap: 0.5rem 0.75rem;
+		padding: 0.3rem 0.25rem;
+		border-bottom: 1px solid var(--sl-color-gray-6);
 	}
 
-	.hotkeys-explorer li:nth-child(odd) {
-		background: var(--sl-color-gray-6);
+	.hotkeys-explorer li:last-child {
+		border-bottom: 0;
 	}
 
 	.hotkeys-explorer__keys {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
-		min-width: 9.5rem;
+		gap: 0.2rem;
+		flex: 0 0 auto;
+		min-width: 8.5rem;
 	}
 
 	.hotkeys-explorer kbd {
-		font-size: var(--sl-text-xs);
-		padding: 0.1rem 0.4rem;
-		border-radius: 0.25rem;
+		font-family: var(--__sl-font-mono, var(--__sl-font));
+		font-size: 0.7rem;
+		line-height: 1.2;
+		padding: 0.1rem 0.3rem;
+		border-radius: 0.2rem;
 		border: 1px solid var(--sl-color-gray-4);
-		background: var(--sl-color-bg-nav);
-		box-shadow: 0 1px 0 var(--sl-color-gray-4);
+		background: var(--sl-color-black);
+		color: var(--sl-color-gray-1);
 	}
 
 	.hotkeys-explorer__plus {
-		color: var(--sl-color-gray-3);
-		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-4);
+		font-size: 0.65rem;
 	}
 
 	.hotkeys-explorer__label {
-		flex: 1 1 12rem;
+		flex: 1 1 14rem;
+		font-size: var(--sl-text-sm);
+		line-height: 1.45;
 	}
 
 	.hotkeys-explorer__empty {
 		margin-top: 1rem;
+		font-size: var(--sl-text-sm);
 		color: var(--sl-color-gray-2);
 	}
 </style>

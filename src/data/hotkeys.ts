@@ -18,6 +18,7 @@ export type HotkeySet = {
 	id: 'hyprland' | 'bspwm';
 	label: string;
 	note?: string;
+	noteRu?: string;
 	entries: HotkeyEntry[];
 };
 
@@ -35,6 +36,8 @@ export const hotkeySets: HotkeySet[] = [
 		id: 'hyprland',
 		label: 'Hyprland',
 		note: 'Defaults live in `~/.config/hypr/default/keybindings.lua`, the six app shortcuts in `~/.config/hypr/userprefs.lua`. The Mewline island keys (`Super + Alt + …`) are not part of the shipped config.',
+		noteRu:
+			'Привязки лежат в `~/.config/hypr/default/keybindings.lua`, шесть приложений — в `~/.config/hypr/userprefs.lua`. Клавиш островка Mewline (`Super + Alt + …`) в поставляемом конфиге нет.',
 		entries: [
 			{ keys: ['Super', 'Return'], label: 'Terminal (kitty)', labelRu: 'Терминал (kitty)', category: 'Apps' },
 			{ keys: ['Super', 'E'], label: 'File manager (Nemo)', labelRu: 'Файловый менеджер (Nemo)', category: 'Apps' },
@@ -104,6 +107,8 @@ export const hotkeySets: HotkeySet[] = [
 		id: 'bspwm',
 		label: 'BSPWM',
 		note: 'Binds live in `~/.config/bspwm/sxhkdrc`. In 4.1.1 `Super + Shift + ←/↑/→/↓` is declared twice — once as a swap and once as a resize — and sxhkd keeps the first grab, so the arrows swap windows and the resize block never fires. The `alt + shift` line is declared too, but sxhkd has no key to grab there, so the layout switch does not work through it.',
+		noteRu:
+			'Привязки лежат в `~/.config/bspwm/sxhkdrc`. В 4.1.1 `Super + Shift + ←/↑/→/↓` объявлен дважды — как swap и как resize — sxhkd берёт первое совпадение, поэтому стрелки меняют окна, а блок resize не срабатывает. Строка `alt + shift` тоже объявлена, но захватывать там нечего, поэтому переключение раскладки через неё не работает.',
 		entries: [
 			{ keys: ['Super', 'Return'], label: 'Terminal (kitty)', labelRu: 'Терминал (kitty)', category: 'Apps' },
 			{ keys: ['Super', 'E'], label: 'File manager (Nemo)', labelRu: 'Файловый менеджер (Nemo)', category: 'Apps' },
