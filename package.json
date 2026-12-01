@@ -17,6 +17,7 @@
     "astro": "astro",
     "dev:home": "node scripts/mirror.mjs dev",
     "build:home": "node scripts/mirror.mjs build",
+    "serve": "node scripts/serve.mjs",
     "deploy": "npm run build && gh-pages -d dist -r https://github.com/meowrch/meowrch.github.io.git"
   },
   "dependencies": {
