@@ -56,16 +56,19 @@ git push origin docs/3.0
 
 ## Поправить страницу в старой версии
 
-Скопируйте файл из архива в соответствующее место `versions/<v>/content/` и правьте копию:
+Скопируйте **уже сгенерированную** страницу из `src/content/docs/<locale>/<v>/` в `versions/<v>/content/` и правьте копию:
 
 ```bash
 # Пример: поправить установку в 3.0
+npm run version:sync          # чтобы архив был на диске
 mkdir -p versions/3.0/content/en/3.0/installation
-git show docs/3.0:src/content/docs/en/installation/builder.mdx \
-  > versions/3.0/content/en/3.0/installation/builder.mdx
+cp src/content/docs/en/3.0/installation/builder.mdx \
+   versions/3.0/content/en/3.0/installation/builder.mdx
 $EDITOR versions/3.0/content/en/3.0/installation/builder.mdx
 npm run version:sync
 ```
+
+Копировать нужно именно сгенерированный файл: в нём уже поправлены относительные импорты (`../../`) и ссылки (`/en/3.0/...`) под более глубокое расположение. Оверрайды накладываются как есть, без повторных преобразований.
 
 Путь внутри `content/` повторяет путь в `src/content/docs/`, включая версию.
 
