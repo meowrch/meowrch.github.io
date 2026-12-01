@@ -87,3 +87,49 @@ hyprctl reload
 <Aside type="caution" title="Migrating an old config">
 A `hyprland.conf` from 3.x will not be read by 4.x. Move the settings you care about into `userprefs.lua` using the `hl.config` / `hl.bind` API — see [Hotkey syntax](/en/meowrch-base/hotkeys/syntax/).
 </Aside>
+
+## How to tell the config took effect
+
+After `Ctrl + Shift + R` (or `hyprctl reload`), check what actually loaded. Parse errors from a reload started by the hotkey end up in Hyprland's log rather than in a terminal, so the first two commands below are the reliable ones:
+
+```bash
+# Any Lua syntax or API errors?
+hyprctl configerrors
+
+# Did the keybinding load?
+hyprctl binds | grep -i "my description"
+
+# Did the option change?
+hyprctl getoption input:kb_layout
+```
+
+`hyprctl configerrors` should print nothing. `hyprctl binds` reads the live keymap, so a binding appears only if `userprefs.lua` actually loaded. `hyprctl getoption` returns the value after every override. If one of the `require(...)` lines at the top of `userprefs.lua` fails, Hyprland reports the error and the settings after that point are not applied.
+
+## If the session does not start
+
+The screen flickers back to SDDM, or you land in a TTY. Switch to a free TTY with `Ctrl + Alt + F3`, log in, and read the log before changing anything:
+
+```bash
+# Session-level errors of this boot
+journalctl -b -p err
+
+# Login manager
+journalctl -b -u sddm
+
+# Hyprland's own log
+tail -n 100 "$XDG_RUNTIME_DIR"/hypr/*/hyprland.log
+```
+
+Most startup failures come from `userprefs.lua`: a typo in `hl.bind`, a `require` of a file that no longer exists, or a removed module. Return the file to the stock version from the repository you installed from — adjust the path if you cloned it somewhere else:
+
+```bash
+cp ~/meowrch/home/.config/hypr/userprefs.lua ~/.config/hypr/userprefs.lua
+```
+
+If the clone is gone, a minimal `userprefs.lua` that still lets the session start is one line:
+
+```lua
+require("workflows/default")
+```
+
+Save your edited file before restoring (`cp ~/.config/hypr/userprefs.lua ~/.config/hypr/userprefs.lua.broken`) so you can compare it with the stock one afterwards. If backups were enabled during installation, the installer's previous copy is in `backup/` inside the cloned repository.

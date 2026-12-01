@@ -38,6 +38,7 @@ Arch Linux, Hyprland, BSPWM, dotfiles, ricing, customization, optimization, trou
 /en/meowrch-base/hotkeys/syntax/
 /en/meowrch-base/sessions/bspwm/
 /en/meowrch-base/sessions/hyprland/
+/en/meowrch-base/tour/
 /en/meowrch-base/xdg/
 /en/optimization/
 /en/optimization/performance-advantages/
@@ -77,6 +78,7 @@ Arch Linux, Hyprland, BSPWM, dotfiles, ricing, customization, optimization, trou
 /ru/meowrch-base/hotkeys/syntax/
 /ru/meowrch-base/sessions/bspwm/
 /ru/meowrch-base/sessions/hyprland/
+/ru/meowrch-base/tour/
 /ru/meowrch-base/xdg/
 /ru/optimization/
 /ru/optimization/performance-advantages/

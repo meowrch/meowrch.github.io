@@ -38,7 +38,7 @@ const categoryLabels = {
 const categoryLabel = (category) => categoryLabels[locale]?.[category] ?? category;
 ---
 
-<div class="hotkeys-explorer" data-hotkeys data-locale={locale}>
+<hotkeys-explorer class="hotkeys-explorer" data-locale={locale}>
 	<div class="hotkeys-explorer__toolbar">
 		<div class="hotkeys-explorer__tabs" role="tablist">
 			{
@@ -90,7 +90,7 @@ const categoryLabel = (category) => categoryLabels[locale]?.[category] ?? catego
 							<h3>{categoryLabel(category)}</h3>
 							<ul>
 								{entries.map((entry) => (
-									<li data-hotkey-row data-search={[entry.label, entry.keys.join(' '), category].join(' ').toLowerCase()}>
+									<li data-hotkey-row data-search={[entry.label, entry.labelRu ?? '', entry.keys.join(' '), category].join(' ').toLowerCase()}>
 										<span class="hotkeys-explorer__keys">
 											{entry.keys.map((key, keyIndex) => (
 												<>
@@ -99,7 +99,7 @@ const categoryLabel = (category) => categoryLabels[locale]?.[category] ?? catego
 												</>
 											))}
 										</span>
-										<span class="hotkeys-explorer__label">{entry.label}</span>
+										<span class="hotkeys-explorer__label">{locale === 'ru' ? (entry.labelRu ?? entry.label) : entry.label}</span>
 									</li>
 								))}
 							</ul>
@@ -112,7 +112,7 @@ const categoryLabel = (category) => categoryLabels[locale]?.[category] ?? catego
 			</section>
 		))
 	}
-</div>
+</hotkeys-explorer>
 
 <script>
 	class HotkeysExplorer extends HTMLElement {
@@ -183,7 +183,7 @@ const categoryLabel = (category) => categoryLabels[locale]?.[category] ?? catego
 </script>
 
 <style>
-	.hotkeys-explorer {
+	hotkeys-explorer {
 		display: block;
 		margin: 1.5rem 0;
 		padding: 1rem;

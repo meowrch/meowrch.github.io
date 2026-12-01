@@ -25,6 +25,13 @@
     },
     "items": [
       {
+        "label": "Tour",
+        "translations": {
+          "ru": "Тур"
+        },
+        "link": "/meowrch-base/tour/"
+      },
+      {
         "label": "XDG & Environment",
         "translations": {
           "ru": "XDG & Environment"

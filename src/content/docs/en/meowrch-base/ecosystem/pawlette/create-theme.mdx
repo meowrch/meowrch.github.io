@@ -1,13 +1,15 @@
 ---
 title: Creating Your Own Theme
-description: How to build a static Pawlette theme and write your own .pawlette templates in Meowrch 4.x
+description: Build a static Pawlette theme and write .pawlette templates in Meowrch 4.1.1 — a step-by-step walkthrough and the errors you are likely to hit
 sidebar:
   order: 2
 ---
 
 import { Steps, Aside, FileTree } from '@astrojs/starlight/components';
 
-A Pawlette theme is just two TOML files. Templates are plain config files with `{{token}}` placeholders.
+A Pawlette theme is a folder with `colors.toml` and, optionally, `meta.toml` and `logo.png`. Templates are ordinary config files with `{{token}}` placeholders. Nothing is compiled: the theme is read at the moment you apply it, the templates are rendered in place, and plugins reload the applications.
+
+If you just want to use someone else's theme, the short path is on [What is Pawlette?](/en/meowrch-base/ecosystem/pawlette/pawlette/). This page is for building one.
 
 ## Theme structure
 
@@ -17,16 +19,23 @@ A Pawlette theme is just two TOML files. Templates are plain config files with `
   - my-theme/
     - colors.toml
     - meta.toml
+    - logo.png
 
 </FileTree>
 
+`colors.toml` is the only required file. `meta.toml` adds the name, author and description shown by theme tooling. `logo.png` becomes the icon in the `Super + T` menu; without it the menu falls back to `~/.local/share/meowrch/assets/default-theme-logo.png`.
+
+## I want my own theme: step by step
+
 <Steps>
 
-1. **Create the directory**
+1. **Create the folder**
 
    ```bash
    mkdir -p ~/.local/share/pawlette/themes/my-theme
    ```
+
+   The folder name is the identifier you pass to `pawlette apply theme`, so keep it short and without spaces. `my-theme` here, `pawlette apply theme my-theme` later.
 
 2. **Describe the theme in `meta.toml`**
 
@@ -39,7 +48,18 @@ A Pawlette theme is just two TOML files. Templates are plain config files with `
    source      = "https://example.com"
    ```
 
-3. **Define the palette in `colors.toml`**
+   All keys are informational — Pawlette does not validate them and will apply the theme even with an empty file.
+
+3. **Copy a palette as a starting point**
+
+   ```bash
+   cp ~/.local/share/pawlette/themes/catppuccin-mocha/colors.toml \
+      ~/.local/share/pawlette/themes/my-theme/colors.toml
+   ```
+
+   Starting from a working file is safer than writing 35 values from scratch: if a single one is missing, Pawlette refuses to load the theme.
+
+4. **Edit `colors.toml`**
 
    ```toml
    [colors]
@@ -59,9 +79,15 @@ A Pawlette theme is just two TOML files. Templates are plain config files with `
    ansi_color0           = "#1e1e2e"
    ansi_color1           = "#f38ba8"
    # … ansi_color2 … ansi_color15
+   color_red             = "#f38ba8"
+   color_green           = "#a6e3a1"
+   color_yellow          = "#f9e2af"
+   color_blue            = "#89b4fa"
+   color_cyan            = "#94e2d5"
+   color_magenta         = "#cba6f7"
    ```
 
-   Variants are optional sections:
+   Variants are optional sections that override individual roles:
 
    ```toml
    [variants.blue]
@@ -69,17 +95,35 @@ A Pawlette theme is just two TOML files. Templates are plain config files with `
    color_secondary = "#74c7ec"
    ```
 
-4. **Apply it**
+   A variant may override any palette field, but not invent new ones.
+
+5. **Check that Pawlette sees the theme**
+
+   ```bash
+   pawlette list
+   ```
+
+   In the output your theme will appear, and its variants in parentheses: `my-theme (blue)`. If you started from the Catppuccin file, its `[variants.*]` sections were copied along with the colors — remove or rename them, otherwise all 14 Catppuccin variants will be listed under your theme.
+
+6. **Apply it**
 
    ```bash
    pawlette apply theme my-theme
    pawlette apply theme my-theme --variant blue
    ```
 
+   Templates are re-rendered and plugins run, so the whole desktop should change right away.
+
+7. **Add a logo (optional)**
+
+   Drop a square PNG into the folder as `logo.png`. The `Super + T` menu picks it up on the next open.
+
 </Steps>
 
-<Aside type="note" title="Semantic colors">
-You do not need to define `color_red`, `color_green` and the other semantic roles: Pawlette derives them at fixed hues from the primary color, so errors stay red and git diffs stay readable.
+<Aside type="caution" title="All 35 colors are required">
+A static theme must define the 13 UI roles, the 16 ANSI colors and the 6 semantic colors. If one is missing, `pawlette apply theme` fails with `Theme 'my-theme' is missing required fields: …` and lists exactly what to add. The semantic six are generated only when the palette comes from an image or a hex color — a hand-written theme has to provide them.
+
+Choose semantic colors by meaning, not by palette: `color_red` is used for errors and deletions, `color_green` for success and additions. Copying the ANSI values is fine, as the bundled Catppuccin theme does.
 </Aside>
 
 ## Writing templates
@@ -120,6 +164,22 @@ pawlette render
 {{color_primary | darken 15 | strip}}    → 9e7ec5
 ```
 
+## If something went wrong
+
+**The template did not re-render.** Pawlette only scans `~/.config` and only files ending in `.pawlette`. Confirm the file is there and run `pawlette render --dry-run`: it reports how many templates it would write, `Rendered N template(s)`, without touching them. To get the paths, use `pawlette apply theme <name> --dry-run` — it logs `(dry-run) Would write:` with the full list. If either command prints `No cached palette at …`, apply any palette first.
+
+**The theme does not appear in `pawlette list`.** The folder must be directly under `~/.local/share/pawlette/themes/` and must contain `colors.toml`. A nested folder like `themes/pack/my-theme/` is not found.
+
+**`Theme 'my-theme' is missing required fields: …`.** One or more of the 35 roles is absent. The message lists them; add them under `[colors]`.
+
+**`Theme 'my-theme' has no variant 'blue'. Available: none`.** The `[variants.blue]` section is missing or misspelled. Variant names are case-sensitive.
+
+**`Variant 'blue' of theme 'my-theme' overrides unknown fields: …`.** A variant contains a key that is not a palette role — usually a typo such as `color_prmary`. Fix the key name.
+
+**The theme applied but one application kept its old colors.** That application is reloaded by a plugin. Check the end of the `pawlette apply` output for `Failed plugins: …`; a plugin whose program is not running exits non-zero, which is normal. If the program is running, run the plugin by hand to see its error.
+
+**The theme applied, but after a reboot the colors are different.** Dynamic theming is on, and it rebuilt the palette from the wallpaper at login. Turn it off in `Super + T` or remove the flag: `echo 0 > ~/.local/state/meowrch/dynamic_theme`.
+
 ## Shipping a theme
 
-To share a theme, publish a repository with the same `colors.toml` + `meta.toml` layout. Users copy the folder into `~/.local/share/pawlette/themes/` and run `pawlette apply theme <name>`.
+To share a theme, publish a repository with the same `colors.toml` + `meta.toml` layout. Users copy the folder into `~/.local/share/pawlette/themes/` and run `pawlette apply theme <name>`. Include all 35 colors and, if you use variants, list them in the README — that is what users will type after `--variant`.
