@@ -64,6 +64,11 @@ console.log(`[mirror] ${MIRROR_ROOT}`);
 const child = spawn(
 	path.join(MIRROR_ROOT, 'node_modules', '.bin', 'astro'),
 	[command, ...passthrough],
-	{ cwd: MIRROR_ROOT, stdio: 'inherit' }
+	{
+		cwd: MIRROR_ROOT,
+		stdio: 'inherit',
+		// The mirror has no `.git`; point the version scripts at the source repo.
+		env: { ...process.env, WIKI_GIT_DIR: path.join(ROOT, '.git') },
+	}
 );
 child.on('exit', (code) => process.exit(code ?? 0));
