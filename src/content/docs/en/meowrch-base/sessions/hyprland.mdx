@@ -1,0 +1,89 @@
+---
+title: Hyprland configuration model
+description: How the Hyprland config is organised in Meowrch 4.x — hyprland.lua, default modules and userprefs
+sidebar:
+  order: 4
+---
+
+import { Aside, FileTree } from '@astrojs/starlight/components';
+
+Since 4.x Meowrch's Hyprland configuration is written in **Lua** instead of `hyprland.conf`. The entry point loads a set of modules; your personal changes go into a separate file that is loaded last, so updates never fight with your edits.
+
+## Layout
+
+<FileTree>
+
+- ~/.config/hypr/
+  - hyprland.lua
+  - userprefs.lua
+  - default/
+    - autostart.lua
+    - monitors.lua
+    - input.lua
+    - keybindings.lua
+    - windowrules.lua
+    - appearance.lua
+    - general.lua
+    - gpu-env.lua
+  - workflows/
+    - default.lua
+    - gaming.lua
+    - powersaver.lua
+  - shaders/
+  - hypridle.conf
+  - hyprlock.conf
+
+</FileTree>
+
+## Entry point
+
+`hyprland.lua` sets the session environment and requires the modules:
+
+```lua
+require("default/autostart")
+require("default/monitors")
+require("default/input")
+require("default/keybindings")
+require("default/windowrules")
+require("default/appearance")
+require("default/general")
+require("userprefs")
+```
+
+## Personal overrides
+
+Put your changes in `~/.config/hypr/userprefs.lua`. The file already contains commented examples:
+
+```lua
+hl.config({
+	input = {
+		touchpad = {
+			natural_scroll = false,
+		},
+	},
+})
+
+hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty"), { description = "Open terminal" })
+```
+
+<Aside type="tip" title="Workflows">
+`userprefs.lua` selects one workload profile from `workflows/`: `default.lua`, `gaming.lua` (performance tuned for games) or `powersaver.lua`. Switch by changing the `require("workflows/…")` line.
+</Aside>
+
+## Startup
+
+`default/autostart.lua` launches the session services through `uwsm-launcher.sh`: Polkit agent, SwayNC, Hypridle, the `awww` daemon, `udiskie`, clipboard history, the status bar (`toggle-bar.sh --start`), the Meowrch UWSM service and the current wallpaper.
+
+## Applying changes
+
+```bash
+# Reload Hyprland itself
+hyprctl reload
+
+# Or use the hotkey
+# Ctrl + Shift + R
+```
+
+<Aside type="caution" title="Migrating an old config">
+A `hyprland.conf` from 3.x will not be read by 4.x. Move the settings you care about into `userprefs.lua` using the `hl.config` / `hl.bind` API — see [Hotkey syntax](/en/meowrch-base/hotkeys/syntax/).
+</Aside>

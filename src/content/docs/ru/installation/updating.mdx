@@ -1,0 +1,62 @@
+---
+title: Обновление Meowrch
+description: Как обновить Meowrch 4.x — update-meowrch, таймер проверки обновлений и миграции между релизами
+sidebar:
+  order: 3
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+В Meowrch есть небольшая утилита обновления (`update-meowrch`, входит в `meowrch-tools`). Она сравнивает установленную версию с последним релизом на GitHub и запускает подходящую миграцию, если она существует.
+
+## Проверка обновлений
+
+```bash
+update-meowrch
+```
+
+Команда:
+
+1. читает версию из `/usr/local/share/meowrch/users/$USER/version`
+2. запрашивает у GitHub список релизов и берёт самый новый тег
+3. ищет файл миграции (`migrate_to_<версия>.py` или вариант `_light`), приложенный к релизу
+4. скачивает и запускает его либо сообщает, что миграция не нужна
+
+<Aside type="caution" title="Не обновляйтесь из сломанной установки">
+Если существует `/usr/local/share/meowrch/users/$USER/.installing`, значит прошлый запуск прервался. Завершите установку или переустановите Meowrch — в таком состоянии `update-meowrch` откажется продолжать.
+</Aside>
+
+## Автоматические проверки
+
+`meowrch-update-checker` устанавливается как systemd-таймер для каждого пользователя. Он запускает `update-meowrch` в контексте пользовательской сессии (с `DISPLAY`/`WAYLAND_DISPLAY`) и показывает уведомление, когда доступен новый релиз.
+
+```bash
+# Статус таймера
+systemctl status 'meowrch-update-checker@*.timer'
+
+# Запустить проверку вручную для своего пользователя
+sudo systemctl start "meowrch-update-checker@$USER.service"
+```
+
+## Обновление пакетов
+
+Миграции обрабатывают только специфичные для Meowrch изменения. Системные пакеты обновляются обычными средствами:
+
+```bash
+# pacman + AUR-помощник (yay или paru)
+yay -Syu
+```
+
+<Aside type="tip" title="Бэкап перед крупным релизом">
+Перед мажорным обновлением (например, 3.x → 4.x) сделайте бэкап, как предлагает Builder при установке:
+
+```bash
+mkdir -p ~/meowrch-backup
+cp -a ~/.config ~/meowrch-backup/
+cp -a ~/.local/share/wallpapers ~/meowrch-backup/
+```
+</Aside>
+
+## Переход с 3.x
+
+Список несовместимостей (Pawlette 1 → 2, менеджер драйверов, `swww` → `awww`, Lua-конфиг Hyprland, клавиши Mewline) — в статье [Переход с 3.x](/ru/installation/upgrade-from-3x/).

@@ -1,52 +1,87 @@
 ---
 title: Темы
-description: Базовые действия с темами в Meowrch
+description: Как устроены темы в Meowrch 4.x с Pawlette 2.0 — палитра из картинки, hex-цвета или готовой темы
 sidebar:
   order: 2
 ---
 
-Темы в Meowrch управляются через **Pawlette** — менеджер тем, который устанавливает и применяет конфиги, обои, иконки и прочие ресурсы.
-Если нужна подробная информация — см. [документацию Pawlette](/ru/meowrch-base/ecosystem/pawlette/pawlette/).
+import { Steps, Aside } from '@astrojs/starlight/components';
 
-Подсказка: сменить тему можно хоткеем `Super + T` — см. [горячие клавиши](/ru/meowrch-base/hotkeys/meowrch-hotkeys/). Если вам нужно менять только обои — см. [Обои](/ru/meowrch-base/customization/wallpapers/).
+Темами в Meowrch управляет **Pawlette** — движок палитр, который рендерит шаблоны `.pawlette` по всем конфигам. В версии 4.x Pawlette работает с *палитрами*, а не с готовыми архивами тем: цвета можно взять из обоев, из одного hex-цвета или из встроенной статической темы.
 
-## Как применить тему
+Полный справочник — в [документации Pawlette](/ru/meowrch-base/ecosystem/pawlette/pawlette/).
 
-1. Посмотреть доступные темы в магазине:
-```
-pawlette get-store-themes
+<Aside type="tip" title="Хоткей">
+Нажмите `Super + T`, чтобы открыть меню тем — см. [горячие клавиши](/ru/meowrch-base/hotkeys/meowrch-hotkeys/). Если нужно менять только обои — см. [Обои](/ru/meowrch-base/customization/wallpapers/).
+</Aside>
+
+## Палитра из обоев
+
+<Steps>
+
+1. **Выберите картинку**
+
+   ```bash
+   pawlette apply image ~/Pictures/wallpapers/mountain.jpg
+   ```
+
+2. **При желании выберите бэкенд и режим**
+
+   ```bash
+   # Цвета Material You вместо нативного извлекателя
+   pawlette apply image ~/Pictures/wallpapers/mountain.jpg --backend matugen
+
+   # Светлая схема
+   pawlette apply image ~/Pictures/wallpapers/mountain.jpg --mode light
+   ```
+
+3. **Или возьмите hex-цвет**
+
+   ```bash
+   pawlette apply hex "#cba6f7"
+   ```
+
+</Steps>
+
+## Готовая тема
+
+В Pawlette встроены Catppuccin, Gruvbox и Nord:
+
+```bash
+# Список доступных тем
+pawlette list
+
+# Применить тему
+pawlette apply theme catppuccin-mocha
+
+# Применить конкретный вариант
+pawlette apply theme catppuccin-mocha --variant blue
 ```
 
-2. Установить тему:
-```
-pawlette install-theme <name>
+## Повторный рендер после правок
+
+Если палитра уже в кэше и вы правили только шаблон `.pawlette`, перерендерите всё без повторного извлечения цветов:
+
+```bash
+pawlette render
 ```
 
-3. Применить тему:
-```
-pawlette apply <name>
-```
+Полезные флаги: `--dry-run`, `--skip-templates`, `--skip-plugins`, `--print-palette`.
 
-## Обновление тем
+## Динамические темы
 
-Обновить одну тему:
-```
-pawlette update-theme <name>
-```
+Meowrch хранит флаг в `~/.local/state/meowrch/dynamic_theme`. Когда он включён, каждая смена обоев вызывает `pawlette apply image <обои>`, и система перекрашивается автоматически. Переключатель есть в меню тем (`Super + T`).
 
-Обновить все темы:
-```
-pawlette update-all-themes
-```
+## Где что лежит
 
-## Полезно знать
+| Путь | Назначение |
+| :--- | :--- |
+| `~/.config/pawlette/pawlette.toml` | Бэкенд, режим и настройки плагинов по умолчанию |
+| `~/.config/**/*.pawlette` | Шаблоны; Pawlette рендерит их без суффикса `.pawlette` |
+| `~/.local/share/pawlette/themes/<name>/` | Статические темы (`colors.toml`, `meta.toml`) |
+| `~/.local/share/pawlette/plugins/` | Исполняемые плагины, получающие переменные `PAWLETTE_*` |
+| `~/.local/state/pawlette` | Кэш палитры и состояние |
 
-- Список установленных тем:
-```
-pawlette get-themes
-```
-
-- Активная тема:
-```
-pawlette current-theme
-```
+<Aside type="note" title="Переход с 3.x">
+В старых версиях были команды `pawlette get-store-themes`, `install-theme` и `update-theme` — их больше нет. Один раз выполните `pawlette migrate-from-v1`, чтобы привести состояние в порядок, а затем используйте `apply`/`render`, как показано выше.
+</Aside>

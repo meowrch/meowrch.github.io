@@ -147,7 +147,8 @@ Mewline автоматически подставляет значения по 
 | Ключ | Тип | Описание |
 |---|---|---|
 | `wallpapers_dirs` | `list[str]` | Список директорий, в которых искать обои |
-| `method` | `str` | Метод установки обоев — сейчас поддерживается `swww` |
+| `wayland_method` | `str` | Установщик обоев в Wayland — `awww` (с 3.0.6) |
+| `x11_method` | `str` | Установщик обоев в X11 — `feh` |
 | `save_current_wall` | `bool` | Сохранять текущие обои между перезапусками |
 | `current_wall_path` | `str` | Путь к файлу, в котором хранится путь к текущим обоям |
 
@@ -230,7 +231,8 @@ Mewline автоматически подставляет значения по 
       },
       "wallpapers": {
         "wallpapers_dirs": ["~/Pictures/Wallpapers"],
-        "method": "swww",
+        "x11_method": "feh",
+        "wayland_method": "awww",
         "save_current_wall": true,
         "current_wall_path": "~/.config/mewline/current_wallpaper"
       }

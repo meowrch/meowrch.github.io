@@ -1,0 +1,42 @@
+---
+title: Meowrch Hotkeys (Hyprland + BSPWM)
+description: Keyboard shortcuts and keybindings cheat sheet for Meowrch 4.x on Hyprland and BSPWM
+sidebar:
+  order: 3
+---
+
+import HotkeysExplorer from '../../../../../components/HotkeysExplorer.astro';
+
+Use this page as a **keyboard shortcuts / hotkeys cheat sheet** for Meowrch 4.x on **Hyprland** (Wayland) and **BSPWM** (X11). Switch the window manager above the list, search by action, or filter by category.
+
+<HotkeysExplorer />
+
+## Mewline island
+
+Mewline ships its own keymap for the dynamic island. The default bindings use `Super + Alt`:
+
+| Action | Default key |
+| :--- | :--- |
+| Power menu | `Super + Alt + P` |
+| Calendar and notification history | `Super + Alt + D` |
+| Bluetooth manager | `Super + Alt + B` |
+| Application launcher | `Super + Alt + A` |
+| Wallpaper picker | `Super + Alt + W` |
+| Emoji picker | `Super + Alt + .` |
+| Clipboard history | `Super + Alt + V` |
+| Network manager | `Super + Alt + N` |
+| Pawlette themes | `Super + Alt + T` |
+| Workspaces and windows | `Super + Alt + Tab` |
+
+:::note[Island bindings in Meowrch 4.x]
+Meowrch's dotfiles already map `Super + A/W/V/T/…` to Rofi menus, so the island bindings are **not** installed automatically. Also note that `mewline --create-keybindings` still writes the legacy `hyprland.conf` syntax, which the Lua config does not source — add the binds from the table above to `~/.config/hypr/userprefs.lua` with `hl.bind(...)` instead.
+:::
+
+## Where the bindings live
+
+| Environment | File | Reload |
+| :--- | :--- | :--- |
+| Hyprland | `~/.config/hypr/default/keybindings.lua`, personal overrides in `~/.config/hypr/userprefs.lua` | `Ctrl + Shift + R` |
+| BSPWM | `~/.config/bspwm/sxhkdrc`, disabled variant `sxhkdrc_disabled` | `Ctrl + Shift + R` |
+
+See [Syntax](/en/meowrch-base/hotkeys/syntax/) for how to add your own bindings and [Hotkeys Philosophy](/en/meowrch-base/hotkeys/philosophy/) for the logic behind them.

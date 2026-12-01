@@ -1,6 +1,6 @@
 ---
 title: Как удалить Meowrch?
-description: Как частично или полностью удалить Meowrch, включая темы SDDM/Plymouth, правки GRUB/mkinitcpio и все конфиги, которые создаёт Builder
+description: Как частично или полностью удалить Meowrch 4.x, включая темы SDDM/Plymouth, правки GRUB/mkinitcpio и все конфиги, которые создаёт Builder
 sidebar:
   order: 2
 ---
@@ -11,40 +11,45 @@ Meowrch можно удалять **по частям**: например, ос�
 
 Ниже — **максимально “жёсткий”** сценарий, который удаляет *всё*, что устанавливает и настраивает Builder (включая темы SDDM и Plymouth, правки GRUB/mkinitcpio, systemd-юниты, dotfiles и скрипты).
 
-Если вам нужен технический разбор того, что именно меняется при установке — см. [документацию Builder](/ru/installation/builder/).
+Если нужно техническое описание того, что именно устанавливается и меняется, см. [документацию Builder](/ru/installation/builder/).
 
 <Aside type="caution" title="Важно про «удалить всё»">
-Meowrch ставит много **базовых** пакетов (звук, сеть, файловый менеджер и т.д.). Если удалить их бездумно, система может стать неудобной или даже частично неработоспособной.
+Meowrch ставит много **базовых** пакетов (звук, сеть, файловый менеджер и т.д.). Если удалять их бездумно, система станет неудобной или частично нерабочей.
 
-Если ваша цель — «убрать Meowrch-оформление/окружение», обычно достаточно удалить темы, dotfiles и meowrch-специфичные пакеты.
+Если цель — «убрать внешний вид и окружение Meowrch», обычно достаточно удалить темы, dotfiles и специфичные пакеты meowrch.
 </Aside>
 
-## Что именно создаёт Builder
+## Что создаёт Builder
 
-По коду `Builder/install.py` Meowrch делает (среди прочего):
+Согласно `Builder/install.py`, Meowrch 4.x (среди прочего):
 
-- Копирует dotfiles из `meowrch/home/` в ваш `$HOME`:
-  - `~/.config/*` (Hyprland/BSPWM, kitty, rofi, waybar и т.д.)
-  - `~/.local/bin/*` (скрипты), `~/.local/share/*` (wallpapers, .desktop, и пр.)
-  - `~/.bashrc`, `~/.zshenv`, `~/.Xresources`, `~/.xinitrc`, `~/.face.icon`, `~/.icons/default/index.theme`
-- Ставит и включает/настраивает системные компоненты:
-  - **SDDM**: пишет `/etc/sddm.conf`, копирует тему в `/usr/share/sddm/themes/meowrch`, выставляет ACL для пользователя `sddm`
-  - **Plymouth**: копирует тему в `/usr/share/plymouth/themes/meowrch`, включает `plymouth-wait-for-animation.service`, добавляет `plymouth` в HOOKS mkinitcpio, правит параметры GRUB (если GRUB)
+- Копирует dotfiles из `meowrch/home/` в `$HOME`:
+  - `~/.config/*` — Hyprland/BSPWM, kitty, rofi, waybar/polybar, шаблоны pawlette, mewline, yazi и т.д.
+  - `~/.local/bin/*` (скрипты), `~/.local/share/*` (обои, `.desktop`-файлы, темы pawlette)
+  - `~/.bashrc`, `~/.zshenv`, `~/.xinitrc`, `~/.face.icon`, `~/.icons/default/index.theme`
+- Устанавливает и настраивает системные компоненты:
+  - **SDDM**: пишет `/etc/sddm.conf`, копирует тему в `/usr/share/sddm/themes/meowrch`, выдаёт ACL для пользователя `sddm`
+  - **Plymouth**: копирует тему в `/usr/share/plymouth/themes/meowrch`, включает `plymouth-wait-for-animation.service`, добавляет хук `plymouth` в mkinitcpio, правит параметры GRUB (если GRUB)
   - **GRUB** (если GRUB): копирует тему в `/boot/grub/themes/meowrch` и добавляет `GRUB_THEME=...` в `/etc/default/grub`
-- Меняет `/etc/pacman.conf` (опции, multilib) и может добавить репозитории:
-  - `[chaotic-aur]` (если вы выбрали Chaotic AUR)
-  - локальный репозиторий для `chwd` (путь `/var/lib/meowrch/cachyos-local`)
+- Ставит GPU-драйверы через `GpuDriversManager`:
+  - NVIDIA: `nvidia-open-dkms` или legacy-ветку, `modprobe.d/nvidia.conf` (`modeset=1 fbdev=1`), модули initramfs, параметр ядра для GRUB
+  - Intel/AMD: пользовательские пакеты Mesa и Vulkan
+- Правит `/etc/pacman.conf` (multilib) и может добавить `[chaotic-aur]`
 - Создаёт systemd-юниты:
-  - system: `update-chwd-repo.{service,timer}`, `plymouth-wait-for-animation.service`
-  - user: `battery-monitor.{service,timer}`, `firefox-theme-update.{service,timer}`, `meowrch-hyprland-uwsm.service`
+  - system: `plymouth-wait-for-animation.service`
+  - user: `battery-monitor.{service,timer}`, `betterlockscreen-watch.{path,service}`, `meowrch-hyprland-uwsm.service`
 - Пишет метаданные установки:
   - `/usr/local/share/meowrch/users/$USER/version`
-  - `/usr/local/share/meowrch/users/$USER/.installed`
-- Делает бэкапы ключевых конфигов рядом с оригиналами:
+  - временный `/usr/local/share/meowrch/users/$USER/.installing` на время установки
+- Создаёт бэкапы ключевых конфигов рядом с оригиналами:
   - `/etc/mkinitcpio.conf.meowrch.bak.*`
   - `/etc/default/grub.meowrch.bak.*`
   - `/etc/pacman.conf.meowrch.bak.*`
   - `/etc/sddm.conf.meowrch.bak.*`
+
+<Aside type="note" title="chwd больше нет">
+Старые версии Meowrch использовали пакет `chwd` и локальный репозиторий `cachyos-local` в `/var/lib/meowrch`. Версия 4.x ставит драйверы напрямую, поэтому по этому пути удалять нечего.
+</Aside>
 
 ---
 
@@ -52,7 +57,7 @@ Meowrch ставит много **базовых** пакетов (звук, с�
 
 ### Шаг 0: (Рекомендуется) Найдите бэкапы конфигов в `/etc`
 
-Если вы хотите не просто «удалить файлы», а **вернуть систему в состояние до Meowrch**, используйте бэкапы.
+Если нужно не просто «удалить файлы», а **вернуть систему в состояние до Meowrch**, используйте бэкапы.
 
 ```bash
 sudo ls -1t /etc/*.meowrch.bak.*
@@ -64,26 +69,24 @@ sudo ls -1t /etc/*.meowrch.bak.*
 
 <Steps>
 
-1. **System services / timers**
+1. **Системные службы / таймеры**
 
    ```bash
    # Plymouth
    sudo systemctl disable --now plymouth-wait-for-animation.service
 
-   # Chwd repo updater (если ставился)
-   sudo systemctl disable --now update-chwd-repo.timer update-chwd-repo.service
-
-   # SDDM (отключайте, если хотите удалить/заменить дисплей-менеджер)
+   # SDDM (отключите, если удаляете/меняете дисплей-менеджер)
    sudo systemctl disable --now sddm.service
 
    sudo systemctl daemon-reload
    ```
 
-2. **User services / timers**
+2. **Пользовательские службы / таймеры**
 
    ```bash
    systemctl --user disable --now battery-monitor.timer
-   systemctl --user disable --now firefox-theme-update.timer
+   systemctl --user disable --now betterlockscreen-watch.path
+   systemctl --user disable --now betterlockscreen-watch.service
    systemctl --user disable --now meowrch-hyprland-uwsm.service
 
    systemctl --user daemon-reload
@@ -93,35 +96,28 @@ sudo ls -1t /etc/*.meowrch.bak.*
 
 ---
 
-### Шаг 2: Удалите системные файлы/темы Meowrch
+### Шаг 2: Удалите системные файлы и темы Meowrch
 
 ```bash
-# SDDM theme
+# Тема SDDM
 sudo rm -rf /usr/share/sddm/themes/meowrch
 
-# Plymouth theme + service
+# Тема Plymouth + служба
 sudo rm -rf /usr/share/plymouth/themes/meowrch
 sudo rm -f /etc/systemd/system/plymouth-wait-for-animation.service
 
-# GRUB theme (актуально только если вы используете GRUB)
+# Тема GRUB (только если используете GRUB)
 sudo rm -rf /boot/grub/themes/meowrch
 
-# Chwd local repo + updater
-sudo rm -rf /var/lib/meowrch
-sudo rm -f /usr/local/bin/update-chwd-repo
-sudo rm -f /etc/systemd/system/update-chwd-repo.service /etc/systemd/system/update-chwd-repo.timer
-
 # Метаданные установки Meowrch
-# (если хотите посмотреть дату установки — сначала откройте файл .installed)
-# sudo cat "/usr/local/share/meowrch/users/$USER/.installed"
 sudo rm -rf "/usr/local/share/meowrch/users/$USER"
 
 sudo systemctl daemon-reload
 ```
 
-#### Уберите ACL-права, которые выдавались для `sddm`
+#### Уберите ACL-права, выданные для `sddm`
 
-`SDDMConfigurer` добавляет ACL так, чтобы пользователь `sddm` мог читать `~/.face.icon` и “проходить” в `$HOME`.
+`SDDMConfigurer` добавляет ACL, чтобы пользователь `sddm` мог прочитать `~/.face.icon` и «пройти» в `$HOME`.
 
 ```bash
 sudo setfacl -x u:sddm "$HOME" 2>/dev/null || true
@@ -130,38 +126,38 @@ sudo setfacl -x u:sddm "$HOME/.face.icon" 2>/dev/null || true
 
 ---
 
-### Шаг 3: Откатите изменения в `/etc` (лучше через бэкап)
+### Шаг 3: Откатите изменения в `/etc` (лучше через бэкапы)
 
-#### Восстановление из бэкапа
+#### Восстановление из бэкапов
 
-Выберите **самый свежий** бэкап для каждого файла и восстановите его.
+Выберите **последний** бэкап для каждого файла и восстановите его.
 
 ```bash
-# Пример: показать самый свежий бэкап pacman.conf
+# Пример: показать самый новый бэкап pacman.conf
 sudo ls -1t /etc/pacman.conf.meowrch.bak.* | head -n1
 
 # Пример: восстановить (подставьте путь из команды выше)
 sudo cp --preserve=all /etc/pacman.conf.meowrch.bak.YYYYMMDD-HHMMSS /etc/pacman.conf
 ```
 
-Повторите то же для:
+Повторите для:
 
 - `/etc/sddm.conf`
 - `/etc/mkinitcpio.conf`
 - `/etc/default/grub`
 
-После отката примените генерацию конфигов:
+После восстановления перегенерируйте конфиги:
 
 ```bash
 # Применить mkinitcpio
 sudo mkinitcpio -P
 
-# Применить GRUB (если GRUB используется)
+# Применить GRUB (если используется GRUB)
 sudo grub-mkconfig -o /boot/grub/grub.cfg
 ```
 
-<Aside type="note" title="Какие правки GRUB/mkinitcpio делает Meowrch">
-Plymouth-конфигуратор добавляет в `GRUB_CMDLINE_LINUX_DEFAULT` параметры:
+<Aside type="note" title="Что именно меняет Meowrch в GRUB/mkinitcpio">
+Конфигуратор Plymouth добавляет в `GRUB_CMDLINE_LINUX_DEFAULT` параметры:
 - `quiet`
 - `loglevel=3`
 - `splash`
@@ -169,79 +165,75 @@ Plymouth-конфигуратор добавляет в `GRUB_CMDLINE_LINUX_DEFA
 - `systemd.show_status=auto`
 - `rd.udev.log_level=3`
 
-И добавляет хук `plymouth` в `HOOKS=(...)` в `/etc/mkinitcpio.conf` (а также может заменить `udev` на `systemd`).
+А также добавляет хук `plymouth` в `HOOKS=(...)` в `/etc/mkinitcpio.conf` (и может заменить `udev` на `systemd`).
 
-GRUB-конфигуратор добавляет/перезаписывает строку `GRUB_THEME=/boot/grub/themes/meowrch/theme.txt`.
+Установщик GPU-драйверов может добавить `nvidia_drm.modeset=1` и записать `/etc/modprobe.d/nvidia.conf` с `options nvidia_drm modeset=1 fbdev=1`.
+
+Конфигуратор GRUB добавляет/перезаписывает строку `GRUB_THEME=/boot/grub/themes/meowrch/theme.txt`.
 </Aside>
 
 #### Если бэкапа нет (ручной откат)
 
 - Удалите/замените `/etc/sddm.conf` (Meowrch его **перезаписывает**).
 - Уберите `plymouth` из `HOOKS=(...)` в `/etc/mkinitcpio.conf` и выполните `sudo mkinitcpio -P`.
-- Уберите `GRUB_THEME=/boot/grub/themes/meowrch/theme.txt` и лишние параметры из `GRUB_CMDLINE_LINUX_DEFAULT`, затем выполните `sudo grub-mkconfig -o /boot/grub/grub.cfg`.
-- В `/etc/pacman.conf` удалите добавленные секции `[chaotic-aur]` и `[meowrch-cachyos-local]` (если они есть).
+- Уберите `GRUB_THEME=/boot/grub/themes/meowrch/theme.txt`, `nvidia_drm.modeset=1` и лишние параметры из `GRUB_CMDLINE_LINUX_DEFAULT`, затем выполните `sudo grub-mkconfig -o /boot/grub/grub.cfg`.
+- Удалите `/etc/modprobe.d/nvidia.conf`, если удалили драйверы NVIDIA.
+- Из `/etc/pacman.conf` удалите добавленную секцию `[chaotic-aur]` (если она есть).
 
 ---
 
-### Шаг 4: Удалите пользовательские файлы (dotfiles), которые копирует Meowrch
+### Шаг 4: Удалите пользовательские файлы (dotfiles), скопированные Meowrch
 
-Ниже — **точный список** объектов, которые присутствуют в `meowrch/home/` и копируются в `$HOME` установщиком.
+Ниже — **точный список** того, что лежит в `meowrch/home/` (4.1.x) и копируется установщиком в `$HOME`.
 
 <Aside type="caution" title="Осторожно">
-Если вы уже “обжили” систему и меняли эти конфиги вручную — сначала сделайте бэкап (например, `cp -a ~/.config ~/.config.bak`).
+Если вы пользовались системой какое-то время и правили эти конфиги руками, сначала сделайте бэкап (например, `cp -a ~/.config ~/.config.bak`).
 </Aside>
 
 #### `~/.config` (каталоги и файлы)
 
 ```bash
+rm -rf ~/.config/alacritty
+rm -rf ~/.config/betterlockscreen
 rm -rf ~/.config/bspwm
 rm -rf ~/.config/btop
 rm -rf ~/.config/cava
 rm -rf ~/.config/Code
 rm -rf ~/.config/"Code - OSS"
 rm -rf ~/.config/dunst
+rm -rf ~/.config/environment.d
 rm -rf ~/.config/fastfetch
 rm -rf ~/.config/fish
-rm -rf ~/.config/flameshot
 rm -rf ~/.config/gtk-2.0
 rm -rf ~/.config/gtk-3.0
 rm -rf ~/.config/gtk-4.0
 rm -rf ~/.config/hypr
 rm -rf ~/.config/kitty
 rm -rf ~/.config/lsd
+rm -rf ~/.config/meowrch-code-theme
+rm -rf ~/.config/mewline
 rm -rf ~/.config/micro
+rm -rf ~/.config/pawlette
 rm -rf ~/.config/polybar
 rm -rf ~/.config/qt5ct
 rm -rf ~/.config/qt6ct
 rm -rf ~/.config/redshift
 rm -rf ~/.config/rofi
+rm -rf ~/.config/starship
 rm -rf ~/.config/swaync
+rm -rf ~/.config/systemd
+rm -rf ~/.config/tg-config
 rm -rf ~/.config/tmux
 rm -rf ~/.config/uwsm
 rm -rf ~/.config/waybar
 rm -rf ~/.config/wireplumber
+rm -rf ~/.config/X11
 rm -rf ~/.config/xsettingsd
 rm -rf ~/.config/yazi
 rm -rf ~/.config/zsh
 
 rm -f ~/.config/mimeapps.list
-rm -f ~/.config/starship.toml
 rm -f ~/.config/user-dirs.dirs
-
-# environment.d (Meowrch добавляет файл 60-meowrch.conf)
-rm -f ~/.config/environment.d/60-meowrch.conf
-
-# systemd user units, которые лежат в ~/.config/systemd/user/
-rm -f ~/.config/systemd/user/battery-monitor.service
-rm -f ~/.config/systemd/user/battery-monitor.timer
-rm -f ~/.config/systemd/user/firefox-theme-update.service
-rm -f ~/.config/systemd/user/firefox-theme-update.timer
-rm -f ~/.config/systemd/user/meowrch-hyprland-uwsm.service
-
-# Если папки пустые — можно удалить их тоже
-rmdir ~/.config/environment.d 2>/dev/null || true
-rmdir ~/.config/systemd/user 2>/dev/null || true
-rmdir ~/.config/systemd 2>/dev/null || true
 ```
 
 #### `~/.local/bin` (скрипты)
@@ -256,33 +248,31 @@ rm -f ~/.local/bin/color-picker.sh
 rm -f ~/.local/bin/do-not-disturb.sh
 rm -f ~/.local/bin/gpu-detect-profile.sh
 rm -f ~/.local/bin/kb-layout.sh
+rm -f ~/.local/bin/media-active.sh
 rm -f ~/.local/bin/media.sh
 rm -f ~/.local/bin/playerinfo.sh
 rm -f ~/.local/bin/polkitkdeauth.sh
 rm -f ~/.local/bin/resetxdgportal.sh
 rm -f ~/.local/bin/screen-lock.sh
+rm -f ~/.local/bin/screenshot.sh
 rm -f ~/.local/bin/set-wallpaper.sh
-rm -f ~/.local/bin/switch-hypr-bar.sh
 rm -f ~/.local/bin/system-info.py
 rm -f ~/.local/bin/system-update.sh
 rm -f ~/.local/bin/toggle-bar.sh
-rm -f ~/.local/bin/toggle-hypr-sworkspace.sh
 rm -f ~/.local/bin/untar-all.sh
 rm -f ~/.local/bin/unzip-all.sh
 rm -f ~/.local/bin/uwsm-launcher.sh
 rm -f ~/.local/bin/volume.sh
-rm -f ~/.local/bin/window-close.sh
-rm -f ~/.local/bin/window-kill.sh
-rm -f ~/.local/bin/window-pin.sh
 ```
 
-#### `~/.local/share` (обои, .desktop, данные)
+#### `~/.local/share` (обои, `.desktop`, данные)
 
 ```bash
 rm -rf ~/.local/share/meowrch
 rm -rf ~/.local/share/wallpapers
 rm -rf ~/.local/share/nemo
 rm -rf ~/.local/share/nemo-tags
+rm -rf ~/.local/share/pawlette
 
 rm -f ~/.local/share/applications/kitty.desktop
 rm -f ~/.local/share/applications/micro-kitty.desktop
@@ -296,24 +286,25 @@ rm -rf ~/.gnome2
 rm -f ~/.bashrc
 rm -f ~/.zshenv
 rm -f ~/.face.icon
-rm -f ~/.Xresources
 rm -f ~/.xinitrc
 
 rm -f ~/.icons/default/index.theme
 ```
 
-#### Дополнительно: кеши/данные, которые часто появляются в Meowrch
+#### Кэши и состояние, которые часто появляются в Meowrch
 
 ```bash
 rm -rf ~/.cache/mewline
-rm -rf ~/.local/share/pawlette
+rm -rf ~/.cache/quickshell   # только если использовали Quickshell-сборку Mewline
+rm -rf ~/.local/state/meowrch
+rm -rf ~/.local/state/pawlette
 ```
 
 ---
 
 ### Шаг 5: Удалите пакеты
 
-Meowrch устанавливает пакеты из `Builder/packages.py`.
+Meowrch ставит пакеты, описанные в `Builder/packages.py`.
 
 <details>
 <summary>Команды для удаления всех предустановленных пакетов</summary>
@@ -323,34 +314,34 @@ Meowrch устанавливает пакеты из `Builder/packages.py`.
 **Общие (ставятся всегда):**
 
 ```bash
-sudo pacman -Rns base-devel git networkmanager libnotify bluez bluez-utils playerctl upower brightnessctl udiskie xdg-desktop-portal-gtk xdg-desktop-portal mkinitcpio xorg-server-xvfb gobject-introspection power-profiles-daemon gvfs-mtp android-udev pipewire-jack pipewire-alsa wireplumber python-pyalsa pavucontrol pamixer pipewire pipewire-pulse pipewire-audio sof-firmware jq fastfetch lsd bat micro sudo btop yazi starship openssh sshfs wget neovim tmux ffmpeg cliphist tree bash-completion sddm plymouth firefox kitty blueman file-roller nemo nemo-fileroller gvfs ffmpegthumbnailer imagemagick vlc loupe qt5ct qt6ct qt5-graphicaleffects qt5-svg qt5-multimedia qt5-quickcontrols2 gst-plugins-good redshift zenity polkit-gnome gnome-disk-utility rofimoji flameshot rofi qalculate-gtk ttf-hack-nerd noto-fonts noto-fonts-cjk noto-fonts-emoji noto-fonts-extra ttf-iosevka-nerd ttf-jetbrains-mono ttf-jetbrains-mono-nerd ttf-fira-code
+sudo pacman -Rns base-devel git networkmanager libnotify bluez bluez-utils playerctl upower brightnessctl udiskie xdg-desktop-portal-gtk xdg-desktop-portal mkinitcpio xorg-server-xvfb gobject-introspection power-profiles-daemon gvfs-mtp android-udev pipewire-jack pipewire-alsa wireplumber python-pyalsa pamixer pipewire pipewire-pulse pipewire-audio sof-firmware jq fastfetch lsd bat micro sudo btop yazi starship openssh sshfs wget neovim tmux ffmpeg cliphist tree bash-completion sddm plymouth firefox kitty blueman file-roller nemo nemo-fileroller nemo-compare gvfs ffmpegthumbnailer imagemagick vlc loupe qt5ct qt6ct qt5-graphicaleffects qt5-svg qt5-multimedia qt5-quickcontrols2 gst-plugins-good redshift zenity polkit-gnome gnome-disk-utility rofimoji satty rofi qalculate-gtk breeze breeze5 adw-gtk-theme ttf-hack-nerd noto-fonts noto-fonts-cjk noto-fonts-emoji noto-fonts-extra ttf-iosevka-nerd ttf-jetbrains-mono ttf-jetbrains-mono-nerd ttf-fira-code
 ```
 
-<Aside type="caution" title="Рекомендуется не удалять базовые пакеты">
-Meowrch ставит много **базовых** пакетов (звук, сеть, файловый менеджер и т.д.). 
-Если удалить их бездумно, система может стать неудобной или даже частично неработоспособной.
+<Aside type="caution" title="Базовые пакеты лучше не удалять">
+Meowrch ставит много **базовых** пакетов (звук, сеть, файловый менеджер и т.д.).
+Если удалять их бездумно, система станет неудобной или частично нерабочей.
 </Aside>
 
-**Если выбирали BSPWM:**
+**Если вы выбрали BSPWM:**
 
 ```bash
-sudo pacman -Rns xorg-server bspwm sxhkd xorg-xinit xclip feh wmname polybar xorg-xrandr xsettingsd clipnotify dunst xorg-xsetroot picom
+sudo pacman -Rns xorg-server bspwm sxhkd xorg-xinit xclip feh wmname polybar xorg-xrandr xsettingsd clipnotify dunst xorg-xsetroot picom maim
 ```
 
-**Если выбирали Hyprland:**
+**Если вы выбрали Hyprland:**
 
 ```bash
-sudo pacman -Rns hyprland waybar hyprlock swww wl-clipboard xdg-desktop-portal-hyprland qt5-wayland qt6-wayland xdg-desktop-portal-wlr hypridle hyprpicker wlr-randr uwsm libnewt swaync wl-clip-persist
+sudo pacman -Rns hyprland waybar hyprlock awww wl-clipboard xdg-desktop-portal-hyprland qt5-wayland qt6-wayland xdg-desktop-portal-wlr hypridle hyprpicker wlr-randr uwsm libnewt swaync wl-clip-persist grim slurp
 ```
 
-**Shell по выбору:**
+**Выбор оболочки:**
 
-- если выбирали Zsh: 
+- если выбрали Zsh:
 ```bash
 sudo pacman -Rns zsh zsh-syntax-highlighting zsh-autosuggestions zsh-history-substring-search
 ```
 
-- если выбирали fish 
+- если выбрали fish
 ```bash
 sudo pacman -Rns fish
 ```
@@ -358,21 +349,24 @@ sudo pacman -Rns fish
 #### BASE (AUR)
 
 ```bash
-yay -Rns meowrch-settings meowrch-tools update-grub visual-studio-code-bin nemo-tags hotkeyhub-bin bibata-cursor-theme-bin tela-circle-icon-theme-dracula pawlette cava pokemon-colorscripts ttf-meslo-nerd-font-powerlevel10k
+yay -Rns meowrch-settings meowrch-tools update-grub visual-studio-code-bin nemo-tags hotkeyhub-bin pwvucontrol bibata-cursor-theme-bin tela-circle-icon-theme-dracula pawlette firefox-gnome-theme cava pokemon-colorscripts ttf-meslo-nerd-font-powerlevel10k
 ```
 
-**Если выбирали BSPWM (AUR):** 
-```
-yay -Rns xkb-switch i3lock-color
+**Если вы выбрали BSPWM (AUR):**
+
+```bash
+yay -Rns xkb-switch betterlockscreen
 ```
 
-**Если выбирали Hyprland (AUR):** 
-```
+**Если вы выбрали Hyprland (AUR):**
+
+```bash
 yay -Rns hyprprop grimblast-git mewline
 ```
+
 </details>
 
-#### AUR/Chaotic/meowrch-специфичное (обычно можно удалить без боли)
+#### AUR/Chaotic/meowrch-пакеты (обычно безопасно удалять)
 
 - `meowrch-settings`
 - `meowrch-tools`
@@ -381,13 +375,14 @@ yay -Rns hyprprop grimblast-git mewline
 - `mewline`
 - `hotkeyhub-bin`
 - `nemo-tags`
+- `pwvucontrol`
 - `visual-studio-code-bin`
 - темы/иконки/курсоры: `bibata-cursor-theme-bin`, `tela-circle-icon-theme-dracula`
 
-Удалить все эти пакеты можно одной командой:
+Всё это можно удалить одной командой:
 
 ```bash
-yay -Rns meowrch-settings meowrch-tools update-grub pawlette mewline hotkeyhub-bin nemo-tags visual-studio-code-bin bibata-cursor-theme-bin tela-circle-icon-theme-dracula
+yay -Rns meowrch-settings meowrch-tools update-grub pawlette mewline hotkeyhub-bin nemo-tags pwvucontrol visual-studio-code-bin bibata-cursor-theme-bin tela-circle-icon-theme-dracula
 ```
 
 Если вы включали Chaotic AUR, как минимум удалите:
@@ -396,76 +391,68 @@ yay -Rns meowrch-settings meowrch-tools update-grub pawlette mewline hotkeyhub-b
 sudo pacman -Rns chaotic-keyring chaotic-mirrorlist
 ```
 
-И удалите секцию `[chaotic-aur]` из `/etc/pacman.conf`.
+И уберите секцию `[chaotic-aur]` из `/etc/pacman.conf`.
 
+<Aside type="caution" title="Не удаляйте критичные пакеты, если не уверены">
+Пакеты вроде `networkmanager`, `pipewire*`, `sudo`, `base-devel` и т.п. всё ещё могут быть нужны.
 
-Так-же удалите локальный репозиторий meowrch-cachyos-local используемый для установки пакета chwd:
-
-```bash
-sudo pacman -Rns chwd
-# и удалите секцию [meowrch-cachyos-local] из /etc/pacman.conf
-```
-
-<Aside type="caution" title="Не удаляйте критичное, если не уверены">
-Пакеты вроде `networkmanager`, `pipewire*`, `sudo`, `base-devel` и т.п. могут быть вам всё ещё нужны.
-
-Если хотите «полностью вычистить всё установленное Meowrch» — лучше опирайтесь на `/var/log/pacman.log` и дату установки из `/usr/local/share/meowrch/users/$USER/.installed`.
+Если хочется «полностью вычистить всё установленное Meowrch» — лучше опирайтесь на `/var/log/pacman.log` и дату установки из `/usr/local/share/meowrch/users/$USER/version`.
 </Aside>
 
 ---
 
-## Дополнительно: приложения, которые Meowrch настраивает
+## Дополнительно: приложения, которые настраивает Meowrch
 
 ### VS Code (установка темы из `.vsix`)
 
-Builder запускает установку темы в VS Code через `code --install-extension`.
+Builder ставит тему в VS Code через `code --install-extension`.
 
-Чтобы удалить именно meowrch-тему:
+Чтобы удалить именно тему meowrch:
 
 ```bash
 code --list-extensions --show-versions | grep -i meowrch || true
 
-# затем удалите найденный идентификатор (формат обычно publisher.extension)
+# затем удалите найденный идентификатор (обычно publisher.extension)
 code --uninstall-extension <publisher.extension>
 ```
 
-Если вы хотите убрать и конфиги, удалите `~/.config/Code` и `~/.config/"Code - OSS"` (см. шаг 4).
+Если нужно удалить и конфиги — удалите `~/.config/Code` и `~/.config/"Code - OSS"` (см. шаг 4).
 
-### Firefox (расширения/настройки профиля)
+### Firefox (расширения и настройки профиля)
 
-Builder скачивает `.xpi` в папку расширений Firefox-профиля и правит `user.js`, а также добавляет закладку.
+Builder скачивает `.xpi` в каталог расширений профиля Firefox, правит `user.js` и применяет тему Firefox GNOME.
 
-Самый безопасный вариант отката — удалить расширения через UI Firefox:
+Самый безопасный откат — удалить расширения через интерфейс Firefox:
 
 - откройте `about:addons` → отключите/удалите нужные расширения;
-- удалите закладку “Meowrch Wiki”, если она появилась.
+- удалите закладку «Meowrch Wiki», если она появилась.
 
-Если хотите удалить файлы руками:
+Если нужно удалить вручную:
 
 ```bash
-# Путь профилей может быть ~/.config/mozilla/firefox или ~/.mozilla/firefox
+# Профили могут лежать в ~/.config/mozilla/firefox или ~/.mozilla/firefox
 ls -1 ~/.config/mozilla/firefox 2>/dev/null || true
 ls -1 ~/.mozilla/firefox 2>/dev/null || true
 ```
 
-Дальше найдите активный профиль (`*.default-release`) и удалите скачанные `.xpi` из `<profile>/extensions/`.
+Затем найдите активный профиль (`*.default-release`) и удалите скачанные `.xpi` из `<profile>/extensions/`.
 
-### Пост-настройки (shell / группы / gsettings)
+### Пост-настройка (оболочка / группы / gsettings)
 
 Meowrch может:
-- сменить ваш login shell (`chsh -s /usr/bin/zsh` или `chsh -s /usr/bin/fish`);
-- добавить пользователя в группу `gamemode` (если вы выбирали `gamemode`);
-- в Cinnamon попытаться выставить `kitty` терминалом по умолчанию через `gsettings`.
+- сменить оболочку входа (`chsh -s /usr/bin/zsh` или `chsh -s /usr/bin/fish`);
+- добавить пользователя в группу `gamemode` (если вы выбрали `gamemode`);
+- установить `kitty` терминалом по умолчанию через `gsettings` в Cinnamon.
 
-Если хотите откатить:
+Откат:
 
 ```bash
-# Вернуть shell (пример — bash)
+# Вернуть оболочку (пример: bash)
 chsh -s /usr/bin/bash
 
 # Убрать из группы gamemode
 sudo gpasswd -d "$USER" gamemode 2>/dev/null || true
 
-# Сбросить настройку терминала в Cinnamon (если вы на Cinnamon)
+# Сбросить терминал по умолчанию в Cinnamon (если используете Cinnamon)
 gsettings reset org.cinnamon.desktop.default-applications.terminal exec 2>/dev/null || true
 ```

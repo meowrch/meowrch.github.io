@@ -1,52 +1,87 @@
 ---
 title: Themes
-description: Basic theme operations in Meowrch
+description: How themes work in Meowrch 4.x with Pawlette 2.0 — applying palettes from an image, hex color or a static theme
 sidebar:
   order: 2
 ---
 
-Themes in Meowrch are managed via **Pawlette** — a theme manager that installs and applies configs, wallpapers, icons, and other resources.
-For advanced usage, see the [Pawlette documentation](/en/meowrch-base/ecosystem/pawlette/pawlette/).
+import { Steps, Aside } from '@astrojs/starlight/components';
 
-Tip: you can switch themes with `Super + T` — see [default hotkeys](/en/meowrch-base/hotkeys/meowrch-hotkeys/). For wallpaper-only changes, see [Wallpapers](/en/meowrch-base/customization/wallpapers/).
+Themes in Meowrch are managed by **Pawlette** — a palette engine that renders `.pawlette` templates across your configs. In version 4.x Pawlette works with *palettes* instead of prebuilt theme archives: it can extract colors from a wallpaper, take a single hex color, or load a bundled static theme.
 
-## How to apply a theme
+Full reference: [Pawlette documentation](/en/meowrch-base/ecosystem/pawlette/pawlette/).
 
-1. List themes available in the store:
-```
-pawlette get-store-themes
+<Aside type="tip" title="Hotkey">
+Press `Super + T` to open the theme menu — see [default hotkeys](/en/meowrch-base/hotkeys/meowrch-hotkeys/). To change only the wallpaper, see [Wallpapers](/en/meowrch-base/customization/wallpapers/).
+</Aside>
+
+## Apply a palette from a wallpaper
+
+<Steps>
+
+1. **Pick an image**
+
+   ```bash
+   pawlette apply image ~/Pictures/wallpapers/mountain.jpg
+   ```
+
+2. **Choose the backend and mode** (optional)
+
+   ```bash
+   # Material You colors instead of the native extractor
+   pawlette apply image ~/Pictures/wallpapers/mountain.jpg --backend matugen
+
+   # Light scheme
+   pawlette apply image ~/Pictures/wallpapers/mountain.jpg --mode light
+   ```
+
+3. **Pick a hex color instead** (optional)
+
+   ```bash
+   pawlette apply hex "#cba6f7"
+   ```
+
+</Steps>
+
+## Apply a static theme
+
+Pawlette ships with Catppuccin, Gruvbox and Nord:
+
+```bash
+# List available themes
+pawlette list
+
+# Apply a theme
+pawlette apply theme catppuccin-mocha
+
+# Apply a specific variant
+pawlette apply theme catppuccin-mocha --variant blue
 ```
 
-2. Install a theme:
-```
-pawlette install-theme <name>
+## Re-render after manual changes
+
+If the palette is already cached and you only edited a `.pawlette` template, re-render everything without extracting colors again:
+
+```bash
+pawlette render
 ```
 
-3. Apply a theme:
-```
-pawlette apply <name>
-```
+Useful flags: `--dry-run`, `--skip-templates`, `--skip-plugins`, `--print-palette`.
 
-## Update themes
+## Dynamic themes
 
-Update one theme:
-```
-pawlette update-theme <name>
-```
+Meowrch keeps a flag in `~/.local/state/meowrch/dynamic_theme`. When it is enabled, every wallpaper change triggers `pawlette apply image <wallpaper>`, so the whole system recolors automatically. The toggle is available in the theme menu (`Super + T`).
 
-Update all themes:
-```
-pawlette update-all-themes
-```
+## Where things live
 
-## Useful commands
+| Path | Purpose |
+| :--- | :--- |
+| `~/.config/pawlette/pawlette.toml` | Default backend, mode and plugin settings |
+| `~/.config/**/*.pawlette` | Templates; Pawlette renders them without the `.pawlette` suffix |
+| `~/.local/share/pawlette/themes/<name>/` | Static themes (`colors.toml`, `meta.toml`) |
+| `~/.local/share/pawlette/plugins/` | Executable plugins that receive `PAWLETTE_*` variables |
+| `~/.local/state/pawlette` | Cached palette and state |
 
-- List installed themes:
-```
-pawlette get-themes
-```
-
-- Current theme:
-```
-pawlette current-theme
-```
+<Aside type="note" title="Upgrading from 3.x">
+Older versions used `pawlette get-store-themes`, `install-theme` and `update-theme`, which no longer exist. Run `pawlette migrate-from-v1` once to restore a clean state, then use `apply`/`render` as shown above.
+</Aside>

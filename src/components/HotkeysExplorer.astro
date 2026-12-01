@@ -1,0 +1,330 @@
+---
+/**
+ * Interactive hotkey cheat sheet: switch between Hyprland and BSPWM, filter by
+ * text and category. Data comes from `src/data/hotkeys.ts`.
+ */
+import { hotkeyCategories, hotkeySets } from '../data/hotkeys';
+import { Icon } from '@astrojs/starlight/components';
+
+const labels = {
+	en: {
+		search: 'Search hotkeys…',
+		all: 'All',
+		empty: 'Nothing matches your search.',
+		note: 'Notes',
+	},
+	ru: {
+		search: 'Поиск по горячим клавишам…',
+		all: 'Все',
+		empty: 'Ничего не найдено.',
+		note: 'Заметки',
+	},
+};
+
+const segments = Astro.url.pathname.split('/').filter(Boolean);
+const locale = segments[0] === 'ru' ? 'ru' : 'en';
+const t = labels[locale];
+
+const categoryLabels = {
+	ru: {
+		Apps: 'Приложения',
+		System: 'Система',
+		Windows: 'Окна',
+		Workspaces: 'Рабочие столы',
+		'Media & hardware': 'Медиа и железо',
+		'Hotkeys & help': 'Хоткеи и справка',
+	},
+};
+const categoryLabel = (category) => categoryLabels[locale]?.[category] ?? category;
+---
+
+<div class="hotkeys-explorer" data-hotkeys data-locale={locale}>
+	<div class="hotkeys-explorer__toolbar">
+		<div class="hotkeys-explorer__tabs" role="tablist">
+			{
+				hotkeySets.map((set, index) => (
+					<button
+						type="button"
+						role="tab"
+						class:list={['hotkeys-explorer__tab', { 'is-active': index === 0 }]}
+						data-wm={set.id}
+						aria-selected={index === 0 ? 'true' : 'false'}
+					>
+						{set.label}
+					</button>
+				))
+			}
+		</div>
+		<label class="hotkeys-explorer__search">
+			<Icon name="magnifier" />
+			<input type="search" placeholder={t.search} data-hotkey-search />
+		</label>
+	</div>
+
+	<div class="hotkeys-explorer__filters" role="group">
+		<button type="button" class="hotkeys-explorer__chip is-active" data-category="*">
+			{t.all}
+		</button>
+		{
+			hotkeyCategories.map((category) => (
+				<button type="button" class="hotkeys-explorer__chip" data-category={category}>
+					{categoryLabel(category)}
+				</button>
+			))
+		}
+	</div>
+
+	{
+		hotkeySets.map((set, index) => (
+			<section class="hotkeys-explorer__panel" data-wm-panel={set.id} hidden={index !== 0}>
+				{set.note && (
+					<p class="hotkeys-explorer__note">
+						<strong>{t.note}:</strong> {set.note}
+					</p>
+				)}
+				{hotkeyCategories.map((category) => {
+					const entries = set.entries.filter((entry) => entry.category === category);
+					if (!entries.length) return null;
+					return (
+						<div class="hotkeys-explorer__group" data-group={category}>
+							<h3>{categoryLabel(category)}</h3>
+							<ul>
+								{entries.map((entry) => (
+									<li data-hotkey-row data-search={[entry.label, entry.keys.join(' '), category].join(' ').toLowerCase()}>
+										<span class="hotkeys-explorer__keys">
+											{entry.keys.map((key, keyIndex) => (
+												<>
+													{keyIndex > 0 && <span class="hotkeys-explorer__plus">+</span>}
+													<kbd>{key}</kbd>
+												</>
+											))}
+										</span>
+										<span class="hotkeys-explorer__label">{entry.label}</span>
+									</li>
+								))}
+							</ul>
+						</div>
+					);
+				})}
+				<p class="hotkeys-explorer__empty" hidden data-empty>
+					{t.empty}
+				</p>
+			</section>
+		))
+	}
+</div>
+
+<script>
+	class HotkeysExplorer extends HTMLElement {
+		constructor() {
+			super();
+			const tabs = [...this.querySelectorAll<HTMLButtonElement>('[data-wm]')];
+			const panels = [...this.querySelectorAll<HTMLElement>('[data-wm-panel]')];
+			const chips = [...this.querySelectorAll<HTMLButtonElement>('[data-category]')];
+			const search = this.querySelector<HTMLInputElement>('[data-hotkey-search]');
+			if (!tabs.length) return;
+
+			let activeWm = tabs[0]?.dataset.wm ?? '';
+			let activeCategory = '*';
+			let query = '';
+
+			const apply = () => {
+				for (const tab of tabs) {
+					tab.classList.toggle('is-active', tab.dataset.wm === activeWm);
+					tab.setAttribute('aria-selected', String(tab.dataset.wm === activeWm));
+				}
+				for (const chip of chips) {
+					chip.classList.toggle('is-active', chip.dataset.category === activeCategory);
+				}
+				for (const panel of panels) {
+					const isActive = panel.dataset.wmPanel === activeWm;
+					panel.hidden = !isActive;
+					if (!isActive) continue;
+					let visible = 0;
+					for (const group of panel.querySelectorAll<HTMLElement>('[data-group]')) {
+						const groupMatches = activeCategory === '*' || group.dataset.group === activeCategory;
+						let groupVisible = 0;
+						for (const row of group.querySelectorAll<HTMLElement>('[data-hotkey-row]')) {
+							const text = row.dataset.search ?? '';
+							const show = groupMatches && (!query || text.includes(query));
+							row.hidden = !show;
+							if (show) groupVisible += 1;
+						}
+						group.hidden = groupVisible === 0;
+						visible += groupVisible;
+					}
+					const empty = panel.querySelector<HTMLElement>('[data-empty]');
+					if (empty) empty.hidden = visible !== 0;
+				}
+			};
+
+			tabs.forEach((tab) =>
+				tab.addEventListener('click', () => {
+					activeWm = tab.dataset.wm ?? activeWm;
+					apply();
+				})
+			);
+			chips.forEach((chip) =>
+				chip.addEventListener('click', () => {
+					activeCategory = chip.dataset.category ?? '*';
+					apply();
+				})
+			);
+			search?.addEventListener('input', () => {
+				query = search.value.trim().toLowerCase();
+				apply();
+			});
+
+			apply();
+		}
+	}
+
+	customElements.define('hotkeys-explorer', HotkeysExplorer);
+</script>
+
+<style>
+	.hotkeys-explorer {
+		display: block;
+		margin: 1.5rem 0;
+		padding: 1rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.75rem;
+		background: var(--sl-color-black);
+	}
+
+	.hotkeys-explorer__toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.hotkeys-explorer__tabs {
+		display: inline-flex;
+		padding: 0.25rem;
+		border-radius: 0.5rem;
+		background: var(--sl-color-gray-6);
+	}
+
+	.hotkeys-explorer__tab {
+		border: 0;
+		background: transparent;
+		color: var(--sl-color-gray-2);
+		padding: 0.4rem 0.9rem;
+		border-radius: 0.375rem;
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.hotkeys-explorer__tab.is-active {
+		background: var(--sl-color-accent-low);
+		color: var(--sl-color-white);
+	}
+
+	.hotkeys-explorer__search {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		flex: 1 1 16rem;
+		padding: 0.4rem 0.75rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.5rem;
+		color: var(--sl-color-gray-2);
+	}
+
+	.hotkeys-explorer__search input {
+		border: 0;
+		background: transparent;
+		color: var(--sl-color-white);
+		width: 100%;
+		font: inherit;
+		outline: none;
+	}
+
+	.hotkeys-explorer__filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.375rem;
+		margin: 0.9rem 0 0.5rem;
+	}
+
+	.hotkeys-explorer__chip {
+		border: 1px solid var(--sl-color-gray-5);
+		background: transparent;
+		color: var(--sl-color-gray-2);
+		border-radius: 999px;
+		padding: 0.2rem 0.75rem;
+		font: inherit;
+		font-size: var(--sl-text-sm);
+		cursor: pointer;
+	}
+
+	.hotkeys-explorer__chip.is-active {
+		background: var(--sl-color-accent);
+		border-color: var(--sl-color-accent);
+		color: var(--sl-color-text-invert);
+	}
+
+	.hotkeys-explorer__note {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+		margin: 0.5rem 0 0;
+	}
+
+	.hotkeys-explorer__group h3 {
+		font-size: var(--sl-text-h4);
+		margin: 1.25rem 0 0.5rem;
+	}
+
+	.hotkeys-explorer ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 0.25rem;
+	}
+
+	.hotkeys-explorer li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.35rem 0.5rem;
+		border-radius: 0.375rem;
+	}
+
+	.hotkeys-explorer li:nth-child(odd) {
+		background: var(--sl-color-gray-6);
+	}
+
+	.hotkeys-explorer__keys {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		min-width: 9.5rem;
+	}
+
+	.hotkeys-explorer kbd {
+		font-size: var(--sl-text-xs);
+		padding: 0.1rem 0.4rem;
+		border-radius: 0.25rem;
+		border: 1px solid var(--sl-color-gray-4);
+		background: var(--sl-color-bg-nav);
+		box-shadow: 0 1px 0 var(--sl-color-gray-4);
+	}
+
+	.hotkeys-explorer__plus {
+		color: var(--sl-color-gray-3);
+		font-size: var(--sl-text-xs);
+	}
+
+	.hotkeys-explorer__label {
+		flex: 1 1 12rem;
+	}
+
+	.hotkeys-explorer__empty {
+		margin-top: 1rem;
+		color: var(--sl-color-gray-2);
+	}
+</style>

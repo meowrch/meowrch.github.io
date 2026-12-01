@@ -1,0 +1,35 @@
+---
+title: Оптимизация
+description: Тонкая настройка производительности в Meowrch 4.x — что оптимизирует дистрибутив и как это проверить
+sidebar:
+  order: 1
+---
+
+import { LinkCard, Aside } from '@astrojs/starlight/components';
+
+Meowrch основан на Arch Linux и добавляет набор оптимизаций из [ARU](https://github.com/ventureoo/ARU) и [CachyOS](https://cachyos.org/), а также собственную настройку служб. В этом разделе — что применяется и как это проверить.
+
+<LinkCard
+	title="Настройки производительности"
+	description="CPU-губернатор, твики, zram, earlyoom и что делает каждая служба оптимизации Meowrch."
+	href="/ru/optimization/performance-advantages/"
+/>
+
+<Aside type="note" title="Только для Arch">
+Эти оптимизации поставляются пакетами Arch (`meowrch-settings` и systemd-юниты). Порты вроде NixOS-Meowrch реализуют свои аналоги.
+</Aside>
+
+## Быстрая проверка
+
+```bash
+# Активный профиль питания
+powerprofilesctl get
+
+# Устройства zram и сжатие
+zramctl
+
+# Службы, установленные Meowrch
+systemctl list-units 'meowrch-*' 'pci-latency*' 'earlyoom*' --all
+```
+
+Если какой-то службы нет — возможно, не установлен пакет. `yay -S meowrch-settings` вернёт её на место.

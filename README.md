@@ -72,6 +72,11 @@ src/content/docs/
 npm run dev
 ```
 
+> [!TIP]
+> **Репозиторий на NTFS** (`/mnt/...`): Astro/Vite не собирается на NTFS — падает резолв `astro:content`.
+> Используйте `npm run dev:home` / `npm run build:home`: они зеркалируют проект в `~/.cache/meowrch-wiki-dev`
+> (btrfs) и запускают Astro там. Те же команды запускают `version:sync` перед копированием.
+
 Откройте `http://localhost:4321` чтобы увидеть изменения в реальном времени.
 
 ### 5. Добавление новых статей
@@ -88,19 +93,20 @@ npm run dev
    mkdir -p src/content/docs/en/troubleshooting
    ```
 
-2. **Добавьте категорию в конфигурацию** `astro.config.mjs`:
-   ```js
-   sidebar: [
-       // ... существующие категории
-       {
-           label: 'Troubleshooting',
-           autogenerate: { directory: 'troubleshooting' },
-           translations: { ru: 'Решение проблем' }
-       }
-   ]
+2. **Добавьте категорию в конфигурацию** `versions/latest-nav.json`:
+   ```json
+   {
+     "label": "Troubleshooting",
+     "autogenerate": { "directory": "troubleshooting" },
+     "translations": { "ru": "Решение проблем" }
+   }
    ```
 
 3. **Перезапустите dev сервер** чтобы увидеть изменения.
+
+> [!NOTE]
+> Сайдбар больше не лежит в `astro.config.mjs` — он собирается из `versions/latest-nav.json`
+> и `versions/<версия>/nav.json`. Подробности о версиях: [`docs/versioning.md`](docs/versioning.md).
 
 ### 6. Создание Pull Request
 
@@ -122,6 +128,11 @@ gh pr create --title "Добавлена статья: Название стат
 | `npm run dev`        | Запуск dev сервера на `localhost:4321`           |
 | `npm run build`      | Сборка production версии в `./dist/`              |
 | `npm run preview`    | Предпросмотр собранной версии                     |
+| `npm run version:sync` | Материализовать архивы версий из git-тегов      |
+| `npm run version:check` | Проверить, что архивы актуальны               |
+| `npm run version:freeze -- 3.1` | Зафиксировать текущую документацию как версию |
+| `npm run dev:home`   | Dev-сервер на btrfs-зеркале (для NTFS)            |
+| `npm run build:home` | Сборка на btrfs-зеркале (для NTFS)                |
 
 ## 📝 Советы по написанию
 
@@ -135,15 +146,23 @@ gh pr create --title "Добавлена статья: Название стат
 
 ```
 .
-├── public/              # Статические файлы (favicon, etc.)
+├── public/                 # Статические файлы (favicon, etc.)
 ├── src/
-│   ├── assets/          # Изображения и медиа файлы
+│   ├── assets/             # Изображения и медиа файлы
+│   ├── components/         # Виджеты и override-компоненты Starlight
 │   ├── content/
-│   │   └── docs/        # Markdown файлы с контентом
-│   │       ├── en/      # Английская версия
-│   │       └── ru/      # Русская версия
+│   │   └── docs/           # Markdown/MDX с актуальным контентом
+│   │       ├── en/         # Английская версия
+│   │       ├── ru/         # Русская версия
+│   │       └── <v>/        # Генерируемые архивы (в .gitignore)
+│   ├── data/               # Данные виджетов (например, hotkeys)
+│   ├── generated/          # versions.json (в .gitignore)
+│   ├── lib/                # nav.mjs, versions.mjs
 │   └── content.config.ts
-├── astro.config.mjs     # Конфигурация Astro и Starlight
+├── versions/               # Реестр версий, navbar и правки архивов
+├── scripts/versions/       # sync / freeze / check
+├── docs/versioning.md      # Как устроены версии
+├── astro.config.mjs        # Конфигурация Astro и Starlight
 ├── package.json
 └── tsconfig.json
 ```

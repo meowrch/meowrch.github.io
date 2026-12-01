@@ -1,330 +1,161 @@
 ---
-title: What is pawlette?
-description: Complete guide to installing and configuring Pawlette
+title: What is Pawlette?
+description: Pawlette 2.0 in Meowrch 4.x — palettes from wallpapers, static themes, the .pawlette template engine and plugins
 sidebar:
   order: 1
 ---
 
-import { Steps, Aside } from '@astrojs/starlight/components';
+import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
-## What is it?
-**Pawlette** is a universal theme manager for **Meowrch** that uses an innovative Git-based theme management system. Each theme is a separate branch, ensuring the safety of your settings and complete change history.
+**Pawlette** is Meowrch's theme engine. Instead of shipping a heavy pack of prebuilt configs, it builds a **palette** — from a wallpaper, a hex color or a static theme — and renders every `.pawlette` template in `~/.config` with that palette. Plugins then apply the result to running applications.
 
-## 🌟 Key Features
+<Aside type="note" title="Version 4.x uses Pawlette 2.0">
+The old theme-store workflow (`pawlette get-store-themes`, `install-theme`, `update-theme`) was removed. If you upgraded from 3.x, run `pawlette migrate-from-v1` once.
+</Aside>
 
-- **Data safety** — impossible to lose user settings when switching themes
-- **Modular architecture** — only relevant configuration files are changed
-- **Git-based versioning** — complete change history for each theme
-- **Patch system** — partial configuration modifications
-- **XDG compatibility** — full standards support
-
-## 🚀 Installation and Setup
+## Pipeline
 
 <Steps>
 
-1. **Install Pawlette**
-   
-   Install the package from AUR:
-   ```
-   yay -S pawlette
-   ```
-   or
-   ```
-   paru -S pawlette
-   ```
-
-2. **Generate configuration**
-   
-   Create basic configuration:
-   ```
-   pawlette generate-config
-   ```
-
-3. **View available themes**
-   
-   Check out the list of available themes from the remote store:
-   ```
-   pawlette get-store-themes
-   ```
-
-4. **Install theme**
-   
-   Install the desired theme:
-   ```
-   pawlette install-theme catppuccin-mocha
-   ```
-
-5. **Apply theme**
-   
-   Activate the installed theme:
-   ```
-   pawlette apply catppuccin-mocha
-   ```
+1. **Pick a source** — `image <path>`, `hex "#rrggbb"` or `theme <name>`.
+2. **Extract a palette** — the native PIL backend (fast) or `matugen` (Material You).
+3. **Render templates** — every `*.pawlette` file under `~/.config` is written without the suffix.
+4. **Run plugins** — executables in `~/.local/share/pawlette/plugins/` receive the palette through `PAWLETTE_*` variables.
 
 </Steps>
 
-## 🎛 Theme Management
+## Usage
 
-### Basic Commands
+<Tabs>
+<TabItem label="From a wallpaper">
 
-| Command | Description |
-|---------|-------------|
-| `pawlette get-themes` | List installed themes |
-| `pawlette set-theme <name>` or `pawlette apply <name>` | Apply theme |
-| `pawlette current-theme` | Show active theme |
-| `pawlette status` | Show status and changes |
-| `pawlette restore` | Restore original appearance |
-| `pawlette reset-theme <name>` | Reset theme to clean state |
+```bash
+pawlette apply image ~/Pictures/wallpapers/mountain.jpg
 
-### Installing, Updating and Removing Themes
+# Material You colors, light scheme
+pawlette apply image ~/Pictures/wallpapers/mountain.jpg --backend matugen --mode light
 
-| Command | Description |
-|---------|-------------|
-| `pawlette get-store-themes` | JSON with all available themes from the remote store |
-| `pawlette get-themes-info` | JSON with installed themes information |
-| `pawlette install-theme <name/url/path>` | Install theme |
-| `pawlette update-theme <name>` | Update theme |
-| `pawlette update-all-themes` | Update all themes |
-| `pawlette uninstall-theme <name>` | Delete topic (local files and cache)      |
+# Preview without writing anything
+pawlette apply image ~/Pictures/wallpapers/mountain.jpg --dry-run --print-palette
+```
 
-### Creating Custom Themes
-Detailed documentation on creating custom themes in Pawlette is available [here](/en/meowrch-base/ecosystem/pawlette/create-theme/).
+</TabItem>
+<TabItem label="From a hex color">
 
-### Working with Versions (Git)
+```bash
+pawlette apply hex "#cba6f7"
+```
 
-| Command | Description |
-|---------|-------------|
-| `pawlette history [theme] [--limit N]` | Commit history (shows 10 by default) |
-| `pawlette user-changes [theme]` | User changes |
-| `pawlette restore-commit <hash> [theme]` | Restore commit |
+</TabItem>
+<TabItem label="From a static theme">
 
+```bash
+pawlette list
+pawlette apply theme catppuccin-mocha
+pawlette apply theme catppuccin-mocha --variant blue
+```
 
-## 🔄 Git-based Version Management
+</TabItem>
+</Tabs>
 
-Pawlette automatically creates an internal Git repository to track changes:
+### Other commands
 
-<Aside type="note" title="How it works">
-- **Each theme** = separate branch in Git
-- **User changes** are saved as uncommitted changes  
-- **Theme switching** automatically saves your settings
-- **Change history** is available through Pawlette commands
+| Command | Purpose |
+| :--- | :--- |
+| `pawlette render` | Re-render templates from the cached palette (after editing a `.pawlette` file) |
+| `pawlette list` | List available static themes |
+| `pawlette generate-config` | Write a default `~/.config/pawlette/pawlette.toml` |
+| `pawlette migrate-from-v1` | Clean up state left by Pawlette 1.x |
+
+Useful flags: `--dry-run`, `--skip-templates`, `--skip-plugins`, `--print-palette`.
+
+## Configuration
+
+`~/.config/pawlette/pawlette.toml` is optional. Example:
+
+```toml
+backend = "native"   # or "matugen"
+mode = "dark"        # or "light"
+
+[backends.matugen]
+prefer = "saturation"
+fallback_color = "#cba6f7"
+
+[plugins.telegram]
+template_dir = "~/.config/tg-config/"
+output = "~/.config/tg-config/pawlette.tdesktop-theme"
+```
+
+Priority: CLI arguments → `pawlette.toml` → built-in defaults.
+
+## Template engine
+
+Place a template next to the config it generates:
+
+```ini
+# ~/.config/polybar/config.ini         ← generated, do not edit
+# ~/.config/polybar/config.ini.pawlette ← edit this one
+```
+
+Tokens look like `{{color_primary}}` and support filters:
+
+| Filter | Example | Result |
+| :--- | :--- | :--- |
+| `alpha N` | `{{color_primary \| alpha 80}}` | `#cba6f7cc` |
+| `lighten N` | `{{color_bg \| lighten 20}}` | 20% lighter |
+| `darken N` | `{{color_text \| darken 15}}` | 15% darker |
+| `strip` | `{{color_primary \| strip}}` | `cba6f7` |
+| `rgb` | `{{color_primary \| rgb}}` | `203,166,247` |
+| `uppercase` | `{{color_primary \| uppercase}}` | `#CBA6F7` |
+
+Filters chain with `|`, e.g. `{{color_primary | darken 15 | strip}}`.
+
+### Color roles
+
+Pawlette exposes 40+ roles:
+
+- **UI** — `color_bg`, `color_bg_alt`, `color_surface`, `color_surface_alt`, `color_text`, `color_text_muted`, `color_text_subtle`, `color_primary`, `color_secondary`, `color_border_active`, `color_border_inactive`, `color_cursor`, `color_selection_bg`
+- **ANSI 16** — `ansi_color0` … `ansi_color15`
+- **Semantic** — `color_red`, `color_green`, `color_yellow`, `color_blue`, `color_cyan`, `color_magenta`
+
+<Aside type="tip" title="Why semantic colors exist">
+Material You shifts every color toward the dominant wallpaper hue, so a red error could turn pink. Pawlette generates semantic colors at fixed hues (0°, 120°, 60°, 225°, 185°, 300°) while borrowing saturation from the primary color, so git diffs and syntax highlighting stay recognizable.
 </Aside>
 
-### Checking Status
+## Plugins
 
-```
-pawlette status
-# ➤ Current theme: catppuccin-mocha  
-# ⚠️  You have 3 uncommitted changes
-# Modified files:
-#   - kitty/kitty.conf
-#   - waybar/config.json
-#   - hypr/hyprland.conf
-```
+Any executable in `~/.local/share/pawlette/plugins/` is run after templates are rendered. The plugin receives:
 
-### Viewing History
+- `PAWLETTE_COLOR_*` and `PAWLETTE_ANSI_COLOR*` (uppercase palette values)
+- `PAWLETTE_PLUGIN_*` variables from its `[plugins.<name>]` config section
 
-```
-pawlette history
-# 📜 History for theme: catppuccin-mocha
-# 👤 a1b2c3d Personal font settings [USER]
-# 🔧 e4f5g6h Waybar configuration update
-# 🔧 h7i8j9k Initial theme application
-
-# Limit number of commits
-pawlette history --limit 5
-```
-
-### Working with User Changes
+The filename without the extension is the plugin name (`telegram.py` → `[plugins.telegram]`). A plugin runs with a 30-second timeout; non-zero exit codes are logged.
 
 ```bash
-# See which files are modified
-pawlette user-changes
-# 🔍 User changes for theme: catppuccin-mocha
-# Found 2 modified files:
-#   📝 kitty/kitty.conf
-#   📝 waybar/style.css
-
-# Restore specific commit
-pawlette restore-commit a1b2c3d
-# ✅ Successfully restored commit a1b2c3d for theme catppuccin-mocha
+#!/bin/bash
+# ~/.local/share/pawlette/plugins/hyprland.sh
+if command -v hyprctl &>/dev/null; then
+	hyprctl keyword general:col.active_border "rgb(${PAWLETTE_COLOR_BORDER_ACTIVE#\#})"
+fi
+if pgrep -x waybar &>/dev/null; then
+	killall -SIGUSR2 waybar
+fi
 ```
 
-## 🛠️ Direct Git Repository Access
+## Where files live
 
-Pawlette stores all theme information in a Git repository located at `~/.local/state/pawlette/config_state.git`.
+```
+~/.config/pawlette/pawlette.toml        # configuration
+~/.config/**/*.pawlette                 # templates
 
-<Aside type="tip" title="Working with Git directly">
-You can use regular Git commands for advanced management of your themes!
-</Aside>
+~/.local/share/pawlette/themes/<name>/  # colors.toml + meta.toml
+~/.local/share/pawlette/plugins/        # executables
 
-### Connecting to the Git Repository
-
-```bash
-# Navigate to config directory
-cd ~/.config
-
-# Use Git with our repository
-set -gx GIT_DIR ~/.local/state/pawlette/config_state.git
-
-# Now you can execute any Git commands
-git status
-git log
-git diff
+~/.local/state/pawlette/active_palette.json   # cached palette
+~/.cache/pawlette/matugen_output.json         # matugen cache
 ```
 
-### Useful Commands
+## See also
 
-#### View All Branches (Themes)
-```bash
-cd ~/.config
-set -gx GIT_DIR ~/.local/state/pawlette/config_state.git
-git branch --all
-
-# Output:
-# * catppuccin-mocha
-#   catppuccin-latte
-#   catppuccin-mocha-v1.3.1-backup-20251024-165427
-#   main
-```
-
-#### View Complete Diff of Your Changes
-```bash
-cd ~/.config
-set -gx GIT_DIR ~/.local/state/pawlette/config_state.git
-
-# View all uncommitted changes in current theme
-git diff
-
-# View staged changes
-git diff --cached
-
-# View changes relative to last theme commit
-git diff HEAD
-
-# Save diff to file
-git diff > my-changes.patch
-```
-
-#### View Detailed History
-```bash
-cd ~/.config
-set -gx GIT_DIR ~/.local/state/pawlette/config_state.git
-
-# Detailed history with files
-git log --stat
-
-# History with full diff
-git log -p
-
-# History of specific file
-git log -- kitty/kitty.conf
-
-# Beautiful commit tree
-git log --graph --oneline --all
-```
-
-#### Compare Branches (Themes)
-```bash
-cd ~/.config
-set -gx GIT_DIR ~/.local/state/pawlette/config_state.git
-
-# Compare two themes
-git diff catppuccin-mocha..catppuccin-latte
-
-# See which files differ
-git diff --name-only catppuccin-mocha..catppuccin-latte
-```
-
-## 🗂️ Theme Backup Management
-
-When updating a theme, Pawlette automatically creates a backup of the old version.
-
-<Aside type="note" title="Automatic Backups">
-When you update a theme (e.g., `catppuccin-mocha v1.3.1` → `v2.0`), the old branch is renamed to `catppuccin-mocha-v1.3.1-backup-20251024-165427` and a clean branch with the new version is created.
-</Aside>
-
-### Viewing Backups
-
-```bash
-cd ~/.config
-set -gx GIT_DIR ~/.local/state/pawlette/config_state.git
-
-# List all backups
-git branch --list '*-backup-*'
-
-# Output:
-#   catppuccin-mocha-v1.3.1-backup-20251024-165427
-#   catppuccin-mocha-v1.2.0-backup-20251020-120000
-```
-
-### Restoring Changes from Backup
-
-**Method 1: Switch to Backup**
-```bash
-# Apply backup as a regular theme
-pawlette apply catppuccin-mocha-v1.3.1-backup-20251024-165427
-```
-
-**Method 2: Copy Changes via Cherry-pick**
-```bash
-cd ~/.config
-set -gx GIT_DIR ~/.local/state/pawlette/config_state.git
-
-# View commits in backup
-git log catppuccin-mocha-v1.3.1-backup-20251024-165427
-
-# Copy needed commit to current branch
-git cherry-pick <commit-hash>
-```
-
-**Method 3: Create Patch File**
-```bash
-cd ~/.config
-set -gx GIT_DIR ~/.local/state/pawlette/config_state.git
-
-# Export all changes from backup
-git diff main..catppuccin-mocha-v1.3.1-backup-20251024-165427 > my-customizations.patch
-
-# Apply patch to current theme
-git apply my-customizations.patch
-```
-
-### Deleting Old Backups
-
-```bash
-cd ~/.config
-set -gx GIT_DIR ~/.local/state/pawlette/config_state.git
-
-# Delete specific backup
-git branch -D catppuccin-mocha-v1.2.0-backup-20251020-120000
-
-# Delete all old backups (keep last 3)
-# You can use a script or do it manually
-git branch --list '*-backup-*' | sort -r | tail -n +4 | xargs -r git branch -D
-```
-
-## 🔗 Automatic Symlink Creation
-
-When applying a theme, Pawlette automatically creates symbolic links:
-
-<Aside type="note" title="Created symlinks">
-- **GTK themes**: `~/.themes/` → symlink to `gtk-theme/` from theme
-- **Icons**: `~/.icons/` → symlink to `icons/` from theme  
-- **Wallpapers**: `~/.local/share/pawlette/theme_wallpapers/` → symlink to `wallpapers/` from theme
-</Aside>
-
-### Debugging Issues
-
-- For theme application issues, use `pawlette restore`
-- To reset a theme to its original state: `pawlette reset-theme <name>`
-- Check logs and status after each change
-- Use `pawlette user-changes` to view your modifications
-
-### Compatibility
-
-<Aside type="caution" title="Important to remember">
-Pawlette uses only Git for version management — no external backups are created. All changes are tracked through the internal Git repository.
-</Aside>
-
-The Pawlette system makes customizing meowrch simple and safe, allowing you to easily experiment with the system's appearance without risk of losing important settings.
+- [Themes page](/en/meowrch-base/customization/themes/) — day-to-day usage in Meowrch
+- [Creating your own theme](/en/meowrch-base/ecosystem/pawlette/create-theme/)

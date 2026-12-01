@@ -1,331 +1,161 @@
 ---
-title: Что такое pawlette?
-description: Полное руководство по установке и настройке Pawlette
+title: Что такое Pawlette?
+description: Pawlette 2.0 в Meowrch 4.x — палитры из обоев, статические темы, движок шаблонов .pawlette и плагины
 sidebar:
   order: 1
 ---
 
-import { Steps, Aside } from '@astrojs/starlight/components';
+import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
-## Что это такое?
-**Pawlette** — это универсальный менеджер тем для **Meowrch**, который использует инновационную Git-based систему управления темами. Каждая тема представляет собой отдельную ветку, что обеспечивает безопасность ваших настроек и полную историю изменений.
+**Pawlette** — движок тем Meowrch. Вместо тяжёлого набора готовых конфигов он строит **палитру** — из обоев, hex-цвета или статической темы — и рендерит ею каждый шаблон `.pawlette` в `~/.config`. Затем плагины применяют результат к запущенным приложениям.
 
-## 🌟 Основные возможности
+<Aside type="note" title="В 4.x используется Pawlette 2.0">
+Старый сценарий с магазином тем (`pawlette get-store-themes`, `install-theme`, `update-theme`) удалён. Если вы обновились с 3.x, один раз выполните `pawlette migrate-from-v1`.
+</Aside>
 
-- **Безопасность данных** — невозможно потерять пользовательские настройки при смене тем
-- **Модульная архитектура** — изменяются только релевантные файлы конфигурации
-- **Git-based версионность** — полная история изменений для каждой темы
-- **Система патчей** — частичное изменение конфигураций
-- **XDG совместимость** — полная поддержка стандартов
-
-## 🚀 Установка и настройка
+## Как это работает
 
 <Steps>
 
-1. **Установка Pawlette**
-   
-   Установите пакет из AUR:
-   ```
-   yay -S pawlette
-   ```
-   или
-   ```
-   paru -S pawlette
-   ```
-
-2. **Генерация конфигурации**
-   
-   Создайте базовую конфигурацию:
-   ```
-   pawlette generate-config
-   ```
-
-3. **Просмотр доступных тем**
-   
-   Посмотрите список доступных тем из удалённого магазина:
-   ```
-   pawlette get-store-themes
-   ```
-
-4. **Установка темы**
-   
-   Установите нужную тему:
-   ```
-   pawlette install-theme catppuccin-mocha
-   ```
-
-5. **Применение темы**
-   
-   Активируйте установленную тему:
-   ```
-   pawlette apply catppuccin-mocha
-   ```
+1. **Источник** — `image <путь>`, `hex "#rrggbb"` или `theme <имя>`.
+2. **Палитра** — нативный бэкенд на PIL (быстрый) или `matugen` (Material You).
+3. **Рендер** — каждый файл `*.pawlette` в `~/.config` записывается без суффикса.
+4. **Плагины** — исполняемые файлы в `~/.local/share/pawlette/plugins/` получают палитру через переменные `PAWLETTE_*`.
 
 </Steps>
 
-## 🎛 Управление темами
+## Использование
 
-### Основные команды
+<Tabs>
+<TabItem label="Из обоев">
 
-| Команда | Описание |
-|---------|----------|
-| `pawlette get-themes` | Список установленных тем |
-| `pawlette set-theme <name>` или `pawlette apply <name>` | Применить тему |
-| `pawlette current-theme` | Показать активную тему |
-| `pawlette status` | Показать статус и изменения |
-| `pawlette restore` | Восстановить оригинальный вид |
-| `pawlette reset-theme <name>` | Сбросить тему к чистому состоянию |
+```bash
+pawlette apply image ~/Pictures/wallpapers/mountain.jpg
 
-### Установка, обновление и удаление тем
+# Цвета Material You, светлая схема
+pawlette apply image ~/Pictures/wallpapers/mountain.jpg --backend matugen --mode light
 
-| Команда | Описание |
-|---------|----------|
-| `pawlette get-store-themes` | JSON со всеми доступными темами из удалённого магазина |
-| `pawlette get-themes-info` | JSON с информацией об установленных темах |
-| `pawlette install-theme <name/url/path>` | Установить тему |
-| `pawlette update-theme <name>` | Обновить тему |
-| `pawlette update-all-themes` | Обновить все темы |
-| `pawlette uninstall-theme <name>` | Удалить тему (локальные файлы и кэш)      |
+# Посмотреть результат без записи файлов
+pawlette apply image ~/Pictures/wallpapers/mountain.jpg --dry-run --print-palette
+```
 
-### Создание собственных тем
-Подробная документация по созданию собственных тем в Pawlette находится [здесь](/ru/meowrch-base/ecosystem/pawlette/create-theme/).
+</TabItem>
+<TabItem label="Из hex-цвета">
 
-### Работа с версиями (Git)
+```bash
+pawlette apply hex "#cba6f7"
+```
 
-| Команда | Описание |
-|---------|----------|
-| `pawlette history [theme] [--limit N]` | История коммитов (по умолчанию показывает 10) |
-| `pawlette user-changes [theme]` | Пользовательские изменения |
-| `pawlette restore-commit <hash> [theme]` | Восстановить коммит |
+</TabItem>
+<TabItem label="Из готовой темы">
 
+```bash
+pawlette list
+pawlette apply theme catppuccin-mocha
+pawlette apply theme catppuccin-mocha --variant blue
+```
 
-## 🔄 Git-based управление версиями
+</TabItem>
+</Tabs>
 
-Pawlette автоматически создает внутренний Git-репозиторий для отслеживания изменений:
+### Остальные команды
 
-<Aside type="note" title="Как это работает">
-- **Каждая тема** = отдельная ветка в Git
-- **Пользовательские изменения** сохраняются как uncommitted changes  
-- **Переключение тем** автоматически сохраняет ваши настройки
-- **История изменений** доступна через команды Pawlette
+| Команда | Назначение |
+| :--- | :--- |
+| `pawlette render` | Перерендерить шаблоны из кэша палитры (после правки `.pawlette`) |
+| `pawlette list` | Список статических тем |
+| `pawlette generate-config` | Создать `~/.config/pawlette/pawlette.toml` по умолчанию |
+| `pawlette migrate-from-v1` | Почистить состояние от Pawlette 1.x |
+
+Полезные флаги: `--dry-run`, `--skip-templates`, `--skip-plugins`, `--print-palette`.
+
+## Конфигурация
+
+`~/.config/pawlette/pawlette.toml` необязателен. Пример:
+
+```toml
+backend = "native"   # или "matugen"
+mode = "dark"        # или "light"
+
+[backends.matugen]
+prefer = "saturation"
+fallback_color = "#cba6f7"
+
+[plugins.telegram]
+template_dir = "~/.config/tg-config/"
+output = "~/.config/tg-config/pawlette.tdesktop-theme"
+```
+
+Приоритет: аргументы CLI → `pawlette.toml` → значения по умолчанию.
+
+## Движок шаблонов
+
+Шаблон кладётся рядом с файлом, который он генерирует:
+
+```ini
+# ~/.config/polybar/config.ini          ← сгенерировано, не редактировать
+# ~/.config/polybar/config.ini.pawlette ← редактируйте этот файл
+```
+
+Токены выглядят как `{{color_primary}}` и поддерживают фильтры:
+
+| Фильтр | Пример | Результат |
+| :--- | :--- | :--- |
+| `alpha N` | `{{color_primary \| alpha 80}}` | `#cba6f7cc` |
+| `lighten N` | `{{color_bg \| lighten 20}}` | светлее на 20% |
+| `darken N` | `{{color_text \| darken 15}}` | темнее на 15% |
+| `strip` | `{{color_primary \| strip}}` | `cba6f7` |
+| `rgb` | `{{color_primary \| rgb}}` | `203,166,247` |
+| `uppercase` | `{{color_primary \| uppercase}}` | `#CBA6F7` |
+
+Фильтры объединяются через `|`, например `{{color_primary | darken 15 | strip}}`.
+
+### Роли цветов
+
+Pawlette отдаёт 40+ ролей:
+
+- **UI** — `color_bg`, `color_bg_alt`, `color_surface`, `color_surface_alt`, `color_text`, `color_text_muted`, `color_text_subtle`, `color_primary`, `color_secondary`, `color_border_active`, `color_border_inactive`, `color_cursor`, `color_selection_bg`
+- **ANSI 16** — `ansi_color0` … `ansi_color15`
+- **Семантические** — `color_red`, `color_green`, `color_yellow`, `color_blue`, `color_cyan`, `color_magenta`
+
+<Aside type="tip" title="Зачем нужны семантические цвета">
+Material You сдвигает все цвета к доминирующему оттенку обоев, и красная ошибка могла бы стать розовой. Pawlette генерирует семантические цвета на фиксированных оттенках (0°, 120°, 60°, 225°, 185°, 300°), беря насыщенность из основного цвета, поэтому git diff и подсветка синтаксиса остаются узнаваемыми.
 </Aside>
 
-### Проверка статуса
+## Плагины
 
-```
-pawlette status
-# ➤ Current theme: catppuccin-mocha  
-# ⚠️  You have 3 uncommitted changes
-# Modified files:
-#   - kitty/kitty.conf
-#   - waybar/config.json
-#   - hypr/hyprland.conf
-```
+Любой исполняемый файл в `~/.local/share/pawlette/plugins/` запускается после рендера шаблонов. Плагин получает:
 
-### Просмотр истории
+- `PAWLETTE_COLOR_*` и `PAWLETTE_ANSI_COLOR*` (цвета палитры в верхнем регистре)
+- переменные `PAWLETTE_PLUGIN_*` из своей секции `[plugins.<name>]`
 
-```
-pawlette history
-# 📜 History for theme: catppuccin-mocha
-# 👤 a1b2c3d Персональные настройки шрифтов [USER]
-# 🔧 e4f5g6h Обновление конфигурации waybar
-# 🔧 h7i8j9k Первоначальное применение темы
-
-# Ограничить количество коммитов
-pawlette history --limit 5
-```
-
-### Работа с пользовательскими изменениями
+Имя плагина — имя файла без расширения (`telegram.py` → `[plugins.telegram]`). На запуск отводится 30 секунд; ненулевой код выхода логируется.
 
 ```bash
-# Посмотреть какие файлы изменены
-pawlette user-changes
-# 🔍 User changes for theme: catppuccin-mocha
-# Found 2 modified files:
-#   📝 kitty/kitty.conf
-#   📝 waybar/style.css
-
-# Восстановить конкретный коммит
-pawlette restore-commit a1b2c3d
-# ✅ Successfully restored commit a1b2c3d for theme catppuccin-mocha
+#!/bin/bash
+# ~/.local/share/pawlette/plugins/hyprland.sh
+if command -v hyprctl &>/dev/null; then
+	hyprctl keyword general:col.active_border "rgb(${PAWLETTE_COLOR_BORDER_ACTIVE#\#})"
+fi
+if pgrep -x waybar &>/dev/null; then
+	killall -SIGUSR2 waybar
+fi
 ```
 
-## 🛠️ Прямая работа с Git-репозиторием
+## Где что лежит
 
-Pawlette хранит всю информацию о темах в Git-репозитории по адресу `~/.local/state/pawlette/config_state.git`.
+```
+~/.config/pawlette/pawlette.toml        # конфигурация
+~/.config/**/*.pawlette                 # шаблоны
 
-<Aside type="tip" title="Работа с Git напрямую">
-Вы можете использовать обычные Git-команды для продвинутого управления вашими темами!
-</Aside>
+~/.local/share/pawlette/themes/<name>/  # colors.toml + meta.toml
+~/.local/share/pawlette/plugins/        # исполняемые плагины
 
-### Подключение к Git-репозиторию
-
-```bash
-# Перейти в директорию конфигов
-cd ~/.config
-
-# Использовать Git с указанием нашего репозитория
-set -gx GIT_DIR ~/.local/state/pawlette/config_state.git
-
-# Теперь можно выполнять любые Git команды
-git status
-git log
-git diff
+~/.local/state/pawlette/active_palette.json   # кэш палитры
+~/.cache/pawlette/matugen_output.json         # кэш matugen
 ```
 
-### Полезные команды
+## См. также
 
-#### Просмотр всех веток (тем)
-```bash
-cd ~/.config
-set -gx GIT_DIR ~/.local/state/pawlette/config_state.git
-git branch --all
-
-# Вывод:
-# * catppuccin-mocha
-#   catppuccin-latte
-#   catppuccin-mocha-v1.3.1-backup-20251024-165427
-#   main
-```
-
-#### Просмотр полного diff ваших изменений
-```bash
-cd ~/.config
-set -gx GIT_DIR ~/.local/state/pawlette/config_state.git
-
-# Посмотреть все uncommitted изменения в текущей теме
-git diff
-
-# Посмотреть staged изменения
-git diff --cached
-
-# Посмотреть изменения относительно последнего коммита темы
-git diff HEAD
-
-# Сохранить diff в файл
-git diff > my-changes.patch
-```
-
-#### Просмотр детальной истории
-```bash
-cd ~/.config
-set -gx GIT_DIR ~/.local/state/pawlette/config_state.git
-
-# Подробная история с файлами
-git log --stat
-
-# История с полным diff
-git log -p
-
-# История конкретного файла
-git log -- kitty/kitty.conf
-
-# Красивое дерево коммитов
-git log --graph --oneline --all
-```
-
-#### Сравнение веток (тем)
-```bash
-cd ~/.config
-set -gx GIT_DIR ~/.local/state/pawlette/config_state.git
-
-# Сравнить две темы
-git diff catppuccin-mocha..catppuccin-latte
-
-# Посмотреть какие файлы отличаются
-git diff --name-only catppuccin-mocha..catppuccin-latte
-```
-
-## 🗂️ Управление бэкапами тем
-
-При обновлении темы Pawlette автоматически создаёт бэкап старой версии.
-
-<Aside type="note" title="Автоматические бэкапы">
-Когда вы обновляете тему (например, `catppuccin-mocha v1.3.1` → `v2.0`), старая ветка переименовывается в `catppuccin-mocha-v1.3.1-backup-20251024-165427` и создаётся чистая ветка с новой версией.
-</Aside>
-
-### Просмотр бэкапов
-
-```bash
-cd ~/.config
-set -gx GIT_DIR ~/.local/state/pawlette/config_state.git
-
-# Посмотреть все бэкапы
-git branch --list '*-backup-*'
-
-# Вывод:
-#   catppuccin-mocha-v1.3.1-backup-20251024-165427
-#   catppuccin-mocha-v1.2.0-backup-20251020-120000
-```
-
-### Восстановление изменений из бэкапа
-
-**Способ 1: Переключиться на бэкап**
-```bash
-# Применить бэкап как обычную тему
-pawlette apply catppuccin-mocha-v1.3.1-backup-20251024-165427
-```
-
-**Способ 2: Скопировать изменения через cherry-pick**
-```bash
-cd ~/.config
-set -gx GIT_DIR ~/.local/state/pawlette/config_state.git
-
-# Посмотреть коммиты в бэкапе
-git log catppuccin-mocha-v1.3.1-backup-20251024-165427
-
-# Скопировать нужный коммит в текущую ветку
-git cherry-pick <commit-hash>
-```
-
-**Способ 3: Создать patch-файл**
-```bash
-cd ~/.config
-set -gx GIT_DIR ~/.local/state/pawlette/config_state.git
-
-# Экспортировать все изменения из бэкапа
-git diff main..catppuccin-mocha-v1.3.1-backup-20251024-165427 > my-customizations.patch
-
-# Применить patch к текущей теме
-git apply my-customizations.patch
-```
-
-### Удаление старых бэкапов
-
-```bash
-cd ~/.config
-set -gx GIT_DIR ~/.local/state/pawlette/config_state.git
-
-# Удалить конкретный бэкап
-git branch -D catppuccin-mocha-v1.2.0-backup-20251020-120000
-
-# Удалить все старые бэкапы (оставить последние 3)
-# Для этого можно использовать скрипт или делать вручную
-git branch --list '*-backup-*' | sort -r | tail -n +4 | xargs -r git branch -D
-```
-
-## 🔗 Автоматическое создание симлинков
-
-При применении темы Pawlette автоматически создает символические ссылки:
-
-<Aside type="note" title="Создаваемые симлинки">
-- **GTK темы**: `~/.themes/` → симлинк на `gtk-theme/` из темы
-- **Иконки**: `~/.icons/` → симлинк на `icons/` из темы  
-- **Обои**: `~/.local/share/pawlette/theme_wallpapers/` → симлинк на `wallpapers/` из темы
-</Aside>
-
-### Отладка проблем
-
-- При проблемах с применением темы используйте `pawlette restore`
-- Для сброса темы к исходному состоянию: `pawlette reset-theme <name>`
-- Проверяйте логи и статус после каждого изменения
-- Используйте `pawlette user-changes` для просмотра ваших модификаций
-
-### Совместимость
-
-<Aside type="caution" title="Важно помнить">
-Pawlette использует только Git для управления версиями — никаких внешних бэкапов не создается. Все изменения отслеживаются через внутренний Git-репозиторий.
-</Aside>
-
-Система Pawlette делает кастомизацию meowrch простой и безопасной, позволяя легко экспериментировать с внешним видом системы без риска потерять важные настройки.
-
+- [Страница «Темы»](/ru/meowrch-base/customization/themes/) — повседневное использование в Meowrch
+- [Создание своей темы](/ru/meowrch-base/ecosystem/pawlette/create-theme/)

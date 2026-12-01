@@ -1,0 +1,68 @@
+---
+title: BSPWM configuration model
+description: How the BSPWM config is organised in Meowrch 4.x — bspwmrc, default modules and sxhkd
+sidebar:
+  order: 5
+---
+
+import { Aside, FileTree } from '@astrojs/starlight/components';
+
+The X11 session is built on BSPWM + sxhkd. The config is split into small shell modules so you can change one thing without reading the whole file.
+
+## Layout
+
+<FileTree>
+
+- ~/.config/bspwm/
+  - bspwmrc
+  - default/
+    - initial.sh
+    - monitors.sh
+    - appearance.sh
+    - autostart.sh
+    - windowrules.sh
+    - clipboard.sh
+  - picom.conf
+  - sxhkdrc
+  - sxhkdrc_disabled
+
+</FileTree>
+
+## Entry point
+
+`bspwmrc` sources the modules in order and then applies user tweaks:
+
+```bash
+~/.config/bspwm/default/initial.sh
+~/.config/bspwm/default/monitors.sh
+~/.config/bspwm/default/autostart.sh
+~/.config/bspwm/default/appearance.sh
+~/.config/bspwm/default/windowrules.sh
+~/.config/bspwm/default/clipboard.sh
+```
+
+## What each module does
+
+| Module | Responsibility |
+| :--- | :--- |
+| `initial.sh` | Basic settings, borders, gaps, window rules defaults |
+| `monitors.sh` | Monitor layout through `xrandr` |
+| `appearance.sh` | Picom, colors, wallpaper restore |
+| `autostart.sh` | Polkit agent, notifications, clipboard listeners, status bar |
+| `windowrules.sh` | Per-application floating/fullscreen rules |
+| `clipboard.sh` | `clipnotify` + `cliphist` pipeline |
+
+## Hotkeys
+
+Hotkeys live in `sxhkdrc`. Meowrch also ships `sxhkdrc_disabled`, used by `Super + Escape` to turn all keybinds off:
+
+```bash
+# Re-enable normal bindings
+pkill -x sxhkd && sxhkd -c ~/.config/bspwm/sxhkdrc &
+```
+
+<Aside type="note" title="Reloading">
+`Ctrl + Shift + R` restarts BSPWM and sxhkd. Reload individual parts by re-running the matching module, for example `~/.config/bspwm/default/appearance.sh`.
+</Aside>
+
+See [Hotkey syntax](/en/meowrch-base/hotkeys/syntax/) for the sxhkd syntax reference.

@@ -1,0 +1,77 @@
+---
+title: Installer issues
+description: Common Meowrch Builder problems — interrupted installs, GPU detection, backups and boot components
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+## "Previous installation was interrupted"
+
+Builder and `update-meowrch` create a marker while they run:
+
+```bash
+/usr/local/share/meowrch/users/$USER/.installing
+```
+
+If the process is killed (power loss, closed terminal), the marker stays behind and the updater refuses to continue.
+
+```bash
+# Inspect the marker first — it should contain "installation_in_progress"
+sudo cat "/usr/local/share/meowrch/users/$USER/.installing"
+
+# Remove it only when you are sure no installation is running
+sudo rm -f "/usr/local/share/meowrch/users/$USER/.installing"
+```
+
+<Aside type="caution" title="Order matters">
+Remove the marker **after** you finish (or reinstall) Meowrch, not before. A half-installed system has partial dotfiles and may be missing packages.
+</Aside>
+
+## Wrong GPU drivers were installed
+
+`GpuDriversManager` detects cards with `lspci` and pre-selects the vendors. If the selection was wrong:
+
+```bash
+# See what the installer detected
+lspci -nn | grep -Ei 'vga|3d|display'
+
+# Re-run just the driver part by starting Builder again; keep the same answers otherwise
+sh install.sh
+```
+
+For NVIDIA, the installer writes `/etc/modprobe.d/nvidia.conf` with `options nvidia_drm modeset=1 fbdev=1` and, when GRUB is used, adds `nvidia_drm.modeset=1` to the kernel command line. If you changed the driver branch manually, update both places and regenerate the initramfs:
+
+```bash
+sudo mkinitcpio -P
+sudo grub-mkconfig -o /boot/grub/grub.cfg   # GRUB only
+```
+
+## The backup directory is huge
+
+Builder copies the whole `~/.config` into `./backup/`. If you have large caches inside config directories, the backup grows with them. Move the directory out of the clone before deleting it:
+
+```bash
+mv ~/meowrch/backup ~/meowrch-backup-$(date +%F)
+```
+
+## Boot components were skipped
+
+If you deselected `grub`, `plymouth` or `sddm`, Builder leaves the existing setup untouched. To add one later, re-run the installer and keep the answers you need — or install the component manually and re-apply the Meowrch theme:
+
+```bash
+# Example: add SDDM later
+sudo pacman -S sddm
+sudo systemctl enable sddm
+```
+
+## Firefox theme or extensions did not apply
+
+Builder writes the Firefox GNOME theme and `.xpi` files into the profile directory. If Firefox was running during installation, restart it; if extensions are still missing, check `about:addons` and the active profile at `about:profiles`.
+
+## Where to look next
+
+- [Uninstall Meowrch](/en/installation/uninstall/) — what exactly was created, so you can compare
+- [Upgrading from 3.x](/en/installation/upgrade-from-3x/) — when the failure is actually a migration issue
+- [Builder internals](/en/installation/builder/) — stage-by-stage description

@@ -1,0 +1,42 @@
+---
+title: Горячие клавиши Meowrch (Hyprland + BSPWM)
+description: Шпаргалка по горячим клавишам Meowrch 4.x в Hyprland и BSPWM
+sidebar:
+  order: 3
+---
+
+import HotkeysExplorer from '../../../../../components/HotkeysExplorer.astro';
+
+Эта страница — **шпаргалка по горячим клавишам** Meowrch 4.x для **Hyprland** (Wayland) и **BSPWM** (X11). Переключайте оконный менеджер над списком, ищите по действию или фильтруйте по категории.
+
+<HotkeysExplorer />
+
+## Островок Mewline
+
+У Mewline свой набор клавиш для динамического островка. По умолчанию используются сочетания с `Super + Alt`:
+
+| Действие | Клавиша по умолчанию |
+| :--- | :--- |
+| Меню питания | `Super + Alt + P` |
+| Календарь и история уведомлений | `Super + Alt + D` |
+| Менеджер Bluetooth | `Super + Alt + B` |
+| Лончер приложений | `Super + Alt + A` |
+| Выбор обоев | `Super + Alt + W` |
+| Выбор эмодзи | `Super + Alt + .` |
+| История буфера обмена | `Super + Alt + V` |
+| Менеджер сети | `Super + Alt + N` |
+| Темы Pawlette | `Super + Alt + T` |
+| Рабочие столы и окна | `Super + Alt + Tab` |
+
+:::note[Клавиши островка в Meowrch 4.x]
+В дотфайлах Meowrch сочетания `Super + A/W/V/T/…` уже заняты Rofi-меню, поэтому клавиши островка сами не устанавливаются. Учтите также, что `mewline --create-keybindings` до сих пор пишет старый синтаксис `hyprland.conf`, который Lua-конфиг не подключает — добавляйте привязки из таблицы выше в `~/.config/hypr/userprefs.lua` через `hl.bind(...)`.
+:::
+
+## Где лежат привязки
+
+| Окружение | Файл | Перезагрузка |
+| :--- | :--- | :--- |
+| Hyprland | `~/.config/hypr/default/keybindings.lua`, личные правки в `~/.config/hypr/userprefs.lua` | `Ctrl + Shift + R` |
+| BSPWM | `~/.config/bspwm/sxhkdrc`, отключённый вариант — `sxhkdrc_disabled` | `Ctrl + Shift + R` |
+
+О том, как добавить свои привязки, см. [Синтаксис](/ru/meowrch-base/hotkeys/syntax/), а о логике раскладки — [Философия хоткеев](/ru/meowrch-base/hotkeys/philosophy/).

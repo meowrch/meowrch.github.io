@@ -1,145 +1,125 @@
 ---
 title: Создание собственной темы
-description: Полное руководство по созданию тем для Pawlette
+description: Как собрать статическую тему Pawlette и написать свои шаблоны .pawlette в Meowrch 4.x
 sidebar:
   order: 2
 ---
 
 import { Steps, Aside, FileTree } from '@astrojs/starlight/components';
 
-## 🛠 Архитектура тем
+Тема Pawlette — это два TOML-файла. Шаблоны — обычные конфиги с плейсхолдерами `{{token}}`.
 
-### Структура файлов
+## Структура темы
 
 <FileTree>
+
 - ~/.local/share/pawlette/themes/
-  - theme-name/
-    - configs/
-      - kitty/
-        - kitty.conf
-        - kitty.conf.prepaw (патч-файл)
-      - waybar/
-        - config.json
-        - style.css
-      - hypr/
-      - rofi/
-      - bspwm/
-      - dunst/
-      - btop/
-      - cava/
-      - fish/
-      - zsh/
-      - starship/
-      - tmux/
-      - micro/
-      - qt5ct/
-      - qt6ct/
-      - polybar/
-      - meowrch-code-theme/
-    - gtk-theme/ (GTK тема)
-    - icons/ (пакет иконок)
-      - cursors/ (темы курсоров)
-      - hyprcursors/ (темы курсоров для Hyprland)
-    - wallpapers/ (обои рабочего стола)
+  - my-theme/
+    - colors.toml
+    - meta.toml
+
 </FileTree>
-
-## 🔧 Система патчей
-
-Pawlette поддерживает два режима применения конфигураций:
-
-### Полная замена
-Обычные файлы конфигурации полностью заменят существующие настройки.
-
-### Частичное изменение (патчи)
-
-<Aside type="tip" title="Суффиксы патчей">
-- `.prepaw` — содержимое добавляется **перед** оригинальной конфигурацией
-- `.postpaw` — содержимое добавляется **после** оригинальной конфигурации
-- `.jsonpaw` — JSON-объект **мерджится** в целевой JSON-файл (глубокое слияние; применяется до `.prepaw`/`.postpaw`)
-</Aside>
-
-#### JSON merge (.jsonpaw)
-Если целевой файл — JSON, разместите рядом файл с суффиксом `.jsonpaw` (например, `waybar/config.json.jsonpaw`).
-Его содержимое должно быть JSON-объектом; он будет слит с целевым файлом:
-
-- существующие ключи переопределяются значениями из `.jsonpaw`;
-- отсутствующие ключи добавляются;
-- вложенные объекты мержатся рекурсивно.
-
-Пример:
-
-Оригинал `~/.config/waybar/config.json`:
-```json
-{
-  "layer": "bottom",
-  "modules-left": ["menu"],
-  "style": { "font": "Sans 10" }
-}
-```
-
-Патч `configs/waybar/config.json.jsonpaw`:
-```json
-{
-  "layer": "top",
-  "style": { "font": "JetBrainsMono 11", "color": "#cba6f7" },
-  "custom-key": true
-}
-```
-
-Результат:
-```json
-{
-  "layer": "top",
-  "modules-left": ["menu"],
-  "style": { "font": "JetBrainsMono 11", "color": "#cba6f7" },
-  "custom-key": true
-}
-```
-
-**Пример**: файл `kitty/kitty.conf.prepaw` добавит свое содержимое в начало существующего `kitty.conf`.
-
-## Как создать свою тему?
 
 <Steps>
 
-1. **Создание структуры**
-   
-   Создайте директорию для вашей темы:
-   ```
+1. **Создайте каталог**
+
+   ```bash
    mkdir -p ~/.local/share/pawlette/themes/my-theme
-   cd ~/.local/share/pawlette/themes/my-theme
-   mkdir -p configs wallpapers gtk-theme icons
    ```
 
-2. **Добавление конфигураций**
-   
-   Создайте конфигурации для нужных приложений:
-   ```
-   # Пример для kitty
-   mkdir -p configs/kitty
-   cat > configs/kitty/kitty.conf << EOF
-   foreground #ffffff
-   background #1a1a1a
-   cursor #ffffff
-   EOF
-   
-   # Пример патча для waybar
-   mkdir -p configs/waybar
-   echo '* { border-radius: 10px; }' > configs/waybar/style.css.prepaw
+2. **Опишите тему в `meta.toml`**
+
+   ```toml
+   [meta]
+   name        = "My Theme"
+   author      = "Your Name"
+   dark        = true
+   description = "Короткое описание для выбора темы"
+   source      = "https://example.com"
    ```
 
-3. **Добавление ресурсов**
-   
-   - Поместите GTK тему в папку `gtk-theme/`
-   - Добавьте иконки в папку `icons/`
-   - Для кастомных курсоров создайте папки `icons/cursors/` и `icons/hyprcursors/` (для Hyprland)
-   - Разместите обои в папке `wallpapers/`
+3. **Задайте палитру в `colors.toml`**
 
-4. **Применение темы**
-   
-   Примените вашу новую тему:
+   ```toml
+   [colors]
+   color_bg              = "#1e1e2e"
+   color_bg_alt          = "#181825"
+   color_surface         = "#313244"
+   color_surface_alt     = "#45475a"
+   color_text            = "#cdd6f4"
+   color_text_muted      = "#bac2de"
+   color_text_subtle     = "#a6adc8"
+   color_primary         = "#b4befe"
+   color_secondary       = "#cba6f7"
+   color_border_active   = "#b4befe"
+   color_border_inactive = "#45475a"
+   color_cursor          = "#b4befe"
+   color_selection_bg    = "#585b70"
+   ansi_color0           = "#1e1e2e"
+   ansi_color1           = "#f38ba8"
+   # … ansi_color2 … ansi_color15
    ```
-   pawlette set-theme my-theme
+
+   Варианты — необязательные секции:
+
+   ```toml
+   [variants.blue]
+   color_primary = "#89b4fa"
+   color_secondary = "#74c7ec"
+   ```
+
+4. **Примените тему**
+
+   ```bash
+   pawlette apply theme my-theme
+   pawlette apply theme my-theme --variant blue
    ```
 
 </Steps>
+
+<Aside type="note" title="Семантические цвета">
+Определять `color_red`, `color_green` и другие семантические роли не нужно: Pawlette выводит их на фиксированных оттенках из основного цвета, поэтому ошибки остаются красными, а git diff — читаемым.
+</Aside>
+
+## Пишем шаблоны
+
+Шаблон лежит рядом с генерируемым файлом и имеет суффикс `.pawlette`:
+
+```
+~/.config/kitty/kitty.conf           ← сгенерировано
+~/.config/kitty/kitty.conf.pawlette  ← ваш шаблон
+```
+
+Пример шаблона для терминала:
+
+```ini
+# ~/.config/kitty/kitty.conf.pawlette
+background {{color_bg}}
+foreground {{color_text}}
+cursor {{color_cursor}}
+selection_background {{color_selection_bg}}
+active_border_color {{color_border_active}}
+
+color0 {{ansi_color0}}
+color1 {{ansi_color1}}
+color2 {{ansi_color2}}
+```
+
+После правки шаблона перерендерите без повторного извлечения цветов:
+
+```bash
+pawlette render
+```
+
+### Фильтры
+
+```
+{{color_primary | rgb}}                  → 203,166,247
+{{color_bg | alpha 90}}                  → #1e1e2ee6
+{{color_primary | darken 15 | strip}}    → 9e7ec5
+```
+
+## Как поделиться темой
+
+Опубликуйте репозиторий с такой же структурой `colors.toml` + `meta.toml`. Пользователи копируют папку в `~/.local/share/pawlette/themes/` и выполняют `pawlette apply theme <имя>`.

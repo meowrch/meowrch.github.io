@@ -28,8 +28,8 @@ import { Aside } from '@astrojs/starlight/components';
 - **Super + T** = **T**heme (тема) — переключает цветовую тему
 - **Super + C** = **C**olor (цвет) — пипетка для распознавания цвета на экране
 - **Super + L** = **L**ock (замок) — блокирует экран
-- **Super + P** = **P**in (закрепить) — закрепляет окно поверх всех остальных
-- **Super + N** = **N**otifications (уведомления) — история уведомлений
+- **Super + P** = **P**in (закрепить) — делает окно плавающим и закрепляет поверх остальных
+- **Super + N** = **N**otifications (уведомления) — открывает/закрывает центр уведомлений SwayNC
 - **Super + B** = **B**ar (панель) — показать/скрыть панель
 - **Super + E** = **E**xplorer (проводник) — открывает файловый менеджер
 - **Super + Q** = **Q**uit (выход) — закрывает активное окно
@@ -50,9 +50,9 @@ import { Aside } from '@astrojs/starlight/components';
 - **Super + Shift + C** = **C**ode (редактор кода)
 - **Super + Shift + T** = **T**elegram
 - **Super + Shift + O** = **O**bsidian (заметки)
-- **Super + Shift + P** = **P**avucontrol (аудио микшер)
+- **Super + Shift + P** = **P**wvucontrol (микшер PipeWire)
 - **Super + Shift + Y** = **Y**azi (терминальный файловый менеджер)
-- **Super + Shift + B** = переключение **B**ar (mewline/waybar)
+- **Super + Shift + B** = следующая **B**ar (циклический перебор mewline/polybar/waybar)
 
 <Aside type="tip">
 **Логика проста:** Super выполняет системное действие, Super + Shift запускает приложение. Буква всегда намекает на название.

@@ -1,0 +1,35 @@
+---
+title: Nemo Tags
+description: Tagging support for the Nemo file manager in Meowrch 4.x
+sidebar:
+  order: 4
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Nemo Tags adds a **tagging system** to the Nemo file manager. For years the Linux community asked for something like macOS Finder tags; Meowrch ships it as a Nemo extension, so you can organize files without moving them into folders.
+
+<Aside type="note" title="Installed by default">
+The `nemo-tags` package is part of Builder's AUR set, so it is already present in a standard Meowrch installation.
+</Aside>
+
+## What it gives you
+
+- Assign several tags to any file or folder.
+- Filter the current directory by tag instead of digging through folders.
+- Keep files in place: a file can carry tags from unrelated areas ("work", "urgent", "screenshot") at the same time.
+
+## Installation on another system
+
+```bash
+yay -S nemo-tags
+nemo -q   # restart Nemo so the extension loads
+```
+
+<Aside type="tip" title="Restarting Nemo">
+Nemo loads extensions on start, so after installing or updating the package close all Nemo windows and run `nemo -q`, then open the file manager again.
+</Aside>
+
+## Where tags live
+
+Since tags must survive file moves and should not alter the files themselves, the extension stores them separately from the file content and exposes them through Nemo's own interface. This means tags are available in the file manager, and the files themselves remain untouched for other applications.

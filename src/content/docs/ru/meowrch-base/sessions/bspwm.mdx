@@ -1,0 +1,68 @@
+---
+title: Модель конфигурации BSPWM
+description: Как устроен конфиг BSPWM в Meowrch 4.x — bspwmrc, модули default и sxhkd
+sidebar:
+  order: 5
+---
+
+import { Aside, FileTree } from '@astrojs/starlight/components';
+
+X11-сессия построена на BSPWM и sxhkd. Конфиг разбит на небольшие shell-модули, чтобы можно было менять одну вещь, не читая весь файл.
+
+## Структура
+
+<FileTree>
+
+- ~/.config/bspwm/
+  - bspwmrc
+  - default/
+    - initial.sh
+    - monitors.sh
+    - appearance.sh
+    - autostart.sh
+    - windowrules.sh
+    - clipboard.sh
+  - picom.conf
+  - sxhkdrc
+  - sxhkdrc_disabled
+
+</FileTree>
+
+## Точка входа
+
+`bspwmrc` подключает модули по порядку и затем применяет пользовательские настройки:
+
+```bash
+~/.config/bspwm/default/initial.sh
+~/.config/bspwm/default/monitors.sh
+~/.config/bspwm/default/autostart.sh
+~/.config/bspwm/default/appearance.sh
+~/.config/bspwm/default/windowrules.sh
+~/.config/bspwm/default/clipboard.sh
+```
+
+## Что делает каждый модуль
+
+| Модуль | Ответственность |
+| :--- | :--- |
+| `initial.sh` | Базовые настройки, рамки, отступы, правила по умолчанию |
+| `monitors.sh` | Раскладка мониторов через `xrandr` |
+| `appearance.sh` | Picom, цвета, восстановление обоев |
+| `autostart.sh` | Агент Polkit, уведомления, слушатели буфера, панель |
+| `windowrules.sh` | Правила плавающих/полноэкранных окон по приложениям |
+| `clipboard.sh` | Связка `clipnotify` + `cliphist` |
+
+## Горячие клавиши
+
+Привязки лежат в `sxhkdrc`. Также поставляется `sxhkdrc_disabled`, который использует `Super + Escape`, чтобы отключить все привязки:
+
+```bash
+# Вернуть обычные привязки
+pkill -x sxhkd && sxhkd -c ~/.config/bspwm/sxhkdrc &
+```
+
+<Aside type="note" title="Перезагрузка">
+`Ctrl + Shift + R` перезапускает BSPWM и sxhkd. Отдельные части можно перезагрузить, запустив соответствующий модуль, например `~/.config/bspwm/default/appearance.sh`.
+</Aside>
+
+Синтаксис sxhkd — в [разделе о горячих клавишах](/ru/meowrch-base/hotkeys/syntax/).

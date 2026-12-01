@@ -11,30 +11,42 @@ sitemap: https://meowrch.github.io/sitemap-index.xml
 /ru/
 
 ## Topics
-Arch Linux, Hyprland, BSPWM, dotfiles, ricing, customization, optimization, troubleshooting, installation, hotkeys
+Arch Linux, Hyprland, BSPWM, dotfiles, ricing, customization, optimization, troubleshooting, installation, hotkeys, mewline, pawlette
 
 ## Key pages (EN)
 /en/
 /en/installation/builder/
 /en/installation/complete-guide/
+/en/installation/from-arch/
 /en/installation/uninstall/
+/en/installation/updating/
+/en/installation/upgrade-from-3x/
 /en/introduction/community-forks/
+/en/introduction/component-selection-philosophy/
 /en/introduction/overview/
 /en/meowrch-base/customization/themes/
 /en/meowrch-base/customization/wallpapers/
+/en/meowrch-base/ecosystem/bluevein/
 /en/meowrch-base/ecosystem/mewline/configuration/
 /en/meowrch-base/ecosystem/mewline/mewline/
+/en/meowrch-base/ecosystem/nemo-tags/
 /en/meowrch-base/ecosystem/pawlette/create-theme/
 /en/meowrch-base/ecosystem/pawlette/pawlette/
 /en/meowrch-base/hotkeys/meowrch-hotkeys/
 /en/meowrch-base/hotkeys/philosophy/
 /en/meowrch-base/hotkeys/productivity/
 /en/meowrch-base/hotkeys/syntax/
+/en/meowrch-base/sessions/bspwm/
+/en/meowrch-base/sessions/hyprland/
 /en/meowrch-base/xdg/
+/en/optimization/
 /en/optimization/performance-advantages/
 /en/troubleshooting/dualboot/bluetooth-pairing/
 /en/troubleshooting/dualboot/windows-hibernation/
 /en/troubleshooting/dualboot/windows-time-sync/
+/en/troubleshooting/installer/
+/en/usage/
+/en/usage/gaming/
 /en/usage/gaming/base/
 /en/usage/gaming/launchers/lutris/
 /en/usage/gaming/launchers/portproton/
@@ -44,24 +56,36 @@ Arch Linux, Hyprland, BSPWM, dotfiles, ricing, customization, optimization, trou
 /ru/
 /ru/installation/builder/
 /ru/installation/complete-guide/
+/ru/installation/from-arch/
 /ru/installation/uninstall/
+/ru/installation/updating/
+/ru/installation/upgrade-from-3x/
 /ru/introduction/community-forks/
+/ru/introduction/component-selection-philosophy/
 /ru/introduction/overview/
 /ru/meowrch-base/customization/themes/
 /ru/meowrch-base/customization/wallpapers/
+/ru/meowrch-base/ecosystem/bluevein/
 /ru/meowrch-base/ecosystem/mewline/configuration/
 /ru/meowrch-base/ecosystem/mewline/mewline/
+/ru/meowrch-base/ecosystem/nemo-tags/
 /ru/meowrch-base/ecosystem/pawlette/create-theme/
 /ru/meowrch-base/ecosystem/pawlette/pawlette/
 /ru/meowrch-base/hotkeys/meowrch-hotkeys/
 /ru/meowrch-base/hotkeys/philosophy/
 /ru/meowrch-base/hotkeys/productivity/
 /ru/meowrch-base/hotkeys/syntax/
+/ru/meowrch-base/sessions/bspwm/
+/ru/meowrch-base/sessions/hyprland/
 /ru/meowrch-base/xdg/
+/ru/optimization/
 /ru/optimization/performance-advantages/
 /ru/troubleshooting/dualboot/bluetooth-pairing/
 /ru/troubleshooting/dualboot/windows-hibernation/
 /ru/troubleshooting/dualboot/windows-time-sync/
+/ru/troubleshooting/installer/
+/ru/usage/
+/ru/usage/gaming/
 /ru/usage/gaming/base/
 /ru/usage/gaming/launchers/lutris/
 /ru/usage/gaming/launchers/portproton/

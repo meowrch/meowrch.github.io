@@ -1,58 +1,107 @@
 ---
 title: Синтаксис
-description: Руководство по синтаксису горячих клавиш в различных WM
+description: Как задаются горячие клавиши в Meowrch 4.x — привязки Hyprland на Lua и sxhkd для BSPWM
 sidebar:
     order: 1
 ---
 
-# Hyprland
-Конфигурация горячих клавиш в Hyprland находится по пути `~/.config/hypr/keybindings.conf`.
+import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
 
-### Синтаксис:
-```ini
-bind=МОДИФИКАТОР,КЛАВИША,ДИСПЕТЧЕР,ПАРАМЕТРЫ
+В Meowrch 4.x используются две разные системы горячих клавиш. Выберите вкладку для своего оконного менеджера.
+
+<Tabs>
+<TabItem label="Hyprland (Lua)">
+
+Hyprland в Meowrch настраивается через **Lua** (`~/.config/hypr/hyprland.lua`), который подключает модули из `~/.config/hypr/default/`. Привязки лежат в `~/.config/hypr/default/keybindings.lua`; личные правки — в `~/.config/hypr/userprefs.lua`.
+
+### Синтаксис
+
+```lua
+hl.bind(mods .. " + KEY", hl.dsp.<action>(...), { description = "..." })
 ```
 
-Где МОДИФИКАТОР может быть одним из следующих значений: `super`, `alt`, `control`, `shift`, `meta`. КЛАВИША — это символ нужной вам клавиши. ДИСПЕТЧЕР указывает на действие, которое будет выполнено при нажатии сочетания клавиш.
+| Аргумент | Значение |
+| :--- | :--- |
+| `mods` | `"SUPER"`, `"SUPER + SHIFT"`, `"CTRL + SHIFT"`, `"ALT"` — части соединяются через `" + "` |
+| `KEY` | Одна клавиша, например `"Return"`, `"Q"`, `"code:60"` для обратного апострофа |
+| `hl.dsp.*` | Диспетчер: `exec_cmd`, `window.close()`, `window.float({ action = "toggle" })`, `focus({ direction = "right" })`, `workspace.toggle_special()`, `exit()` и т.д. |
+| `description` | Показывается в HotKeyHub и шпаргалке |
 
-### Примеры использования:
-```ini
-# Эта команда откроет терминал kitty при нажатии сочетания Super + T.
-bind=SUPER,T,exec,kitty
+### Примеры
 
-# Вы также можете привязать кнопки мыши, добавив к коду клавиши мыши предварительный код: mouse:, например:
-bind=SUPER,mouse:272,exec,firefox
+```lua
+local mainMod = "SUPER"
+local subMod = mainMod .. " + SHIFT"
+local bin = os.getenv("XDG_BIN_HOME") or (os.getenv("HOME") .. "/bin")
+
+-- Запуск команды
+hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd("kitty"), { description = "Open terminal" })
+
+-- Действия с окнами
+hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Close window" })
+hl.bind(mainMod .. " + Space", hl.dsp.window.float({ action = "toggle" }), {
+	description = "Toggle floating mode",
+})
+
+-- Кнопки мыши
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), {
+	description = "Move window with mouse",
+	mouse = true,
+})
+
+-- Повторяющаяся клавиша (изменение размера, звук)
+hl.bind(subMod .. " + right", hl.dsp.window.resize({ x = 30, y = 0, relative = true }), {
+	description = "Resize window right",
+	repeating = true,
+})
 ```
 
-Для получения более подробной информации и примеров можно обратиться к официальной документации Hyprland [здесь](https://wiki.hyprland.org/configuring/binds/).
+<Aside type="note" title="Субмапы">
+`Super + Escape` переключает на субмап `passthru`, который отключает все привязки. Текущее состояние можно посмотреть командой `hyprctl submap`.
+</Aside>
 
-# bspwm 
-Конфигурация горячих клавиш находится по пути `~/.config/bspwm/sxhkdrc`.
+Официальный справочник: [Hyprland wiki — binds](https://wiki.hyprland.org/configuring/binds/).
 
-Каждая строка в файле интерпретируется так: \
-    Если строка начинается на #, то она игнорируется. \
-    Если строка начинается с пробельных символов, она считывается как команда для запуска. \
-    Иначе строка считывается как сочетание клавиш: имена клавиш, разделённые пробелом или символом +. \
+</TabItem>
 
-### Синтаксис:
+<TabItem label="BSPWM (sxhkd)">
+
+Файл привязок — `~/.config/bspwm/sxhkdrc`.
+
+Каждая строка читается так:
+
+- строка, начинающаяся с `#`, игнорируется;
+- строка, начинающаяся с пробела, считается командой;
+- иначе строка — это комбинация клавиш: имена клавиш через пробел или `+`.
+
+### Синтаксис
+
 ```text
-[МОДИФИКАТОР + ]*[@]СИМВОЛ
-    КОМАНДА
+[MODIFIER + ]*[@]SYMBOL
+    COMMAND
 ```
 
-Где МОДИФИКАТОР может иметь одно из следующих значений: super, hyper, meta, alt, control, ctrl, shift, mode_switch, lock, mod1, mod2, mod3, mod4, mod5. Если перед символом клавиши добавить @, то команда будет выполнена в момент отпускания клавиши, а не сразу в момент нажатия. СИМВОЛ нужной вам клавиши можно узнать с помощью команды xev.
+| Элемент | Значение |
+| :--- | :--- |
+| `MODIFIER` | `super`, `hyper`, `meta`, `alt`, `control`, `ctrl`, `shift`, `mode_switch`, `lock`, `mod1`…`mod5` |
+| `@` | Выполнить команду при отпускании, а не при нажатии |
+| `SYMBOL` | Символ клавиши; узнать можно через `xev` |
 
-Для отслеживания кнопок мыши можно использовать специальные коды клавиш button1, button2, button3, ..., button24. Также можно задать сразу несколько кодов клавиш в виде последовательности {СИМВОЛ_1,...,СИМВОЛ_N} и добавить в команду последовательность строк (в фигурных скобках и разделённых запятыми) такой же длины — тогда в команду будет подставлен тот элемент последовательности, который соответствует заданному коду клавиши в указанном вами порядке. Если вам нужно добавить в команду обычные фигурные скобки, то, чтобы они не конфликтовали с синтаксисом последовательностей, экранируйте их с помощью обратной косой черты: например, если вы хотите добавить команду awk '{print $1}', запишите её как awk '\{print $1\}'. Также можно задать последовательность в виде диапазона A-Z, где A и Z — буква или цифра.
+Для кнопок мыши используются `button1`, `button2`, … `button24`. Можно задать последовательность `{SYMBOL_1,...,SYMBOL_N}` и передать такой же список команд в фигурных скобках — sxhkd подставит элемент, соответствующий нажатой клавише. Литеральные фигурные скобки экранируются обратным слешем. Диапазоны вида `A-Z` тоже поддерживаются.
 
-### Примеры использования:
+### Примеры
+
 ```text
-# При нажатии левой кнопки мыши эмулировать нажатие Alt_R+F1
+# При нажатии левой кнопки мыши эмулировать Alt_R+F1
 button1
     xte "keydown Alt_R" "keydown F1" "keyup Alt_R" "keyup F1"
 
-# При нажатии средней кнопки мыши подождать 3 секунды и эмулировать нажатие Alt_R+F2
-button2
-    xte "sleep 3" "keydown Alt_R" "keydown F2" "keyup Alt_R" "keyup F2"
+# Открыть терминал по Super + Return
+super + Return
+    kitty
 ```
 
-Для получения более подробной информации и примеров можно обратиться к официальному репозиторию sxhkd [здесь](https://github.com/baskerville/sxhkd), или документации, представленной на [Arch Wiki](https://wiki.archlinux.org/title/Sxhkd_(%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9)).
+Подробнее — в [репозитории sxhkd](https://github.com/baskerville/sxhkd) и на [Arch Wiki](https://wiki.archlinux.org/title/Sxhkd).
+
+</TabItem>
+</Tabs>

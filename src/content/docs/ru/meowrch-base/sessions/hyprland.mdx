@@ -1,0 +1,89 @@
+---
+title: Модель конфигурации Hyprland
+description: Как устроен конфиг Hyprland в Meowrch 4.x — hyprland.lua, модули default и userprefs
+sidebar:
+  order: 4
+---
+
+import { Aside, FileTree } from '@astrojs/starlight/components';
+
+Начиная с 4.x конфигурация Hyprland в Meowrch написана на **Lua** вместо `hyprland.conf`. Точка входа подключает набор модулей, а ваши личные изменения лежат в отдельном файле, который загружается последним — поэтому обновления не конфликтуют с вашими правками.
+
+## Структура
+
+<FileTree>
+
+- ~/.config/hypr/
+  - hyprland.lua
+  - userprefs.lua
+  - default/
+    - autostart.lua
+    - monitors.lua
+    - input.lua
+    - keybindings.lua
+    - windowrules.lua
+    - appearance.lua
+    - general.lua
+    - gpu-env.lua
+  - workflows/
+    - default.lua
+    - gaming.lua
+    - powersaver.lua
+  - shaders/
+  - hypridle.conf
+  - hyprlock.conf
+
+</FileTree>
+
+## Точка входа
+
+`hyprland.lua` задаёт окружение сессии и подключает модули:
+
+```lua
+require("default/autostart")
+require("default/monitors")
+require("default/input")
+require("default/keybindings")
+require("default/windowrules")
+require("default/appearance")
+require("default/general")
+require("userprefs")
+```
+
+## Личные правки
+
+Свои изменения вносите в `~/.config/hypr/userprefs.lua`. В файле уже есть примеры в комментариях:
+
+```lua
+hl.config({
+	input = {
+		touchpad = {
+			natural_scroll = false,
+		},
+	},
+})
+
+hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty"), { description = "Open terminal" })
+```
+
+<Aside type="tip" title="Workflows">
+`userprefs.lua` выбирает один рабочий профиль из `workflows/`: `default.lua`, `gaming.lua` (настройка под игры) или `powersaver.lua`. Для переключения измените строку `require("workflows/…")`.
+</Aside>
+
+## Автозапуск
+
+`default/autostart.lua` запускает службы сессии через `uwsm-launcher.sh`: агент Polkit, SwayNC, Hypridle, демон `awww`, `udiskie`, историю буфера обмена, панель (`toggle-bar.sh --start`), службу Meowrch UWSM и текущие обои.
+
+## Применение изменений
+
+```bash
+# Перезагрузить сам Hyprland
+hyprctl reload
+
+# Или горячей клавишей
+# Ctrl + Shift + R
+```
+
+<Aside type="caution" title="Перенос старого конфига">
+Файл `hyprland.conf` из 3.x в 4.x не читается. Перенесите нужные настройки в `userprefs.lua` через API `hl.config` / `hl.bind` — см. [Синтаксис горячих клавиш](/ru/meowrch-base/hotkeys/syntax/).
+</Aside>

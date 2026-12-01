@@ -1,62 +1,81 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { Icon } from '@astrojs/starlight/components';
+import versionsData from '../generated/versions.json';
+import { parseSlug, routeUrl } from '../lib/versions.mjs';
+
+/**
+ * Site-level 404 page. Astro uses `src/pages/404.astro` in preference to the
+ * Starlight fallback, and Starlight's own route is disabled via
+ * `disable404Route` so the URLs are unambiguous.
+ */
+const pathname = Astro.url.pathname;
+const segments = pathname.split('/').filter(Boolean);
+const locale = segments[0] && versionsData.locales.includes(segments[0]) ? segments[0] : 'en';
+const version = segments[1] && versionsData.versions.some((item) => item.slug === segments[1])
+	? segments[1]
+	: null;
+const archive = version
+	? versionsData.versions.find((item) => item.slug === version)
+	: null;
+const currentLabel = versionsData.current.label;
+const versionUrl = routeUrl({ locale, version });
+const latestUrl = routeUrl({ locale, version: null });
+const isRu = locale === 'ru';
+
+const title = isRu ? 'Страница не найдена' : 'Page not found';
+const description = isRu
+	? 'Такой страницы нет в выбранной версии документации.'
+	: 'This page does not exist in the selected documentation version.';
 ---
 
-<StarlightPage hasSidebar={true} frontmatter={{ title: '404', description: 'Use the sidebar to browse available pages in this version.' }}>
-  <!-- RU -->
-  <section data-locale="ru">
-    <p>
-      Похоже, этой страницы нет в выбранной версии документации. Используйте левое меню (sidebar),
-      чтобы перейти к доступным страницам этой версии, или выберите другую версию в шапке сайта.
-    </p>
-    <ul>
-      <li><a data-root-link href="/ru/">К корню русской документации</a></li>
-      <li><a data-archive-link href="/ru/2.0/">К корню версии 2.0 (архив)</a></li>
-    </ul>
-  </section>
-
-  <!-- EN -->
-  <section data-locale="en">
-    <p>
-      It looks like this page doesn’t exist in the selected version. Use the left sidebar to browse
-      available pages for this version, or pick a different version from the header.
-    </p>
-    <ul>
-      <li><a data-root-link href="/en/">Go to English docs root</a></li>
-      <li><a data-archive-link href="/en/2.0/">Go to version 2.0 (archive)</a></li>
-    </ul>
-  </section>
-
-  <script>
-    (() => {
-      function detectLocale() {
-        try {
-          const path = window.location.pathname || '';
-          if (path.startsWith('/ru/')) return 'ru';
-          if (path.startsWith('/en/')) return 'en';
-          const stored = localStorage.getItem('meowrch-language');
-          if (stored === 'ru' || stored === 'en') return stored;
-          const nav = navigator.language || (navigator.languages && navigator.languages[0]) || 'en';
-          return String(nav).toLowerCase().startsWith('ru') ? 'ru' : 'en';
-        } catch (_) {
-          return 'en';
-        }
-      }
-
-      const locale = detectLocale();
-      document.querySelectorAll('[data-locale]')?.forEach((el) => {
-        el.style.display = el.getAttribute('data-locale') === locale ? '' : 'none';
-      });
-
-      // Update helpful links to match detected locale
-      document.querySelectorAll('[data-root-link]')?.forEach((a) => {
-        a.setAttribute('href', `/${locale}/`);
-      });
-      document.querySelectorAll('[data-archive-link]')?.forEach((a) => {
-        a.setAttribute('href', `/${locale}/2.0/`);
-      });
-    })();
-  </script>
+<StarlightPage
+	hasSidebar={false}
+	frontmatter={{ title, description, template: 'splash', pagefind: false }}
+>
+	<div class="not-found" data-locale={locale}>
+		{
+			isRu ? (
+				<>
+					<p>
+						Похоже, этой страницы нет{archive ? ` в версии ${archive.label}` : ''}. Используйте
+						меню слева, чтобы перейти к доступным страницам, или выберите другую версию в шапке сайта.
+					</p>
+					<ul>
+						<li>
+							<a href={versionUrl}>К корню {archive ? `версии ${archive.label}` : 'текущей версии'}</a>
+						</li>
+						<li>
+							<a href={latestUrl}>К актуальной документации ({currentLabel})</a>
+						</li>
+					</ul>
+				</>
+			) : (
+				<>
+					<p>
+						It looks like this page doesn’t exist{archive ? ` in version ${archive.label}` : ''}. Use the
+						sidebar to browse the available pages or pick another version in the header.
+					</p>
+					<ul>
+						<li>
+							<a href={versionUrl}>
+								Go to the {archive ? `${archive.label} version` : 'current version'} root
+							</a>
+						</li>
+						<li>
+							<a href={latestUrl}>Go to the latest documentation ({currentLabel})</a>
+						</li>
+					</ul>
+				</>
+			)
+		}
+	</div>
 </StarlightPage>
 
+<style is:global>
+	.not-found ul {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		margin-top: 1rem;
+	}
+</style>

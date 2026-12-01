@@ -1,0 +1,124 @@
+---
+title: BlueVein
+description: BlueVein сохраняет сопряжение Bluetooth-устройств между Windows и Linux — как это работает и как установить
+sidebar:
+  order: 3
+---
+
+import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+
+**BlueVein** решает раздражающую проблему dualboot: Bluetooth-устройства сопряжены только с одной ОС, поэтому при переключении между Windows и Linux приходится заново сопрягать мышь, клавиатуру или наушники. BlueVein синхронизирует ключи сопряжения в обе стороны через EFI-раздел.
+
+<Aside type="note" title="Не входит в установку Builder">
+BlueVein — часть экосистемы Meowrch, но установщик Meowrch его **не** ставит. Если у вас dualboot, установите его вручную.
+</Aside>
+
+## Как это работает
+
+1. Информация о сопряжении хранится в хранилище ключей ОС (реестр Windows / конфиг BlueZ в Linux).
+2. BlueVein читает хранилище текущей ОС и пишет его в небольшой файл на EFI-разделе.
+3. При загрузке другой ОС её служба BlueVein читает файл и вливает ключи в своё хранилище.
+4. Наблюдатель за файлами синхронизирует мгновенно при любом изменении Bluetooth, а периодическая проверка (раз в 30 секунд) подхватывает изменения, сделанные другой ОС.
+
+Поскольку EFI-раздел — FAT32, BlueVein читает его напрямую через [fat32-raw](https://github.com/meowrch/fat32-raw), без монтирования.
+
+## Установка
+
+<Tabs>
+<TabItem label="Arch (AUR)">
+
+```bash
+yay -S bluevein-bin
+sudo systemctl enable --now bluevein
+sudo systemctl status bluevein
+```
+
+</TabItem>
+<TabItem label="NixOS">
+
+```nix
+{
+  inputs.bluevein.url = "github:meowrch/BlueVein";
+
+  outputs = { self, nixpkgs, bluevein, ... }: {
+    nixosConfigurations.my-host = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        bluevein.nixosModules.default
+        {
+          services.bluevein.enable = true;
+          # По желанию: зафиксировать EFI-устройство
+          services.bluevein.efiDevice = "/dev/disk/by-uuid/A1B2-C3D4";
+        }
+      ];
+    };
+  };
+}
+```
+
+</TabItem>
+<TabItem label="Сборка вручную">
+
+```bash
+git clone https://github.com/meowrch/BlueVein.git
+cd BlueVein
+cargo build --release
+
+sudo cp target/release/bluevein /usr/bin/
+sudo cp ./systemd/bluevein.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now bluevein
+```
+
+</TabItem>
+</Tabs>
+
+### Windows
+
+<Steps>
+
+1. Скачайте `bluevein.exe` со [страницы релизов](https://github.com/meowrch/BlueVein/releases).
+2. Откройте PowerShell **от имени администратора**.
+3. Установите и запустите службу:
+
+   ```powershell
+   .\bluevein.exe install
+   .\bluevein.exe start
+   Get-Service BlueVeinService
+   ```
+
+</Steps>
+
+## Фиксация EFI-раздела
+
+BlueVein определяет EFI-раздел автоматически. Если разделов несколько или разметка нестандартная, задайте `BLUEVEIN_EFI_DEVICE`:
+
+```bash
+# Найти EFI-раздел
+lsblk -f | grep vfat
+
+# Использовать стабильный путь, например UUID файловой системы
+sudo BLUEVEIN_EFI_DEVICE=/dev/disk/by-uuid/A1B2-C3D4 bluevein
+```
+
+Для systemd-службы отредактируйте `/etc/systemd/system/bluevein.service`:
+
+```ini
+Environment="BLUEVEIN_EFI_DEVICE=/dev/disk/by-uuid/A1B2-C3D4"
+```
+
+<Aside type="caution" title="Используйте стабильные имена устройств">
+Пути вроде `/dev/nvme0n1p1` или `/dev/sda1` могут меняться между перезагрузками. Всегда используйте `/dev/disk/by-uuid/…`, `/dev/disk/by-partuuid/…` или `/dev/disk/by-id/…`.
+</Aside>
+
+В Windows задайте переменную перед запуском службы:
+
+```powershell
+$env:BLUEVEIN_EFI_DEVICE="\\.\PhysicalDrive0"
+```
+
+## Решение проблем
+
+- **Устройства всё равно требуют сопряжения** — проверьте, что обе службы работают, а EFI-раздел доступен на запись из Windows (Fast Startup может держать том заблокированным; отключите гибернацию Windows, см. [Гибернация Windows](/ru/troubleshooting/dualboot/windows-hibernation/)).
+- **Выбран не тот раздел** — зафиксируйте его через `BLUEVEIN_EFI_DEVICE`.
+- **Логи** — `journalctl -u bluevein -f` в Linux, «Просмотр событий» → «Приложение» в Windows.

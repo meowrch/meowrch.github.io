@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import starlight from '@astrojs/starlight';
 import catppuccin from "@catppuccin/starlight";
-import starlightVersions from 'starlight-versions';
+import { archivePrefixes, buildSidebar } from './src/lib/nav.mjs';
 export const siteMeta = {
 	site: 'https://meowrch.github.io',
 	title: 'Meowrch Wiki',
@@ -49,6 +49,7 @@ export default defineConfig({
 			title: siteMeta.title,
 			description: siteMeta.description,
 			defaultLocale: 'en',
+			disable404Route: true,
 			locales: {
 				en: {
 					label: 'English',
@@ -59,86 +60,7 @@ export default defineConfig({
 					lang: 'ru',
 				},
 			},
-			sidebar: [
-				{
-					label: 'Introduction',
-					translations: { ru: 'Введение' },
-					autogenerate: { directory: 'introduction' }
-				},
-				{
-					label: 'Installation & Removal',
-					collapsed: false,
-					translations: { ru: 'Установка & Удаление' },
-					autogenerate: { directory: 'installation' }
-				},
-				{
-					label: 'Base of Meowrch',
-					translations: { ru: 'База про meowrch' },
-					items: [
-						{
-							label: 'XDG & Environment',
-							translations: { ru: 'XDG & Environment' },
-							link: '/meowrch-base/xdg/'
-						},
-						{
-							label: 'Ecosystem',
-							collapsed: true,
-							translations: { ru: 'Экосистема' },
-							items: [
-								{
-									label: 'Pawlette',
-									collapsed: true,
-									translations: { ru: 'Pawlette' },
-									autogenerate: { directory: 'meowrch-base/ecosystem/pawlette' }
-								},
-								{
-									label: 'Mewline',
-									collapsed: true,
-									translations: { ru: 'Mewline' },
-									autogenerate: { directory: 'meowrch-base/ecosystem/mewline' }
-								}
-							]
-						},
-						{
-							label: 'Customization',
-							collapsed: false,
-							translations: { ru: 'Кастомизация' },
-							autogenerate: { directory: 'meowrch-base/customization' }
-						},
-						{
-							label: 'Hotkeys',
-							collapsed: false,
-							translations: { ru: 'Горячие клавиши' },
-							autogenerate: { directory: 'meowrch-base/hotkeys' }
-						}
-					]
-				},
-				{
-					label: 'Usage',
-					collapsed: true,
-					translations: { ru: 'Использование' },
-					autogenerate: { directory: 'usage' }
-				},
-				{
-					label: 'Optimization',
-					collapsed: true,
-					translations: { ru: 'Оптимизация' },
-					autogenerate: { directory: 'optimization' }
-				},
-				{
-					label: 'Troubleshooting',
-					translations: { ru: 'Решение проблем' },
-					collapsed: true,
-					items: [
-						{
-							label: 'Dualboot',
-							collapsed: true,
-							translations: { ru: 'Двойная загрузка' },
-							autogenerate: { directory: 'troubleshooting/dualboot' }
-						}
-					]
-				}
-			],
+			sidebar: buildSidebar(),
 			customCss: [
 				'./src/styles/fonts.css',
 				'./src/styles/custom.css',
@@ -340,25 +262,29 @@ export default defineConfig({
 			components: {
 				Footer: './src/components/CustomFooter.astro',
 				SiteTitle: './src/components/SiteTitle.astro',
+				ThemeSelect: './src/components/VersionSelect.astro',
+				Banner: './src/components/VersionBanner.astro',
+				Search: './src/components/VersionSearch.astro',
+				MarkdownContent: './src/components/MarkdownContent.astro',
 			},
+			routeMiddleware: ['./src/starlightRouteData.ts'],
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/meowrch/meowrch' },
 				{ icon: 'telegram', label: 'Telegram', href: 'https://t.me/meowrch' },
 				{ icon: 'twitter', label: 'Twitter', href: 'https://x.com/me0wrch' },
 			],
 			plugins: [
-				starlightVersions({
-					current: { label: '3.0' },
-					versions: [
-						{ slug: '2.0' }
-					],
-				}),
 				catppuccin({
 					dark: { flavor: "mocha", accent: "mauve" },
 					light: { flavor: "latte", accent: "mauve" }
 				})
 			]
 		}),
-		sitemap(),
+		sitemap({
+			filter: (page) => {
+				const pathname = new URL(page).pathname;
+				return !archivePrefixes().some((prefix) => pathname.startsWith(prefix));
+			},
+		}),
 	],
 });

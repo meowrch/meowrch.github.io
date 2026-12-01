@@ -1,0 +1,76 @@
+---
+title: Upgrade from 3.x to 4.x
+description: Breaking changes when moving from Meowrch 3.x to 4.x and how to migrate
+sidebar:
+  order: 4
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+Meowrch 4.x changes how theming, drivers, wallpapers and Hyprland configuration work. This page lists what breaks and how to move over.
+
+<Aside type="caution" title="Read before updating">
+A 3.x → 4.x upgrade is a **major** change. Back up `~/.config`, `~/.local/share/wallpapers` and `~/backup` (if Builder created one) before you start.
+</Aside>
+
+## What changed
+
+| Area | 3.x | 4.x |
+| :--- | :--- | :--- |
+| Themes | Pawlette 1 with a theme store (`get-store-themes`, `install-theme`, `update-theme`), `.prepaw`/`.postpaw`/`.jsonpaw` patches | Pawlette 2 with palettes and `.pawlette` templates (`apply`, `render`) |
+| Hyprland config | `hyprland.conf` + `bind = MOD,KEY,dispatch,param` | Lua: `hyprland.lua` + `default/*.lua`, `hl.bind(...)` |
+| Wallpapers | `swww` on Wayland | `awww` (maintained fork) |
+| GPU drivers | `chwd` with a local `cachyos-local` repo | `GpuDriversManager` in Builder |
+| Notifications | Dunst on BSPWM | SwayNC on both sessions |
+| Screenshots | Flameshot | `satty` + `grim`/`slurp`/`maim` |
+| Audio mixer | `pavucontrol` | `pwvucontrol` |
+| Mewline | Python/Fabric bar with `config.json` | Same build in 4.x; `mewline-qs` (Quickshell) is a separate, unreleased-in-4.1 project |
+
+## Migration steps
+
+<Steps>
+
+1. **Update the system**
+
+   ```bash
+   yay -Syu
+   ```
+
+2. **Reinstall dotfiles with Builder**
+
+   Re-running `sh install.sh` from a fresh clone is the supported way: it regenerates `~/.config`, keeps a backup and applies the new Lua Hyprland config.
+
+3. **Migrate Pawlette**
+
+   ```bash
+   pawlette migrate-from-v1
+   ```
+
+   Then apply a palette and render templates:
+
+   ```bash
+   pawlette apply image ~/.local/share/wallpapers/.current.wall
+   ```
+
+4. **Regenerate wallpapers link**
+
+   ```bash
+   ~/.local/bin/set-wallpaper.sh --current
+   ```
+
+5. **Add island hotkeys (optional)**
+
+   Mewline keys are not installed automatically because `Super + A/W/V/T` belong to Rofi menus. Add the ones you need to `~/.config/hypr/userprefs.lua` using `hl.bind(...)`.
+
+6. **Remove leftovers**
+
+   ```bash
+   sudo pacman -Rns chwd
+   rm -rf ~/.cache/mewline
+   ```
+
+</Steps>
+
+<Aside type="note" title="Old documentation">
+Version 3.0 docs stay available at [/en/3.0/](/en/3.0/) and 2.0 at [/en/2.0/](/en/2.0/). Use the version selector in the header, or the links above.
+</Aside>

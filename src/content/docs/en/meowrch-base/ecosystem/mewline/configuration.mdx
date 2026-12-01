@@ -147,7 +147,8 @@ Controls the compact Dynamic Island view showing the active window and currently
 | Key | Type | Description |
 |---|---|---|
 | `wallpapers_dirs` | `list[str]` | List of directories to search for wallpapers |
-| `method` | `str` | Wallpaper setter method — currently supported: `swww` |
+| `wayland_method` | `str` | Wayland wallpaper setter — `awww` (since 3.0.6) |
+| `x11_method` | `str` | X11 wallpaper setter — `feh` |
 | `save_current_wall` | `bool` | Persist the currently set wallpaper across restarts |
 | `current_wall_path` | `str` | Path to the file that stores the current wallpaper path |
 
@@ -230,7 +231,8 @@ Controls the compact Dynamic Island view showing the active window and currently
       },
       "wallpapers": {
         "wallpapers_dirs": ["~/Pictures/Wallpapers"],
-        "method": "swww",
+        "x11_method": "feh",
+        "wayland_method": "awww",
         "save_current_wall": true,
         "current_wall_path": "~/.config/mewline/current_wallpaper"
       }

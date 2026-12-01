@@ -1,19 +1,19 @@
 ---
 title: Wallpapers
-description: Wallpaper management in Meowrch
+description: Wallpaper management in Meowrch 4.x — the wallpaper selector, set-wallpaper.sh and the .current.wall symlink
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Meowrch provides a quick and simple way to manage wallpapers whether you use X11 or Wayland. This is the short guide to changing wallpapers on Linux in Meowrch.
+Meowrch provides a quick and simple way to manage wallpapers whether you use X11 or Wayland.
 
 ## Quick wallpaper switch
 
-The primary method is the **Rofi selector**:
+The primary method is the **Rofi selector**, which shows previews and applies the chosen image through Pawlette:
 
-```
+```bash
 ~/.local/bin/rofi-menus/wallpaper-selector.sh
 ```
 
@@ -21,36 +21,41 @@ The primary method is the **Rofi selector**:
 Use the `Super + W` hotkey (see [default hotkeys](/en/meowrch-base/hotkeys/meowrch-hotkeys/)).
 </Aside>
 
-The `set-wallpaper.sh` command is a helper tool (use it when you want to apply a wallpaper by path):
+`set-wallpaper.sh` is the helper used by the selector. Call it directly when you want to apply a wallpaper by path:
 
-```
-~/.local/bin/set-wallpaper.sh </path/to/wallpaper.jpg>
+```bash
+~/.local/bin/set-wallpaper.sh /path/to/wallpaper.jpg
 ```
 
-It automatically chooses the right backend:
+It picks the right backend automatically:
+
 - `feh` for **X11**
-- `swww` for **Wayland**
+- `awww` for **Wayland** (the `swww` fork used since 3.0.6)
 
 ### Re-apply the current wallpaper
 
-The system stores a symlink to the active wallpaper,  
-so you can re-apply it with the `--current` flag:
+The active wallpaper is tracked with a symlink, so it can be restored on login or by hand:
 
-```
+```bash
 ~/.local/bin/set-wallpaper.sh --current
 ```
 
-The current wallpaper link is located at:
+The link lives at:
 
 ```
 ~/.local/share/wallpapers/.current.wall
 ```
 
+<Aside type="tip" title="Dynamic themes">
+If dynamic themes are enabled (`~/.local/state/meowrch/dynamic_theme`), every wallpaper change also re-runs `pawlette apply image <wallpaper>`, so the whole desktop recolors to match. See [Themes](/en/meowrch-base/customization/themes/).
+</Aside>
+
 ### Add your own wallpapers
 
-If you want to use your own wallpapers independently from themes,  
-just copy images into:
+Copy your images into:
 
-```
+```bash
 ~/.local/share/wallpapers/
 ```
+
+They appear in the selector immediately.

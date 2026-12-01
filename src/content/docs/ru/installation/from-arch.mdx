@@ -1,0 +1,58 @@
+---
+title: Установка Meowrch на Arch Linux
+description: Как установить Meowrch 4.x поверх уже установленной Arch Linux с помощью Builder
+sidebar:
+  order: 2
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+Если Arch Linux уже установлен и вы хотите превратить его в Meowrch, используйте тот же Builder, что и в полном руководстве — он просто пропустит этап разметки диска.
+
+<Aside type="caution" title="Builder перезаписывает конфиги">
+Установка на существующую систему заменяет `~/.config` и часть дотфайлов. Сделайте бэкап, который предлагает Builder, или создайте отдельного пользователя для теста.
+</Aside>
+
+## Требования
+
+- Arch Linux с рабочим подключением к сети
+- установленный `git`
+- поддерживаемая видеокарта (драйвер Builder поставит сам)
+- при желании — уже установленный GRUB/systemd-boot и дисплей-менеджер
+
+<Steps>
+
+1. **Клонируйте репозиторий**
+
+   ```bash
+   git clone https://github.com/meowrch/meowrch --depth 1 --single-branch
+   cd meowrch
+   ```
+
+2. **Запустите установщик**
+
+   ```bash
+   sh install.sh
+   ```
+
+3. **Ответьте на вопросы**
+
+   Builder спросит про бэкап, компоненты загрузки, GPU-драйверы, оконные менеджеры, AUR-помощник, Chaotic AUR, расширения Firefox и оболочку — полный список в разделе [Builder](/ru/installation/builder/).
+
+4. **Перезагрузитесь**
+
+   ```bash
+   reboot
+   ```
+
+</Steps>
+
+## После установки
+
+- Выберите сессию (Hyprland или BSPWM) на экране входа SDDM
+- Смените обои сочетанием `Super + W`
+- Посмотрите [шпаргалку по горячим клавишам](/ru/meowrch-base/hotkeys/meowrch-hotkeys/)
+
+<Aside type="note" title="Если у вас уже есть дисплей-менеджер">
+Если вы используете GDM или LightDM и сняли галочку `sddm`, Meowrch всё равно установит файлы сессий, и Hyprland/BSPWM появятся в текущем дисплей-менеджере. Убедитесь, что он умеет запускать Wayland-сессии для Hyprland.
+</Aside>

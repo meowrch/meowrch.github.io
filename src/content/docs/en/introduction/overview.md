@@ -1,67 +1,64 @@
 ---
-title: "Welcome to meowrch Wiki 👋"
-description: "Start here — learn what meowrch is and how to use the documentation"
+title: Welcome to meowrch Wiki 👋
+description: "Start here — what meowrch is, how the 4.x docs are organized, and where to go next"
 sidebar:
   order: 1
 ---
 
-Meowrch is a ready-to-use Arch Linux build with a beautiful interface, thoughtful defaults, and everything you need for comfortable work out of the box — with workflows for **Hyprland (Wayland)** and **BSPWM (X11)**.
+Meowrch is a ready-to-use Arch Linux setup with a beautiful interface, thoughtful defaults and everything you need out of the box — with sessions for **Hyprland (Wayland)** and **BSPWM (X11)**.
 
-This wiki covers installation, hotkeys, customization, troubleshooting, and performance.
+This wiki covers installation, hotkeys, customization, troubleshooting and performance. Older releases stay available: use the version selector in the header to open the 3.0 or 2.0 documentation.
 
-## 🗺️ How to Use This Wiki
-
-The documentation is divided into several main sections:
+## 🗺️ How to use this wiki
 
 #### [Installation](/en/installation/complete-guide/)
-Everything you need to install the system:
-- Step-by-step installation guide
-- System requirements
-- Troubleshooting installation issues
+Everything you need to get the system running:
+- a complete guide from Windows to a ready Meowrch install
+- installing on an existing Arch system
+- updates and the 3.x → 4.x migration
 
-**Start here** if you haven't installed meowrch yet.
+**Start here** if you haven't installed Meowrch yet.
 
-#### Meowrch Basics
-Learn more about meowrch's default settings. Learn how to customize the system:
+#### Meowrch basics
+Default settings and customization:
 - [Wallpapers](/en/meowrch-base/customization/wallpapers/)
 - [Themes](/en/meowrch-base/customization/themes/)
 - [XDG](/en/meowrch-base/xdg/)
-- [Default Hotkeys](/en/meowrch-base/hotkeys/meowrch-hotkeys/)
+- [Default hotkeys](/en/meowrch-base/hotkeys/meowrch-hotkeys/)
+- [Ecosystem](/en/meowrch-base/ecosystem/mewline/mewline/): Mewline and Pawlette
 
-#### [Ports and Alternative Builds](/en/introduction/community-forks/)
-Short overview of unofficial ports and builds for other platforms and distros.
+#### [Ports and alternative builds](/en/introduction/community-forks/)
+Unofficial ports for other platforms and distributions.
 
 #### [Usage](/en/usage/)
-Here you'll find all the basics of using a Linux system:
-- Basic commands and tools
-- Application configuration
-- [Gaming Setup and Optimization](/en/usage/gaming/base/)
-- Useful tips
+Everyday tasks:
+- [Gaming](/en/usage/gaming/base/)
+- Game launchers and [optimization](/en/usage/gaming/optimization/)
 
-#### [General Optimization](/en/optimization/)
-Improve performance:
-- Performance tuning
-- Resource optimization
-- Fine-tuning the system
+#### [Optimization](/en/optimization/)
+What Meowrch tunes and how to check it.
+
+#### [Troubleshooting](/en/troubleshooting/dualboot/windows-hibernation/)
+Dualboot, Bluetooth re-pairing, time sync and more.
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Quick start
 
 **New here?** Follow this path:
 
-1. **[Install the system](/en/installation/complete-guide/)** — complete guide from download to first boot
+1. **[Install the system](/en/installation/complete-guide/)** — from download to first boot
 2. **[Learn the hotkeys](/en/meowrch-base/hotkeys/meowrch-hotkeys/)** — the foundation of efficient work
-3. **Customize the appearance** — [themes](/en/meowrch-base/customization/themes/) and [wallpapers](/en/meowrch-base/customization/wallpapers/)
+3. **Customize the look** — [themes](/en/meowrch-base/customization/themes/) and [wallpapers](/en/meowrch-base/customization/wallpapers/)
 
 ---
 
-## 💬 Need Help?
+## 💬 Need help?
 
-- **📚 Wiki** — you're here! Use search or navigation on the left
+- **📚 Wiki** — you're here! Use search or the navigation on the left
 - **💬 Telegram** — [quick help from the community](https://t.me/meowrch)
 - **🐛 GitHub Issues** — [report a problem](https://github.com/meowrch/meowrch/issues)
 
 :::note[Tip]
-Use search (Ctrl+K) for quick documentation lookup!
+Press `Ctrl + K` to search the documentation. Search is scoped to the version you are reading.
 :::

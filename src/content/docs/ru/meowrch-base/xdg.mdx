@@ -40,6 +40,7 @@ XDG_STATE_HOME=$HOME/.local/state
 XDG_CACHE_HOME=$HOME/.cache
 XDG_BIN_HOME=$HOME/.local/bin
 
+STARSHIP_CONFIG=$XDG_CONFIG_HOME/starship/starship.toml
 ZDOTDIR=$XDG_CONFIG_HOME/zsh
 GTK2_RC_FILES=$XDG_CONFIG_HOME/gtk-2.0/gtkrc
 XCURSOR_PATH=/usr/share/icons:$XDG_DATA_HOME/icons
@@ -70,9 +71,14 @@ ELECTRON_OZONE_PLATFORM_HINT=auto
 
 Мы переносим конфиги многих утилит в XDG‑пути. Например:
 - `zsh` → `~/.config/zsh`
+- `starship` → `~/.config/starship/starship.toml`
 - `gtk2` → `~/.config/gtk-2.0/gtkrc`
 - `cargo` → `~/.local/share/cargo`
 - `gnupg` → `~/.local/share/gnupg`
 
 Если хотите переопределить какие‑то переменные — добавьте свой файл в `~/.config/environment.d/`  
 с большим номером (например, `90-custom.conf`).
+
+:::note[Ресурсы X11]
+Начиная с 4.x ресурсы X11 лежат в `~/.config/X11/Xresources` и рендерятся Pawlette из `Xresources.pawlette`. Старый файл `~/.Xresources` больше не копируется.
+:::
