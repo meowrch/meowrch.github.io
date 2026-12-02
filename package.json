@@ -3,12 +3,10 @@
   "type": "module",
   "version": "0.0.1",
   "scripts": {
-    "version:sync": "node scripts/versions/sync.mjs",
-    "version:check": "node scripts/versions/check.mjs",
     "version:freeze": "node scripts/versions/freeze.mjs",
-    "predev": "npm run version:sync && npm run generate:llms",
-    "prestart": "npm run version:sync && npm run generate:llms",
-    "prebuild": "npm run version:sync && npm run generate:llms",
+    "predev": "npm run generate:llms",
+    "prestart": "npm run generate:llms",
+    "prebuild": "npm run generate:llms",
     "generate:llms": "node scripts/generate-llms.mjs",
     "dev": "astro dev",
     "start": "astro dev",
@@ -31,7 +29,8 @@
     "three": "^0.178.0",
     "vanilla-tilt": "^1.8.1",
     "vanta": "^0.5.24",
-    "vue-tilt.js": "^1.1.1"
+    "vue-tilt.js": "^1.1.1",
+    "starlight-git-versions": "https://github.com/DIMFLIX/starlight-git-versions/archive/refs/tags/v0.1.1.tar.gz"
   },
   "devDependencies": {
     "gh-pages": "^6.3.0"

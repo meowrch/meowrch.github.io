@@ -102,6 +102,9 @@ async function getRouteForFile(filePath) {
 }
 
 function buildLlmsText(routes, meta) {
+	// The changelog page is injected by `starlight-git-versions`, so it has no
+	// markdown source of its own; list it explicitly.
+	routes = [...new Set([...routes, ...LANGUAGES.map((locale) => `/${locale}/changelog/`)])];
 	const site = normalizeSite(meta.site ?? DEFAULT_SITE_META.site);
 	const title = meta.title ?? DEFAULT_SITE_META.title;
 	const description = meta.description ?? DEFAULT_SITE_META.description;

@@ -36,7 +36,6 @@ function run(file, args, options = {}) {
 	return execFileSync(file, args, { stdio: 'inherit', ...options });
 }
 
-run('node', ['scripts/versions/sync.mjs'], { cwd: ROOT });
 run('node', ['scripts/generate-llms.mjs'], { cwd: ROOT });
 
 mkdirSync(MIRROR_ROOT, { recursive: true });

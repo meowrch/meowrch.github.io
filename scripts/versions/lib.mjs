@@ -447,7 +447,7 @@ export function syncVersions() {
 	const { changelog, problems } = collectChangelog();
 	writeChangelogData(changelog);
 	if (problems.length) {
-		console.warn(`version:sync warnings:\n  - ${problems.join('\n  - ')}`);
+		console.warn(`version sync warnings:\n  - ${problems.join('\n  - ')}`);
 	}
 
 	return data;

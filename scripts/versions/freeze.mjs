@@ -8,7 +8,7 @@
  *   npm run version:freeze -- 3.0 --ref main # tag another ref
  *
  * The tag contains the docs snapshot; the archive itself stays out of the
- * working tree and is materialized by `npm run version:sync`.
+ * working tree and is materialized by the plugin when Astro starts.
  */
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
@@ -80,5 +80,5 @@ if (!existsSync(path.join(versionDir, 'nav.json'))) {
 
 registry.versions = [...registry.versions, slug];
 writeJson(registryPath, registry);
-console.log(`Registered version "${slug}". Run \`npm run version:sync\` to materialize it.`);
+console.log(`Registered version "${slug}". The archive is built from ref \`${ref}\` when Astro starts.`);
 console.log(`Remember to push the tag: git push origin ${tag}`);

@@ -75,7 +75,7 @@ npm run dev
 > [!TIP]
 > **Репозиторий на NTFS** (`/mnt/...`): Astro/Vite не собирается на NTFS — падает резолв `astro:content`.
 > Используйте `npm run dev:home` / `npm run build:home`: они зеркалируют проект в `~/.cache/meowrch-wiki-dev`
-> (btrfs) и запускают Astro там. Те же команды запускают `version:sync` перед копированием.
+> (btrfs) и запускают Astro там. Перед копированием они собирают `public/llms.txt`.
 
 Откройте `http://localhost:4321` чтобы увидеть изменения в реальном времени.
 
@@ -128,8 +128,6 @@ gh pr create --title "Добавлена статья: Название стат
 | `npm run dev`        | Запуск dev сервера на `localhost:4321`           |
 | `npm run build`      | Сборка production версии в `./dist/`              |
 | `npm run preview`    | Предпросмотр собранной версии                     |
-| `npm run version:sync` | Материализовать архивы версий из git-тегов      |
-| `npm run version:check` | Проверить, что архивы актуальны               |
 | `npm run version:freeze -- 3.1` | Зафиксировать текущую документацию как версию |
 | `npm run dev:home`   | Dev-сервер на btrfs-зеркале (для NTFS)            |
 | `npm run build:home` | Сборка на btrfs-зеркале (для NTFS)                |

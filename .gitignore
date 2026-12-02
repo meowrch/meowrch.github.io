@@ -21,6 +21,5 @@ pnpm-debug.log*
 .DS_Store
 
 # Docs versioning: archived versions are materialized from git tags by
-# `npm run version:sync` and must never be committed.
+# the starlight-git-versions plugin and must never be committed.
 src/content/docs/*/[0-9]*/
-src/generated/

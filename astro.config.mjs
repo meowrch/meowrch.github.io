@@ -1,9 +1,49 @@
 // @ts-check
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import starlight from '@astrojs/starlight';
 import catppuccin from "@catppuccin/starlight";
-import { archivePrefixes, buildSidebar } from './src/lib/nav.mjs';
+import starlightGitVersions from 'starlight-git-versions';
+
+import { readNav, readRegistry } from './src/lib/nav.mjs';
+
+/**
+ * Versioning is configured from `versions/` only: the registry lists the
+ * current label and archived slugs, every `versions/<slug>/version.json`
+ * carries its git ref, docs layout and removed routes.
+ */
+const registry = readRegistry();
+const versioning = {
+	current: { label: registry.current.label },
+	// Keep the keys used by the hand-rolled versioning so readers do not lose
+	// their read state on the plugin switch.
+	storagePrefix: 'meowrch:docs:read:',
+	versions: registry.versions.map((slug) => {
+		const meta = JSON.parse(readFileSync(`./versions/${slug}/version.json`, 'utf8'));
+		return {
+			slug,
+			label: meta.label,
+			ref: meta.source.ref,
+			layout: meta.source.layout,
+			removed: meta.removed,
+			nav: `versions/${slug}/nav.json`,
+			changelog: `versions/${slug}/changelog.json`,
+		};
+	}),
+	changelog: {
+		route: 'changelog',
+		title: { en: "What's new", ru: 'Что нового' },
+		description: {
+			en: 'Documentation changelog: what changed in each version of the Meowrch wiki',
+			ru: 'История изменений документации: что менялось в каждой версии вики Meowrch',
+		},
+	},
+};
+
+const archivePrefixes = registry.locales.flatMap((locale) =>
+	registry.versions.map((slug) => `/${locale}/${slug}/`)
+);
 export const siteMeta = {
 	site: 'https://meowrch.github.io',
 	title: 'Meowrch Wiki',
@@ -60,7 +100,7 @@ export default defineConfig({
 					lang: 'ru',
 				},
 			},
-			sidebar: buildSidebar(),
+			sidebar: readNav(),
 			customCss: [
 				'./src/styles/fonts.css',
 				'./src/styles/custom.css',
@@ -262,12 +302,8 @@ export default defineConfig({
 			components: {
 				Footer: './src/components/CustomFooter.astro',
 				SiteTitle: './src/components/SiteTitle.astro',
-				ThemeSelect: './src/components/VersionSelect.astro',
-				Banner: './src/components/VersionBanner.astro',
 				Search: './src/components/VersionSearch.astro',
-				MarkdownContent: './src/components/MarkdownContent.astro',
 			},
-			routeMiddleware: ['./src/starlightRouteData.ts'],
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/meowrch/meowrch' },
 				{ icon: 'telegram', label: 'Telegram', href: 'https://t.me/meowrch' },
@@ -277,13 +313,14 @@ export default defineConfig({
 				catppuccin({
 					dark: { flavor: "mocha", accent: "mauve" },
 					light: { flavor: "latte", accent: "mauve" }
-				})
+				}),
+				starlightGitVersions(versioning)
 			]
 		}),
 		sitemap({
 			filter: (page) => {
 				const pathname = new URL(page).pathname;
-				return !archivePrefixes().some((prefix) => pathname.startsWith(prefix));
+				return !archivePrefixes.some((prefix) => pathname.startsWith(prefix));
 			},
 		}),
 	],
