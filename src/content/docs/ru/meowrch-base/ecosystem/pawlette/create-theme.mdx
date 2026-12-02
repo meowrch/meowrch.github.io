@@ -1,145 +1,185 @@
 ---
 title: Создание собственной темы
-description: Полное руководство по созданию тем для Pawlette
+description: Как собрать статическую тему Pawlette и написать шаблоны .pawlette в Meowrch 4.1.1 — пошагово и с типичными ошибками
 sidebar:
   order: 2
 ---
 
 import { Steps, Aside, FileTree } from '@astrojs/starlight/components';
 
-## 🛠 Архитектура тем
+Тема Pawlette — это папка с `colors.toml` и, необязательно, `meta.toml` и `logo.png`. Шаблоны — обычные конфиги с плейсхолдерами `{{token}}`. Ничего не компилируется: тема читается в момент применения, шаблоны рендерятся на месте, плагины перезагружают приложения.
 
-### Структура файлов
+Если вы просто хотите поставить чужую тему, короткий путь — на странице [Что такое Pawlette?](/ru/meowrch-base/ecosystem/pawlette/pawlette/). Эта страница — про создание своей.
+
+## Структура темы
 
 <FileTree>
+
 - ~/.local/share/pawlette/themes/
-  - theme-name/
-    - configs/
-      - kitty/
-        - kitty.conf
-        - kitty.conf.prepaw (патч-файл)
-      - waybar/
-        - config.json
-        - style.css
-      - hypr/
-      - rofi/
-      - bspwm/
-      - dunst/
-      - btop/
-      - cava/
-      - fish/
-      - zsh/
-      - starship/
-      - tmux/
-      - micro/
-      - qt5ct/
-      - qt6ct/
-      - polybar/
-      - meowrch-code-theme/
-    - gtk-theme/ (GTK тема)
-    - icons/ (пакет иконок)
-      - cursors/ (темы курсоров)
-      - hyprcursors/ (темы курсоров для Hyprland)
-    - wallpapers/ (обои рабочего стола)
+  - my-theme/
+    - colors.toml
+    - meta.toml
+    - logo.png
+
 </FileTree>
 
-## 🔧 Система патчей
+`colors.toml` — единственный обязательный файл. `meta.toml` добавляет имя, автора и описание, которые показывают инструменты работы с темами. `logo.png` становится иконкой в меню `Super + T`; без него меню берёт `~/.local/share/meowrch/assets/default-theme-logo.png`.
 
-Pawlette поддерживает два режима применения конфигураций:
-
-### Полная замена
-Обычные файлы конфигурации полностью заменят существующие настройки.
-
-### Частичное изменение (патчи)
-
-<Aside type="tip" title="Суффиксы патчей">
-- `.prepaw` — содержимое добавляется **перед** оригинальной конфигурацией
-- `.postpaw` — содержимое добавляется **после** оригинальной конфигурации
-- `.jsonpaw` — JSON-объект **мерджится** в целевой JSON-файл (глубокое слияние; применяется до `.prepaw`/`.postpaw`)
-</Aside>
-
-#### JSON merge (.jsonpaw)
-Если целевой файл — JSON, разместите рядом файл с суффиксом `.jsonpaw` (например, `waybar/config.json.jsonpaw`).
-Его содержимое должно быть JSON-объектом; он будет слит с целевым файлом:
-
-- существующие ключи переопределяются значениями из `.jsonpaw`;
-- отсутствующие ключи добавляются;
-- вложенные объекты мержатся рекурсивно.
-
-Пример:
-
-Оригинал `~/.config/waybar/config.json`:
-```json
-{
-  "layer": "bottom",
-  "modules-left": ["menu"],
-  "style": { "font": "Sans 10" }
-}
-```
-
-Патч `configs/waybar/config.json.jsonpaw`:
-```json
-{
-  "layer": "top",
-  "style": { "font": "JetBrainsMono 11", "color": "#cba6f7" },
-  "custom-key": true
-}
-```
-
-Результат:
-```json
-{
-  "layer": "top",
-  "modules-left": ["menu"],
-  "style": { "font": "JetBrainsMono 11", "color": "#cba6f7" },
-  "custom-key": true
-}
-```
-
-**Пример**: файл `kitty/kitty.conf.prepaw` добавит свое содержимое в начало существующего `kitty.conf`.
-
-## Как создать свою тему?
+## Хочу свою тему: по шагам
 
 <Steps>
 
-1. **Создание структуры**
-   
-   Создайте директорию для вашей темы:
-   ```
+1. **Создайте папку**
+
+   ```bash
    mkdir -p ~/.local/share/pawlette/themes/my-theme
-   cd ~/.local/share/pawlette/themes/my-theme
-   mkdir -p configs wallpapers gtk-theme icons
    ```
 
-2. **Добавление конфигураций**
-   
-   Создайте конфигурации для нужных приложений:
-   ```
-   # Пример для kitty
-   mkdir -p configs/kitty
-   cat > configs/kitty/kitty.conf << EOF
-   foreground #ffffff
-   background #1a1a1a
-   cursor #ffffff
-   EOF
-   
-   # Пример патча для waybar
-   mkdir -p configs/waybar
-   echo '* { border-radius: 10px; }' > configs/waybar/style.css.prepaw
+   Имя папки — это идентификатор для `pawlette apply theme`, поэтому держите его коротким и без пробелов. Здесь `my-theme`, позже `pawlette apply theme my-theme`.
+
+2. **Опишите тему в `meta.toml`**
+
+   ```toml
+   [meta]
+   name        = "My Theme"
+   author      = "Your Name"
+   dark        = true
+   description = "Короткое описание для выбора темы"
+   source      = "https://example.com"
    ```
 
-3. **Добавление ресурсов**
-   
-   - Поместите GTK тему в папку `gtk-theme/`
-   - Добавьте иконки в папку `icons/`
-   - Для кастомных курсоров создайте папки `icons/cursors/` и `icons/hyprcursors/` (для Hyprland)
-   - Разместите обои в папке `wallpapers/`
+   Все ключи информационные — Pawlette их не проверяет и применит тему даже с пустым файлом.
 
-4. **Применение темы**
-   
-   Примените вашу новую тему:
+3. **Скопируйте палитру как отправную точку**
+
+   ```bash
+   cp ~/.local/share/pawlette/themes/catppuccin-mocha/colors.toml \
+      ~/.local/share/pawlette/themes/my-theme/colors.toml
    ```
-   pawlette set-theme my-theme
+
+   Начинать с рабочего файла надёжнее, чем писать 35 значений с нуля: если хотя бы одного не хватает, Pawlette откажется загружать тему.
+
+4. **Отредактируйте `colors.toml`**
+
+   ```toml
+   [colors]
+   color_bg              = "#1e1e2e"
+   color_bg_alt          = "#181825"
+   color_surface         = "#313244"
+   color_surface_alt     = "#45475a"
+   color_text            = "#cdd6f4"
+   color_text_muted      = "#bac2de"
+   color_text_subtle     = "#a6adc8"
+   color_primary         = "#b4befe"
+   color_secondary       = "#cba6f7"
+   color_border_active   = "#b4befe"
+   color_border_inactive = "#45475a"
+   color_cursor          = "#b4befe"
+   color_selection_bg    = "#585b70"
+   ansi_color0           = "#1e1e2e"
+   ansi_color1           = "#f38ba8"
+   # … ansi_color2 … ansi_color15
+   color_red             = "#f38ba8"
+   color_green           = "#a6e3a1"
+   color_yellow          = "#f9e2af"
+   color_blue            = "#89b4fa"
+   color_cyan            = "#94e2d5"
+   color_magenta         = "#cba6f7"
    ```
+
+   Варианты — необязательные секции, переопределяющие отдельные роли:
+
+   ```toml
+   [variants.blue]
+   color_primary = "#89b4fa"
+   color_secondary = "#74c7ec"
+   ```
+
+   Вариант может переопределить любую роль палитры, но не придумать новую.
+
+5. **Проверьте, что Pawlette видит тему**
+
+   ```bash
+   pawlette list
+   ```
+
+   В выводе появится ваша тема, а её варианты — в скобках: `my-theme (blue)`. Если вы начинали с файла Catppuccin, секции `[variants.*]` скопировались вместе с цветами — удалите или переименуйте их, иначе под вашей темой будут перечислены все 14 вариантов Catppuccin.
+
+6. **Примените**
+
+   ```bash
+   pawlette apply theme my-theme
+   pawlette apply theme my-theme --variant blue
+   ```
+
+   Шаблоны перерисуются, плагины запустятся, так что рабочий стол должен измениться сразу.
+
+7. **Добавьте логотип (по желанию)**
+
+   Положите квадратный PNG в папку под именем `logo.png`. Меню `Super + T` подхватит его при следующем открытии.
 
 </Steps>
+
+<Aside type="caution" title="Нужны все 35 цветов">
+Статическая тема должна задать 13 ролей UI, 16 цветов ANSI и 6 семантических. Если чего-то не хватает, `pawlette apply theme` завершится ошибкой `Theme 'my-theme' is missing required fields: …` и перечислит, что добавить. Семантическая шестёрка генерируется только для палитры из картинки или hex-цвета — написанная руками тема должна задать их сама.
+
+Выбирайте семантические цвета по смыслу, а не по палитре: `color_red` используется для ошибок и удалений, `color_green` — для успеха и добавлений. Скопировать значения из ANSI допустимо, так и сделано во встроенной теме Catppuccin.
+</Aside>
+
+## Пишем шаблоны
+
+Шаблон лежит рядом с генерируемым файлом и имеет суффикс `.pawlette`:
+
+```
+~/.config/kitty/kitty.conf           ← сгенерировано
+~/.config/kitty/kitty.conf.pawlette  ← ваш шаблон
+```
+
+Пример шаблона для терминала:
+
+```ini
+# ~/.config/kitty/kitty.conf.pawlette
+background {{color_bg}}
+foreground {{color_text}}
+cursor {{color_cursor}}
+selection_background {{color_selection_bg}}
+active_border_color {{color_border_active}}
+
+color0 {{ansi_color0}}
+color1 {{ansi_color1}}
+color2 {{ansi_color2}}
+```
+
+После правки шаблона перерендерите без повторного извлечения цветов:
+
+```bash
+pawlette render
+```
+
+### Фильтры
+
+```
+{{color_primary | rgb}}                  → 203,166,247
+{{color_bg | alpha 90}}                  → #1e1e2ee6
+{{color_primary | darken 15 | strip}}    → 9e7ec5
+```
+
+## Если что-то пошло не так
+
+**Шаблон не перерендерился.** Pawlette сканирует только `~/.config` и только файлы с суффиксом `.pawlette`. Убедитесь, что файл на месте, и выполните `pawlette render --dry-run`: команда сообщит, сколько шаблонов записала бы, — `Rendered N template(s)`, — ничего не трогая. Чтобы получить пути, используйте `pawlette apply theme <имя> --dry-run`: он пишет `(dry-run) Would write:` и полный список. Если любая из команд печатает `No cached palette at …`, сначала примените любую палитру.
+
+**Темы нет в `pawlette list`.** Папка должна лежать прямо в `~/.local/share/pawlette/themes/` и содержать `colors.toml`. Вложенная папка вида `themes/pack/my-theme/` не находится.
+
+**`Theme 'my-theme' is missing required fields: …`.** Отсутствует одна или несколько из 35 ролей. Сообщение их перечисляет; добавьте их в секцию `[colors]`.
+
+**`Theme 'my-theme' has no variant 'blue'. Available: none`.** Секции `[variants.blue]` нет или она названа с опечаткой. Имена вариантов чувствительны к регистру.
+
+**`Variant 'blue' of theme 'my-theme' overrides unknown fields: …`.** В варианте есть ключ, не являющийся ролью палитры — обычно опечатка вроде `color_prmary`. Исправьте имя ключа.
+
+**Тема применилась, но одно приложение осталось в старых цветах.** Это приложение перезагружает плагин. Посмотрите конец вывода `pawlette apply` на `Failed plugins: …`; плагин, чья программа не запущена, завершается с ненулевым кодом, и это нормально. Если программа запущена, выполните плагин вручную, чтобы увидеть его ошибку.
+
+**Тема применилась, но после перезагрузки цвета другие.** Включена динамическая тема, и при входе она пересобрала палитру из обоев. Выключите её в `Super + T` или уберите флаг: `echo 0 > ~/.local/state/meowrch/dynamic_theme`.
+
+## Как поделиться темой
+
+Опубликуйте репозиторий с такой же структурой `colors.toml` + `meta.toml`. Пользователи копируют папку в `~/.local/share/pawlette/themes/` и выполняют `pawlette apply theme <имя>`. Укажите все 35 цветов, а если используете варианты — перечислите их в README: именно их пользователи будут вводить после `--variant`.

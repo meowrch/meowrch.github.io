@@ -1,0 +1,5 @@
+{
+  "label": "3.0",
+  "source": { "type": "git-ref", "ref": "docs/3.0", "layout": "flat" },
+  "removed": []
+}

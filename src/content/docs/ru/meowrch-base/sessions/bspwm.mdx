@@ -1,0 +1,114 @@
+---
+title: Модель конфигурации BSPWM
+description: Как устроен конфиг BSPWM в Meowrch 4.x — bspwmrc, модули default и sxhkd
+sidebar:
+  order: 5
+---
+
+import { Aside, FileTree } from '@astrojs/starlight/components';
+
+X11-сессия построена на BSPWM и sxhkd. Конфиг разбит на небольшие shell-модули, чтобы можно было менять одну вещь, не читая весь файл.
+
+## Структура
+
+<FileTree>
+
+- ~/.config/bspwm/
+  - bspwmrc
+  - default/
+    - initial.sh
+    - monitors.sh
+    - appearance.sh
+    - autostart.sh
+    - windowrules.sh
+    - clipboard.sh
+  - picom.conf
+  - sxhkdrc
+  - sxhkdrc_disabled
+
+</FileTree>
+
+## Точка входа
+
+`bspwmrc` подключает модули по порядку и затем применяет пользовательские настройки:
+
+```bash
+~/.config/bspwm/default/initial.sh
+~/.config/bspwm/default/monitors.sh
+~/.config/bspwm/default/autostart.sh
+~/.config/bspwm/default/appearance.sh
+~/.config/bspwm/default/windowrules.sh
+~/.config/bspwm/default/clipboard.sh
+```
+
+## Что делает каждый модуль
+
+| Модуль | Ответственность |
+| :--- | :--- |
+| `initial.sh` | Базовые настройки, рамки, отступы, правила по умолчанию |
+| `monitors.sh` | Раскладка мониторов через `xrandr` |
+| `appearance.sh` | Picom, цвета, восстановление обоев |
+| `autostart.sh` | Агент Polkit, уведомления, слушатели буфера, панель |
+| `windowrules.sh` | Правила плавающих/полноэкранных окон по приложениям |
+| `clipboard.sh` | Связка `clipnotify` + `cliphist` |
+
+## Горячие клавиши
+
+Привязки лежат в `sxhkdrc`. Также поставляется `sxhkdrc_disabled`, который использует `Super + Escape`, чтобы отключить все привязки:
+
+```bash
+# Вернуть обычные привязки
+pkill -x sxhkd && sxhkd -c ~/.config/bspwm/sxhkdrc &
+```
+
+<Aside type="note" title="Перезагрузка">
+`Ctrl + Shift + R` перезапускает BSPWM и sxhkd. Отдельные части можно перезагрузить, запустив соответствующий модуль, например `~/.config/bspwm/default/appearance.sh`.
+</Aside>
+
+Синтаксис sxhkd — в [разделе о горячих клавишах](/ru/meowrch-base/hotkeys/syntax/).
+
+## Как понять, что конфиг применился
+
+`Ctrl + Shift + R` выполняет `bspc wm -r` и показывает короткое уведомление (`sxhkd` — `Reloaded config`). Так как `bspwmrc` подключает `default/initial.sh`, который перезапускает `sxhkd`, изменённые файлы подхватывают и оконный менеджер, и демон клавиш. Проверки:
+
+```bash
+# Запущен ли sxhkd и с каким файлом?
+pgrep -a sxhkd
+
+# Применилась ли настройка bspc?
+bspc config window_gap
+
+# Есть ли клавиша в загруженном файле?
+grep -n "your action" ~/.config/bspwm/sxhkdrc
+```
+
+`pgrep -a sxhkd` показывает точный путь в `-c`. `bspc config <имя>` возвращает живое значение — если оно отличается от файла, модуль не был перечитан. Если сама клавиша перезагрузки перестала работать, выполните `bspc wm -r` в терминале: кроме уведомления, привязка не делает ничего другого. Ошибки не роняют сессию: `bspwmrc` продолжает подключать следующий модуль, поэтому опечатка может молча пропустить один файл. Запустите этот модуль вручную, чтобы увидеть его stderr:
+
+```bash
+sh ~/.config/bspwm/default/appearance.sh
+```
+
+## Что делать, если сессия не стартует
+
+Переключитесь на свободный TTY через `Ctrl + Alt + F3`, войдите и сначала прочитайте лог:
+
+```bash
+# Ошибки сессии за текущую загрузку
+journalctl -b -p err
+
+# Экран входа
+journalctl -b -u sddm
+
+# Лог Xorg: сначала rootless X, затем системный от SDDM
+tail -n 100 ~/.local/share/xorg/Xorg.0.log
+tail -n 100 /var/log/Xorg.0.log
+```
+
+Единого userprefs-файла в BSPWM нет — личные правки живут в `bspwmrc`, `sxhkdrc` или одном из модулей. Верните стоковый файл из репозитория, из которого ставили систему, — поправьте путь, если клонировали её в другое место:
+
+```bash
+cp ~/meowrch/home/.config/bspwm/sxhkdrc ~/.config/bspwm/sxhkdrc
+cp ~/meowrch/home/.config/bspwm/bspwmrc ~/.config/bspwm/bspwmrc
+```
+
+Сломанный `sxhkdrc` обычно не мешает запуску X: рабочий стол появляется, но ни одна горячая клавиша не работает. Сломанный `bspwmrc` или отсутствующий модуль хуже — оконного менеджера не будет вовсе. Сначала откатите последнюю правку; затем проверьте файл клавиш из терминала в работающей сессии командой `sxhkd -c ~/.config/bspwm/sxhkdrc` и прочитайте ошибку синтаксиса, которую он напечатает.

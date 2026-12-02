@@ -1,0 +1,124 @@
+---
+title: BlueVein
+description: BlueVein keeps Bluetooth devices paired between Windows and Linux — how it works and how to install it
+sidebar:
+  order: 3
+---
+
+import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+
+**BlueVein** solves a dual-boot annoyance: Bluetooth devices pair with one OS at a time, so switching between Windows and Linux normally means re-pairing your mouse, keyboard or headphones every single time. BlueVein synchronises the pairing keys in both directions, through the EFI partition.
+
+<Aside type="note" title="Not installed by Builder">
+BlueVein is part of the Meowrch ecosystem but is **not** installed by the Meowrch installer. Install it manually if you dual-boot.
+</Aside>
+
+## How it works
+
+1. The pairing information lives in the OS key store (Windows registry / Linux BlueZ config).
+2. BlueVein reads the key store of the running OS and writes it to a small file on the EFI system partition.
+3. When the other OS boots, its BlueVein service reads that file and merges the keys back into its own key store.
+4. A file watcher syncs instantly on every Bluetooth change, and a periodic check (every 30 seconds) picks up changes made by the other OS.
+
+Because the EFI partition is FAT32, BlueVein reads it directly through [fat32-raw](https://github.com/meowrch/fat32-raw) without mounting it.
+
+## Installation
+
+<Tabs>
+<TabItem label="Arch (AUR)">
+
+```bash
+yay -S bluevein-bin
+sudo systemctl enable --now bluevein
+sudo systemctl status bluevein
+```
+
+</TabItem>
+<TabItem label="NixOS">
+
+```nix
+{
+  inputs.bluevein.url = "github:meowrch/BlueVein";
+
+  outputs = { self, nixpkgs, bluevein, ... }: {
+    nixosConfigurations.my-host = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        bluevein.nixosModules.default
+        {
+          services.bluevein.enable = true;
+          # Optional: pin the EFI device
+          services.bluevein.efiDevice = "/dev/disk/by-uuid/A1B2-C3D4";
+        }
+      ];
+    };
+  };
+}
+```
+
+</TabItem>
+<TabItem label="Manual build">
+
+```bash
+git clone https://github.com/meowrch/BlueVein.git
+cd BlueVein
+cargo build --release
+
+sudo cp target/release/bluevein /usr/bin/
+sudo cp ./systemd/bluevein.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now bluevein
+```
+
+</TabItem>
+</Tabs>
+
+### Windows
+
+<Steps>
+
+1. Download `bluevein.exe` from the [releases page](https://github.com/meowrch/BlueVein/releases).
+2. Open PowerShell **as Administrator**.
+3. Install and start the service:
+
+   ```powershell
+   .\bluevein.exe install
+   .\bluevein.exe start
+   Get-Service BlueVeinService
+   ```
+
+</Steps>
+
+## Pinning the EFI partition
+
+BlueVein detects the EFI partition automatically. With several EFI partitions or a non-standard layout, set `BLUEVEIN_EFI_DEVICE`:
+
+```bash
+# Find the EFI partition
+lsblk -f | grep vfat
+
+# Use a stable path, for example a filesystem UUID
+sudo BLUEVEIN_EFI_DEVICE=/dev/disk/by-uuid/A1B2-C3D4 bluevein
+```
+
+For the systemd service, edit `/etc/systemd/system/bluevein.service`:
+
+```ini
+Environment="BLUEVEIN_EFI_DEVICE=/dev/disk/by-uuid/A1B2-C3D4"
+```
+
+<Aside type="caution" title="Use stable device names">
+Paths like `/dev/nvme0n1p1` or `/dev/sda1` can change between reboots. Always use `/dev/disk/by-uuid/…`, `/dev/disk/by-partuuid/…` or `/dev/disk/by-id/…`.
+</Aside>
+
+On Windows set it as an environment variable before starting the service:
+
+```powershell
+$env:BLUEVEIN_EFI_DEVICE="\\.\PhysicalDrive0"
+```
+
+## Troubleshooting
+
+- **Devices still need re-pairing** — check that both services run and that the EFI partition is writable from Windows (Fast Startup can keep the volume locked; disable Windows hibernation, see [Windows hibernation](/en/troubleshooting/dualboot/windows-hibernation/)).
+- **Wrong partition picked** — pin it with `BLUEVEIN_EFI_DEVICE`.
+- **Logs** — `journalctl -u bluevein -f` on Linux, Event Viewer → Application on Windows.

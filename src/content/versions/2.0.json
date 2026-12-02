@@ -1,9 +1,0 @@
-{
-  "sidebar": [
-    { "label": "Introduction", "translations": { "ru": "Введение" }, "autogenerate": { "directory": "introduction" } },
-    { "label": "Installation", "translations": { "ru": "Установка" }, "autogenerate": { "directory": "installation" } },
-    { "label": "Meowrch Base", "translations": { "ru": "Meowrch Base" }, "autogenerate": { "directory": "meowrch-base" } },
-    { "label": "Optimization", "translations": { "ru": "Оптимизация" }, "autogenerate": { "directory": "optimization" } }
-  ]
-}
-

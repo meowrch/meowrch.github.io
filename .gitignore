@@ -20,5 +20,7 @@ pnpm-debug.log*
 # macOS-specific files
 .DS_Store
 
-# Ignore marker folder created by starlight-versions (root docs version dir)
-src/content/docs/1.0/
+# Docs versioning: archived versions are materialized from git tags by
+# `npm run version:sync` and must never be committed.
+src/content/docs/*/[0-9]*/
+src/generated/

@@ -1,0 +1,39 @@
+---
+title: Использование
+description: Повседневное использование Meowrch 4.x — игры, лаунчеры и полезные советы
+sidebar:
+  order: 1
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Этот раздел — о повседневных задачах после установки Meowrch.
+
+<CardGrid>
+	<LinkCard
+		title="Основы игр"
+		description="Proton, Steam, GameMode и всё, что нужно для запуска Windows-игр."
+		href="/ru/usage/gaming/base/"
+	/>
+	<LinkCard
+		title="Оптимизация игр"
+		description="meowrch-game-run: автоматические DLSS, Zink и настройка профиля питания под игру."
+		href="/ru/usage/gaming/optimization/"
+	/>
+	<LinkCard
+		title="Lutris"
+		description="Управление Wine-префиксами и не-Steam лаунчерами."
+		href="/ru/usage/gaming/launchers/lutris/"
+	/>
+	<LinkCard
+		title="PortProton"
+		description="Быстрый способ запускать Windows-игры с подобранными сборками Wine."
+		href="/ru/usage/gaming/launchers/portproton/"
+	/>
+</CardGrid>
+
+## Советы
+
+- `Super + /` открывает HotKeyHub — поиск по всем привязкам.
+- `Super + W` меняет обои и, если включены динамические темы, перекрашивает всю систему.
+- `btop` запускается по `Ctrl + Shift + Esc` в обеих сессиях.

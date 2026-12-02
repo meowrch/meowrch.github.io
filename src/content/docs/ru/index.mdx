@@ -102,8 +102,8 @@ import videoPreview from '../../../assets/screenshots/video-preview-youtube.png'
   <FeatureCard
     icon="mdi:color"
     iconColor="custom"
-    title="Магазин тем"
-    body="Меняй внешний вид всей системы одной командой через собственный репозиторий тем."
+    title="Динамические темы"
+    body="Pawlette перекрашивает всю систему под ваши обои — или под любой hex-цвет."
   />
   <FeatureCard
     icon="ph:code-fill"
@@ -303,6 +303,10 @@ import videoPreview from '../../../assets/screenshots/video-preview-youtube.png'
   </PremiumCard>
 </CardGrid>
 
+:::note[Клавиши островка в дотфайлах Meowrch]
+Клавиши выше — значения по умолчанию Mewline. В дотфайлах Meowrch сочетания `Super + A/W/V/T/…` заняты Rofi-меню, поэтому добавляйте клавиши островка в `~/.config/hypr/userprefs.lua` через `hl.bind(...)`, если нужны оба набора.
+:::
+
 :::tip[Всё в одной утилите]
 **Да-да. Это всё — в одной утилите.**
 
@@ -356,7 +360,7 @@ reboot
     <a href="https://github.com/polybar/polybar">Polybar</a> | <a href="https://github.com/Alexays/Waybar">Waybar</a> | <a href="https://github.com/meowrch/mewline">Mewline</a>
   </PremiumCard>
   <PremiumCard title="Кастомизация" icon="material-symbols:palette" iconColor="peach">
-    <a href="https://github.com/meowrch/pawlette">Pawlette</a> с предустановленной темой Catppuccin Mocha
+    <a href="https://github.com/meowrch/pawlette">Pawlette</a> — палитра из ваших обоев, применяемая ко всем конфигам
   </PremiumCard>
   <PremiumCard title="Терминал" icon="ic:twotone-terminal" iconColor="teal">
     <a href="https://github.com/kovidgoyal/kitty">Kitty</a>

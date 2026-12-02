@@ -1,0 +1,91 @@
+---
+import DefaultBanner from '@astrojs/starlight/components/Banner.astro';
+import { Icon } from '@astrojs/starlight/components';
+import versionsData from '../generated/versions.json';
+import { parseSlug, routeUrl } from '../lib/versions.mjs';
+
+const { entry, lang } = Astro.locals.starlightRoute;
+const { locale, version, route } = parseSlug(entry.slug, versionsData.locales);
+
+const isArchived = version !== null;
+const hasLatestPage = versionsData.current.routes.includes(route);
+const latestUrl = routeUrl({ locale, version: null, route: hasLatestPage ? route : '' });
+const currentLabel = versionsData.current.label;
+
+const isRu = String(lang ?? locale ?? 'en').toLowerCase().startsWith('ru');
+const messages = isRu
+	? {
+			title: `Вы просматриваете документацию для версии ${version}.`,
+			body: 'Она сохранена для совместимости и может не соответствовать текущему состоянию системы.',
+			link: `Перейти к версии ${currentLabel}`,
+			linkTitle: hasLatestPage ? 'Открыть эту же страницу в актуальной версии' : 'Открыть актуальную документацию',
+		}
+	: {
+			title: `You are viewing documentation for version ${version}.`,
+			body: 'It is kept for compatibility and may not match the current state of the system.',
+			link: `Switch to version ${currentLabel}`,
+			linkTitle: hasLatestPage ? 'Open this page in the latest version' : 'Open the latest documentation',
+		};
+---
+
+<DefaultBanner />
+
+{
+	isArchived && (
+		<div class="version-banner" data-pagefind-ignore>
+			<Icon name="seti:clock" class="version-banner__icon" />
+			<div class="version-banner__text">
+				<strong>{messages.title}</strong>
+				<span>{messages.body}</span>
+			</div>
+			<a href={latestUrl} title={messages.linkTitle}>
+				{messages.link}
+			</a>
+		</div>
+	)
+}
+
+<style>
+	.version-banner {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem 0.75rem;
+		padding: var(--sl-nav-pad-y) var(--sl-nav-pad-x);
+		background-color: var(--sl-color-orange-low);
+		color: var(--sl-color-orange-high);
+		box-shadow: var(--sl-shadow-sm);
+		line-height: var(--sl-line-height-headings);
+		text-align: center;
+		text-wrap: balance;
+	}
+
+	.version-banner__icon {
+		flex-shrink: 0;
+	}
+
+	.version-banner__text {
+		display: inline-flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.25rem 0.5rem;
+		max-width: 70ch;
+		font-size: var(--sl-text-sm);
+	}
+
+	.version-banner__text span {
+		opacity: 0.9;
+	}
+
+	.version-banner a {
+		color: var(--sl-color-white);
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	.version-banner a:hover {
+		text-decoration-thickness: 2px;
+	}
+</style>

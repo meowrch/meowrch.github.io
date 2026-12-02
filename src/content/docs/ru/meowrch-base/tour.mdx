@@ -1,0 +1,242 @@
+---
+title: Знакомство с системой
+description: "Что установлено в Meowrch 4.1.1 — панель Mewline и островок, меню Rofi, приложения по умолчанию, пути к конфигам и ответы на первые вопросы"
+sidebar:
+  order: 1
+---
+
+import { Aside, FileTree } from '@astrojs/starlight/components';
+
+Вы установили Meowrch, вошли в систему, и на экране — панель, обои и больше ничего. Эта страница разбирает, что именно тут работает: панель, динамический островок, меню, приложения и файлы, из которых всё это собрано. Всё описанное относится к **4.1.1** со стандартными дотфайлами.
+
+## Панель
+
+Панель вверху экрана — это **Mewline**. Это не отдельный трей: панель и островок — один процесс, который запускается при входе через `~/.local/bin/toggle-bar.sh --start` — из `~/.config/hypr/default/autostart.lua` в Hyprland и из `~/.config/bspwm/default/autostart.sh` в BSPWM. Слева трей и рабочие столы, справа — кнопка OCR, батарея, блок звука и яркости, раскладка, часы, значки Bluetooth и сети и кнопка питания.
+
+| Модуль | Что показывает | Что происходит по клику |
+| :--- | :--- | :--- |
+| `tray` | Иконки фоновых приложений | Открывает всплывающий список этих приложений |
+| `workspaces` | Нумерованные рабочие столы, активный подсвечен | Переключает на этот рабочий стол |
+| `datetime` | Дата и время в формате `%d-%m-%y %H:%M` | Открывает календарь и историю уведомлений |
+| `combined_controls` | Громкость вывода, яркость экрана и privacy dots | Открывает ползунки громкости и яркости плюс выключение микрофона |
+| `language` | Текущая раскладка клавиатуры двухбуквенным кодом | — |
+| `battery` | Уровень заряда и статус зарядки | Открывает меню профилей питания |
+| `bluetooth` | Значок состояния Bluetooth | Открывает модуль Bluetooth в островке |
+| `network` | Состояние Wi-Fi или Ethernet и уровень сигнала | Открывает сетевой модуль островка |
+| `power` | Значок питания | Открывает меню питания островка; в подсказке — время работы системы |
+| `ocr` | Кнопка OCR | Левый клик: выделяете область, распознанный текст попадает в буфер. Правый клик: выбор языка Tesseract |
+
+**Privacy dots** — маленькие индикаторы внутри `combined_controls`. Они загораются, когда приложение использует микрофон, камеру, геолокацию или запись экрана — та же идея, что в macOS и Windows 11.
+
+Кнопка OCR работает через **Tesseract** — открытый движок распознавания текста: вы обводите прямоугольник на экране, и распознанный текст попадает в буфер обмена, а не набирается руками. По умолчанию используется пара `rus+eng`, поэтому установлены оба языковых пакета.
+
+<Aside type="tip" title="Панель можно заменить">
+`Super + B` скрывает и показывает панель, `Super + Shift + B` переключает на следующую. В Hyprland выбор — **mewline** или **waybar**, в BSPWM — **mewline** или **polybar**: Mewline ставится с набором пакетов Hyprland, но умеет работать в обеих сессиях, а Polybar идёт с набором BSPWM. Выбранная панель запоминается в `~/.cache/meowrch/current_bar_<wm>`. Если панель однажды исчезла, сначала нажмите `Super + B`.
+</Aside>
+
+## Динамический островок
+
+**Динамический островок** — всплывающий слой Mewline. Модули раскрываются сверху по центру, прямо под панелью, и закрываются по `Escape` или кнопкой закрытия.
+
+| Модуль | Для чего он | Клавиша в конфиге BSPWM |
+| :--- | :--- | :--- |
+| `compact` | Заголовок активного окна и играющий трек | — |
+| `notifications` | Живые уведомления | — |
+| `power_menu` | Блокировка, сон, выход, перезагрузка, выключение | `Super + Alt + P` |
+| `date_notification` | Календарь и история уведомлений | `Super + Alt + D` |
+| `bluetooth` | Поиск и подключение Bluetooth-устройств | `Super + Alt + B` |
+| `app_launcher` | Лаунчер приложений с поиском | `Super + Alt + A` |
+| `wallpapers` | Выбор обоев с превью | `Super + Alt + W` |
+| `emoji` | Выбор эмодзи | `Super + Alt + less` — это keysym-имя клавиши с угловой скобкой |
+| `clipboard` | История буфера обмена из `cliphist` | `Super + Alt + V` |
+| `network` | Управление Wi-Fi и Ethernet | `Super + Alt + N` |
+| `pawlette-themes` | Выбор темы | `Super + Alt + T` |
+| `workspaces` | Обзор окон и рабочих столов | `Super + Alt + Tab` |
+
+Ещё островок показывает **OSD** при изменении громкости и яркости — внизу по центру на 1,5 секунды, так что цифры на панели не нужны.
+
+<Aside type="note" title="Клавиши островка в 4.1.1">
+В 4.1.1 эти привязки `Super + Alt` уже прописаны в BSPWM-файле `~/.config/bspwm/sxhkdrc`. В Hyprland-файле `~/.config/hypr/default/keybindings.lua` их нет, поэтому для Hyprland добавьте нужные в `~/.config/hypr/userprefs.lua`:
+
+```lua
+hl.bind("SUPER + ALT + A", hl.dsp.exec_cmd(
+	[[fabric-cli invoke-action mewline dynamic-island-open "app-launcher"]]
+), { description = "Open island app launcher" })
+```
+</Aside>
+
+## Меню Rofi
+
+Rofi — движок меню, на котором держится большинство горячих клавиш. Почти все эти клавиши одинаковы в обеих сессиях; исключение — выбор эмодзи:
+
+| Клавиша | Что открывается |
+| :--- | :--- |
+| `Super + A` | Лаунчер приложений (`rofi -show drun`) |
+| `Super + W` | Выбор обоев с превью картинок |
+| `Super + T` | Выбор темы: все темы из Pawlette, **Random Theme** и переключатель **Dynamic Theme** |
+| `Super + V` | История буфера обмена из `cliphist` с копированием обратно |
+| `Super + backtick` (Hyprland) / `Super + .` (BSPWM) | Выбор эмодзи (`rofimoji`) — в конфиге Hyprland клавиша задана кодом (`code:60`), это клавиша с обратным апострофом |
+| `Super + X` | Меню питания в стиле Rofi |
+| `Super + C` | Пипетка — взять цвет с экрана |
+| `Super + /` | HotKeyHub — шпаргалка по текущим привязкам с поиском |
+| `Print` | Скриншот: выделяете область, затем правите в **Satty** |
+| `Super + Print` | Скриншот всего экрана сразу в буфер обмена |
+
+Большинство из них — тонкие обёртки над скриптами в `~/.local/bin` (`~/.local/bin/rofi-menus/*.sh` и соседние), их можно открыть в micro и прочитать, что именно они делают. Лаунчер — это просто `rofi -show drun`, а шпаргалку открывает бинарник `hotkeyhub`. Внешний вид Rofi задаёт `~/.config/rofi/config.rasi`, который отрисовывается из `theme.rasi.pawlette` — поэтому цвета меню следуют за темой.
+
+`Super + Escape` отключает все горячие клавиши. Это нужно для виртуальных машин и удалённых сессий, где сочетания гостя и хоста конфликтуют. Нажмите ещё раз, чтобы вернуть привязки.
+
+## Приложения по умолчанию
+
+Этот набор приходит из **BASE**-пакетов Builder — ядра, которое получает любая установка Meowrch, независимо от отмеченных опциональных категорий.
+
+| Приложение | Пакет | Зачем оно |
+| :--- | :--- | :--- |
+| **kitty** | `kitty` | Терминал с GPU-ускорением, прописан как `$TERMINAL` и `$TERM=xterm-kitty`; `Super + Enter` |
+| **Rofi** | `rofi` | Движок меню для лаунчера, обоев, тем, буфера обмена и питания |
+| **Nemo** | `nemo` | Файловый менеджер на `Super + E`; с `nemo-fileroller` для архивов и `nemo-compare` для сравнения файлов |
+| **Nemo Tags** | `nemo-tags` | Добавляет в Nemo теги как в Finder; см. [Nemo Tags](/ru/meowrch-base/ecosystem/nemo-tags/) |
+| **yazi** | `yazi` | Терминальный файловый менеджер с превью; `Super + Shift + Y` открывает его в kitty |
+| **btop** | `btop` | Системный монитор в терминале: процессор, память, диски, процессы; `Ctrl + Shift + Escape` |
+| **fastfetch** | `fastfetch` | Печатает сводку о системе с логотипом Meowrch; запускается в терминале |
+| **micro** | `micro` | Текстовый редактор в терминале, прописан как `$EDITOR` и `$VISUAL` |
+| **VS Code** | `visual-studio-code-bin` | Редактор кода с уже установленной темой Meowrch; `Super + Shift + C` |
+| **Firefox** | `firefox` | Браузер по умолчанию (`$BROWSER`); Builder настраивает его тему и отмеченные в установщике расширения |
+| **VLC** | `vlc` | Медиаплеер для локального видео и аудио |
+| **Loupe** | `loupe` | Просмотрщик изображений; в BSPWM открывается плавающим окном |
+| **Satty** | `satty` | Разметка скриншотов; скрипт скриншота передаёт выделение прямо в него |
+| **rofimoji** | `rofimoji` | Выбор эмодзи по `Super + backtick` в Hyprland и `Super + .` в BSPWM |
+
+Ещё несколько приложений, которые встретятся быстро:
+
+| Приложение | Пакет | Зачем оно |
+| :--- | :--- | :--- |
+| **pwvucontrol** | `pwvucontrol` | Окно управления громкостью PipeWire; `Super + Shift + P` |
+| **Blueman** | `blueman` | Окно менеджера Bluetooth на случаи, которые не покрывает островок |
+| **File Roller** | `file-roller` | Архиватор, которым пользуется Nemo |
+| **qalculate-gtk** | `qalculate-gtk` | Калькулятор, открывается плавающим окном |
+| **Gnome Disks** | `gnome-disk-utility` | Работа с разделами и дисками |
+| **cava** | `cava` | Аудиовизуализатор для терминала |
+| **pokemon-colorscripts** | `pokemon-colorscripts` | Случайный покемон в приветствии шелла |
+
+Установщик ещё предлагает опциональные категории — разработка (`obsidian`, `postgresql`, `pgadmin4-desktop`), соцсети (`telegram-desktop`, `discord`), игры (`steam`, `gamemode`), развлечения (`spotify`, `yandex-music`) и офис (`libreoffice-fresh`, `onlyoffice-bin`, `evince`). Ставится только то, что вы отметили.
+
+## Где лежат конфиги
+
+Meowrch следует **XDG**: программы хранят файлы в `~/.config`, `~/.local/share`, `~/.local/state` и `~/.cache`, а не разбрасывают дотфайлы по домашнему каталогу.
+
+<FileTree>
+
+- ~/.config/
+  - hypr/
+    - hyprland.lua
+    - userprefs.lua
+    - default/
+    - workflows/
+    - shaders/
+  - bspwm/
+    - bspwmrc
+    - sxhkdrc
+    - default/
+    - picom.conf
+  - mewline/
+    - config.json
+  - rofi/
+    - config.rasi
+    - selecting.rasi
+    - emoji.rasi
+  - pawlette/
+    - pawlette.toml
+  - kitty/
+    - kitty.conf
+  - yazi/
+    - yazi.toml
+  - btop/
+    - btop.conf
+  - micro/
+    - settings.json
+  - fastfetch/
+    - config.jsonc
+  - environment.d/
+    - 60-meowrch.conf
+- ~/.local/
+  - bin/
+    - toggle-bar.sh
+    - set-wallpaper.sh
+    - screenshot.sh
+    - volume.sh
+    - brightness.sh
+    - rofi-menus/
+  - share/
+    - wallpapers/
+      - .current.wall
+  - state/
+    - pawlette/
+      - active_palette.json
+
+</FileTree>
+
+| Путь | За что отвечает |
+| :--- | :--- |
+| `~/.config/hypr/userprefs.lua` | Ваши личные правки Hyprland — файл, который переживает обновления |
+| `~/.config/bspwm/sxhkdrc` | Горячие клавиши BSPWM |
+| `~/.config/mewline/config.json` | Модули панели и островка, язык OCR, папки с обоями |
+| `~/.config/gtk-3.0`, `~/.config/qt5ct`, `~/.config/qt6ct` | Внешний вид GTK и Qt |
+| `~/.config/Code/User` | Настройки VS Code |
+| `~/.config/starship/starship.toml` | Приглашение шелла |
+| `~/.config/zsh/.zshrc`, `~/.config/fish/config.fish` | Стартовые файлы шеллов (ZDOTDIR указывает zsh сюда) |
+| `~/.config/X11/Xresources` | Ресурсы X11, отрисованные Pawlette для сессии BSPWM |
+
+<Aside type="caution" title="Почему XDG">
+Ключевые пути заданы один раз в `~/.config/environment.d/60-meowrch.conf`: `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME`, а вместе с ними `ZDOTDIR`, `STARSHIP_CONFIG`, `CARGO_HOME`, `GNUPGHOME` и другие перенаправления. Раз все приложения читают одни и те же переменные, есть одно предсказуемое место для бэкапа, одно для синхронизации, а домашний каталог остаётся свободным от скрытых папок. Полный список — на [странице XDG](/ru/meowrch-base/xdg/); свои переопределения добавляйте в файл с большим номером, например `~/.config/environment.d/90-custom.conf`.
+</Aside>
+
+## Mewline одним абзацем
+
+**Mewline** — собственная панель статуса Meowrch с динамическим островком, написанная на Python с фреймворком [Fabric](https://github.com/Fabric-Development/fabric) и установленная из AUR как `mewline` (v2.2.1). Она заменяет то, что в других сборках собирают из панели, демона уведомлений, лаунчера, менеджера буфера обмена и сетевого апплета: трей, рабочие столы, часы, звук, яркость, privacy dots, батарею, питание, OCR и перечисленные выше модули островка. Настройки читаются из `~/.config/mewline/config.json` и на лету дополняются значениями по умолчанию, а цвета берутся из Pawlette, поэтому панель перекрашивается вместе с рабочим столом. Подробнее: [Mewline](/ru/meowrch-base/ecosystem/mewline/mewline/) и [справочник по конфигурации](/ru/meowrch-base/ecosystem/mewline/configuration/).
+
+## Pawlette одним абзацем
+
+**Pawlette** — движок тем. Он берёт источник цвета — обои, hex-цвет или встроенную статичную тему вроде Catppuccin Mocha — извлекает палитру и отрисовывает каждый шаблон `*.pawlette` в `~/.config` в настоящий конфиг: цвета Hyprland, Rofi, kitty, btop, polybar, waybar, GTK, стили Mewline. Если включены **динамические темы**, смена обоев дополнительно запускает `pawlette apply image <файл>`, и система перекрашивается под картинку. Вручную его вызывают редко, потому что `Super + T` — обёртка над ним, но две команды запомнить стоит: `pawlette apply theme catppuccin-mocha` и `pawlette apply hex "#cba6f7"`. Подробнее: [Pawlette](/ru/meowrch-base/ecosystem/pawlette/pawlette/).
+
+## Первые вопросы
+
+### Как сменить обои?
+
+Нажмите `Super + W` и выберите превью или запустите `~/.local/bin/rofi-menus/wallpaper-selector.sh`. Свои картинки кладите в `~/.local/share/wallpapers/` — они сразу появятся в списке. Чтобы поставить по пути: `~/.local/bin/set-wallpaper.sh /path/to/image.jpg`. Симлинк `~/.local/share/wallpapers/.current.wall` хранит последний выбор и восстанавливается при входе.
+
+### Как сменить тему?
+
+`Super + T` открывает меню тем: все темы из `pawlette list`, **Random Theme** и **Dynamic Theme**, которая собирает палитру из текущих обоев. Из терминала: `pawlette apply theme catppuccin-mocha` или `pawlette apply image ~/Pictures/wall.jpg` — цвета прямо из картинки. После правки шаблона перерисуйте конфиги командой `pawlette render`. Подробности: [Темы](/ru/meowrch-base/customization/themes/).
+
+### Как поменять раскладку?
+
+В **Hyprland** раскладки заданы в `~/.config/hypr/default/input.lua`:
+
+```lua
+kb_layout = "us,ru",
+kb_options = "grp:alt_shift_toggle",
+```
+
+Переопределите их в `~/.config/hypr/userprefs.lua`, не трогая модуль по умолчанию, и перезагрузите конфиг через `Ctrl + Shift + R`. Переключение — `Alt + Shift`. В **BSPWM** то же сочетание `Alt + Shift` вызывает `xkb-switch -n` — он перебирает те раскладки, которые есть у X-сервера, а дотфайлы BSPWM в Meowrch этот список не задают, поэтому настройте его в системных настройках клавиатуры. Текущая раскладка всегда видна на панели в модуле `language`.
+
+### Как посмотреть все клавиши?
+
+Нажмите `Super + /` — откроется HotKeyHub со всеми привязками текущей сессии и поиском. Тот же список, сгруппированный по действиям, есть на [странице горячих клавиш](/ru/meowrch-base/hotkeys/meowrch-hotkeys/). Исходники — `~/.config/hypr/default/keybindings.lua` (Hyprland) и `~/.config/bspwm/sxhkdrc` (BSPWM).
+
+### Где логи?
+
+Начните с системного журнала:
+
+```bash
+# Ошибки текущей загрузки
+journalctl -b -p err
+
+# Пользовательские службы сессии (Mewline, SwayNC, Hypridle, ...)
+journalctl --user -b
+
+# Проблемы экрана входа
+journalctl -b -u sddm
+```
+
+Hyprland пишет собственный лог в `$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/hyprland.log` — это первое место, где видно, почему не загрузился Lua-конфиг. Отдельное приложение запустите из kitty: всё, что оно пишет в stderr, появится прямо там. Проверить конфиг можно через `hyprctl reload` — ошибки синтаксиса он печатает в терминал, из которого его вызвали.

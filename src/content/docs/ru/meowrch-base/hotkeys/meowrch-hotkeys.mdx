@@ -1,0 +1,98 @@
+---
+title: Горячие клавиши Meowrch (Hyprland + BSPWM)
+description: "Все горячие клавиши Meowrch 4.1.1 в Hyprland и BSPWM: полная шпаргалка с фильтрами, клавиши островка Mewline и свои привязки"
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+import HotkeysExplorer from '../../../../../components/HotkeysExplorer.astro';
+
+На этой странице собраны все привязки, которые поставляются с Meowrch 4.1.1: в Hyprland они лежат в `keybindings.lua`, в BSPWM — в `sxhkdrc`. Переключайте оконный менеджер над списком, ищите по действию или фильтруйте по категории.
+
+<HotkeysExplorer />
+
+Часть строк описывает сразу несколько клавиш: `Super + 1…0` — это весь ряд от `1` до `0`, где `0` означает десятый рабочий стол. Пометка «повторяется при удержании» стоит у привязок, которые Meowrch регистрирует с `repeating = true`: громкость, яркость и изменение размера окна.
+
+## Островок Mewline
+
+У Mewline свой набор клавиш для динамического островка. Все они строятся на `Super + Alt`:
+
+| Действие | Клавиша по умолчанию |
+| :--- | :--- |
+| Меню питания | `Super + Alt + P` |
+| Календарь и история уведомлений | `Super + Alt + D` |
+| Менеджер Bluetooth | `Super + Alt + B` |
+| Лончер приложений | `Super + Alt + A` |
+| Выбор обоев | `Super + Alt + W` |
+| Выбор эмодзи | `Super + Alt + .` |
+| История буфера обмена | `Super + Alt + V` |
+| Менеджер сети | `Super + Alt + N` |
+| Темы Pawlette | `Super + Alt + T` |
+| Рабочие столы и окна | `Super + Alt + Tab` |
+
+Со строкой эмодзи всё не так просто. В README Mewline указано `Super + Alt + .`, генератор привязок пишет для этого модуля `code:60`, а в `sxhkdrc`, который поставляется с Meowrch, стоит `super + alt + less` — клавиша `<`, то есть `Shift + ,` на раскладке US. В BSPWM островок открывает выбор эмодзи по `Super + Alt + Shift + ,`.
+
+<Aside type="caution" title="В Hyprland эти клавиши не установлены">
+В дотфайлах Meowrch сочетания `Super + A`, `Super + W`, `Super + V` и `Super + T` открывают Rofi-меню, поэтому Mewline подняла свою раскладку на модификатор выше — на `Super + Alt`, чтобы не перекрывать их. Но и этих привязок в поставляемом конфиге Hyprland нет: ни в `keybindings.lua`, ни в `userprefs.lua` нет ни одной строки с `Super + Alt`.
+
+Причина — формат файла. `mewline --create-keybindings` записывает строки вида `bind = Super+Alt, P, exec, …` в `~/.config/hypr/mewline.conf` и дописывает `source =` в `~/.config/hypr/hyprland.conf` — это классический конфиг Hyprland. Meowrch 4.x работает на Lua-конфиге и загружает `hyprland.lua`, поэтому тот файл не читается никем.
+
+В BSPWM всё наоборот: все десять сочетаний уже есть в `~/.config/bspwm/sxhkdrc`, потому что `super + alt + a` и `super + a` — разные захваты и друг другу не мешают.
+</Aside>
+
+Чтобы получить клавиши островка в Hyprland, добавьте их в `~/.config/hypr/userprefs.lua`:
+
+```lua
+hl.bind("SUPER + ALT + P", hl.dsp.exec_cmd('fabric-cli invoke-action mewline dynamic-island-open "power-menu"'))
+hl.bind("SUPER + ALT + Tab", hl.dsp.exec_cmd('fabric-cli invoke-action mewline dynamic-island-open "workspaces"'))
+```
+
+Имена модулей — те же, что в таблице выше, в нижнем регистре и через дефис: `power-menu`, `date-notification`, `bluetooth`, `app-launcher`, `wallpapers`, `emoji`, `clipboard`, `network`, `pawlette-themes`, `workspaces`.
+
+## Где лежат привязки
+
+| Окружение | Файл | Перезагрузка |
+| :--- | :--- | :--- |
+| Hyprland | `~/.config/hypr/default/keybindings.lua`; личные правки в `~/.config/hypr/userprefs.lua` | `Ctrl + Shift + R` |
+| BSPWM | `~/.config/bspwm/sxhkdrc`; урезанный файл `sxhkdrc_disabled` используется, когда привязки отключены | `Ctrl + Shift + R` |
+
+`hyprland.lua` подключает `default/keybindings.lua`, а затем `userprefs.lua`, поэтому `userprefs.lua` читается после значений по умолчанию — но вторая привязка на то же сочетание не заменяет первую, работают обе. В BSPWM `Ctrl + Shift + R` выполняет `bspc wm -r`, тот перечитывает `bspwmrc` → `default/initial.sh` → перезапускает `sxhkd`; отдельного файла для пользовательских правок нет, изменения вносятся прямо в `sxhkdrc` или в один из модулей.
+
+`Super + /` запускает **HotKeyHub** и передаёт ему конфиг, который используется сейчас: `hyprland.lua` в Hyprland, `sxhkdrc` в BSPWM.
+
+## Как добавить свою привязку
+
+<Aside type="tip" title="Hyprland: пишите в userprefs.lua">
+Каталог `~/.config/hypr/default/` перезаписывается при обновлении дотфайлов. Свои привязки добавляйте в `~/.config/hypr/userprefs.lua` — он загружается последним и переживает обновления.
+</Aside>
+
+```lua
+-- Hyprland: ~/.config/hypr/userprefs.lua
+hl.bind("SUPER + SHIFT + G", hl.dsp.exec_cmd("gimp"))
+hl.bind("SUPER + ALT + P", hl.dsp.exec_cmd('fabric-cli invoke-action mewline dynamic-island-open "power-menu"'))
+```
+
+Если стандартное сочетание мешает, сначала снимите его через `hl.unbind("SUPER + B")`, а потом вешайте своё. Полный набор диспетчеров и опций — в разделе [Синтаксис](/ru/meowrch-base/hotkeys/syntax/).
+
+В BSPWM добавьте пару строк в `~/.config/bspwm/sxhkdrc` и нажмите `Ctrl + Shift + R`:
+
+```text
+# Description: Open GIMP
+super + shift + g
+    gimp
+```
+
+Строка с комментарием здесь не украшение: HotKeyHub читает `# Description:` и показывает этот текст рядом с сочетанием.
+
+## Как отключить привязки
+
+В обеих сессиях есть аварийный выход на случай, если сочетание мешает или игра перехватывает клавиатуру.
+
+- В Hyprland `Super + Escape` переключает на субмап `passthru`. В нём привязана только одна комбинация — `Super + Escape`, возвращающая обычную карту, — поэтому всё остальное молчит, пока вы её не нажмёте.
+- В BSPWM `Super + Escape` завершает `sxhkd` и запускает его с `~/.config/bspwm/sxhkdrc_disabled`. В этом файле одна привязка `super + Escape`, которая возвращает полный `sxhkdrc`.
+
+Этот же переключатель выручает, если новая привязка что-то сломала: отключите клавиши, поправьте файл, перезагрузите.
+
+Логика раскладки описана на странице [Философия хоткеев](/ru/meowrch-base/hotkeys/philosophy/), а повседневные сочетания для Firefox, Kitty, Nemo и Yazi — в разделе [Сочетания клавиш для продуктивной работы](/ru/meowrch-base/hotkeys/productivity/).

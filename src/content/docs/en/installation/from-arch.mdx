@@ -1,0 +1,58 @@
+---
+title: Install Meowrch on Arch Linux
+description: Installing Meowrch 4.x on an existing Arch Linux system with Builder
+sidebar:
+  order: 2
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+If Arch Linux is already installed and you want to turn it into Meowrch, use the same Builder as the full installation guide — it simply skips the disk setup part.
+
+<Aside type="caution" title="Builder overwrites configs">
+Installing on an existing system replaces `~/.config` and several dotfiles. Make the backup offered by Builder, or create a separate user for testing.
+</Aside>
+
+## Requirements
+
+- Arch Linux with a working network connection
+- `git` installed
+- at least one supported GPU driver branch (Builder installs it for you)
+- optionally an existing GRUB/systemd-boot and display manager
+
+<Steps>
+
+1. **Clone the repository**
+
+   ```bash
+   git clone https://github.com/meowrch/meowrch --depth 1 --single-branch
+   cd meowrch
+   ```
+
+2. **Run the installer**
+
+   ```bash
+   sh install.sh
+   ```
+
+3. **Answer the survey**
+
+   Builder asks about the backup, boot components, GPU drivers, window managers, AUR helper, Chaotic AUR, Firefox extensions and shell — see [Builder](/en/installation/builder/) for the full list.
+
+4. **Reboot**
+
+   ```bash
+   reboot
+   ```
+
+</Steps>
+
+## After installation
+
+- Pick a session (Hyprland or BSPWM) on the SDDM login screen
+- Change the wallpaper with `Super + W`
+- Read the [hotkeys cheat sheet](/en/meowrch-base/hotkeys/meowrch-hotkeys/)
+
+<Aside type="note" title="Existing display manager">
+If you already run GDM or LightDM and deselect `sddm`, Meowrch still installs the session files, so Hyprland/BSPWM appear in your current display manager. Make sure it can start Wayland sessions for Hyprland.
+</Aside>

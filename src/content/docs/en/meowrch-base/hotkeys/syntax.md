@@ -1,58 +1,126 @@
 ---
 title: Syntax
-description: Guide to hotkey syntax in various WM
+description: "How to read and write hotkeys in Meowrch 4.1.1: hl.bind and hl.unbind in the Hyprland Lua config, plus the sxhkd syntax used by BSPWM"
 sidebar:
   order: 1
 ---
 
-# Hyprland
-Hyprland hotkey configuration is located at `~/.config/hypr/keybindings.conf`.
+Meowrch 4.1.1 uses two different hotkey systems. Pick the section for your window manager.
 
-### Syntax:
-```ini
-bind=MODIFIER,KEY,DISPATCHER,PARAMS
+## Hyprland (Lua)
+
+Hyprland in Meowrch is configured through **Lua**: `~/.config/hypr/hyprland.lua` calls `require("default/keybindings")` and then `require("userprefs")`. Defaults live in `~/.config/hypr/default/keybindings.lua`, personal overrides go to `~/.config/hypr/userprefs.lua`.
+
+### Syntax
+
+```lua
+hl.bind(keys, dispatcher, options)
 ```
 
-Where MODIFIER can be one of the following values: `super`, `alt`, `control`, `shift`, `meta`. KEY is the symbol of the desired key. DISPATCHER specifies the action that will be performed when the key combination is pressed.
+| Argument | Meaning |
+| :--- | :--- |
+| `keys` | Modifiers and one key joined with `" + "`: `"SUPER + SHIFT + Q"` |
+| `dispatcher` | What to run: `hl.dsp.exec_cmd("kitty")`, `hl.dsp.window.close()`, … |
+| `options` | Table with `description`, `repeating`, `locked`, `release`, `mouse`, … |
 
-### Usage examples:
-```ini
-# This command will open kitty terminal when Super + T is pressed.
-bind=SUPER,T,exec,kitty
+The default file builds the `keys` string from variables, which is why you see `mainMod .. " + Return"` instead of a literal:
 
-# You can also bind mouse buttons by adding a prefix to the mouse key code: mouse:, for example:
-bind=SUPER,mouse:272,exec,firefox
+```lua
+local mainMod = "SUPER"
+local subMod = mainMod .. " + SHIFT"
+local bin = os.getenv("XDG_BIN_HOME") or (os.getenv("HOME") .. "/bin")
 ```
 
-For more detailed information and examples, you can refer to the official Hyprland documentation [here](https://wiki.hyprland.org/configuring/binds/).
+| Part | Values used in 4.1.1 |
+| :--- | :--- |
+| Modifiers | `SUPER`, `SHIFT`, `CTRL`, `ALT` — upper or lower case both work |
+| Named keys | `Return`, `Escape`, `Space`, `Delete`, `Print`, `Tab`, `left`/`right`/`up`/`down`, `mouse_down`/`mouse_up` |
+| Raw keycode | `code:60` — the physical key above Tab (graves/backtick), used for the emoji picker |
+| Mouse buttons | `mouse:272` (left), `mouse:273` (right) |
 
-# bspwm 
-Hotkey configuration is located at `~/.config/bspwm/sxhkdrc`.
+Key names other than `code:` and `mouse:` are XKB keysyms and are matched case-insensitively, so `"SUPER + k"` and `"SUPER + K"` are the same bind.
 
-Each line in the file is interpreted as follows: \
-    If a line starts with #, it is ignored. \
-    If a line starts with whitespace, it is read as a command to run. \
-    Otherwise, the line is read as a key combination: key names separated by space or + symbol. \
+### What the option table can say
 
-### Syntax:
+```lua
+hl.bind(subMod .. " + right", hl.dsp.window.resize({ x = 30, y = 0, relative = true }), {
+	description = "Resize window right",
+	repeating = true,
+})
+```
+
+`description` is the text HotKeyHub shows. `repeating = true` makes the action fire while the key is held — Meowrch uses it for volume, brightness and window resizing. `locked = true` (media keys) keeps the bind active while the session is locked. `release = true` runs the command on key release, which is how the Caps Lock indicator is refreshed. `mouse = true` marks a mouse-button bind.
+
+:::note[Submaps]
+`Super + Escape` calls `hl.dsp.submap("passthru")` and enters a submap defined with `hl.define_submap`. Inside it there is exactly one bind — `Super + Escape`, which calls `hl.dsp.submap("reset")` and returns to the normal map. Everything else stops responding in between.
+:::
+
+### Removing and replacing binds
+
+`hl.unbind("SUPER + B")` removes every bind on that chord — the comparison ignores spaces and case — and `hl.unbind("all")` clears the whole registry. `userprefs.lua` is loaded after `keybindings.lua`, but `hl.bind` does not replace an existing chord: both binds stay registered and both commands run. Remove the default first, then bind your own:
+
+```lua
+hl.unbind("SUPER + B")
+hl.bind("SUPER + B", hl.dsp.exec_cmd("sh " .. bin .. "/toggle-bar.sh --toggle --wm hyprland"))
+```
+
+Reload with `Ctrl + Shift + R` or `hyprctl reload`. A syntax error in a Lua module stops the rest of the file from loading, so after editing check the log rather than assuming the reload worked.
+
+Official reference: [Hyprland wiki — binds](https://wiki.hypr.land/Configuring/Binds/).
+
+## BSPWM (sxhkd)
+
+Hotkey configuration is located at `~/.config/bspwm/sxhkdrc`. `bspwmrc` sources `default/initial.sh`, which starts `sxhkd -c ~/.config/bspwm/sxhkdrc`.
+
+Each line in the file is interpreted as follows:
+
+- a line starting with `#` is ignored;
+- a line starting with whitespace is read as the command to run;
+- otherwise the line is a key combination: key names separated by space or `+`.
+
+### Syntax
+
 ```text
-[MODIFIER + ]*[@]SYMBOL
+[MODIFIER + ]*[~][@]SYMBOL
     COMMAND
 ```
 
-Where MODIFIER can have one of the following values: super, hyper, meta, alt, control, ctrl, shift, mode_switch, lock, mod1, mod2, mod3, mod4, mod5. If you add @ before the key symbol, the command will be executed when the key is released, not immediately when pressed. You can find out the SYMBOL of the desired key using the xev command.
+| Element | Meaning |
+| :--- | :--- |
+| `MODIFIER` | `super`, `hyper`, `meta`, `alt`, `control`, `ctrl`, `shift`, `mode_switch`, `lock`, `mod1`…`mod5`, `any` |
+| `@` | Run the command on key release instead of key press |
+| `~` | Replay the event to the focused client as well |
+| `SYMBOL` | Key symbol; find it with `xev` |
 
-For tracking mouse buttons, you can use special key codes button1, button2, button3, ..., button24. You can also set multiple key codes as a sequence {SYMBOL_1,...,SYMBOL_N} and add to the command a sequence of strings (in curly brackets and separated by commas) of the same length — then the command will substitute the element of the sequence that corresponds to the given key code in the order you specified. If you need to add regular curly brackets to the command, so they don't conflict with sequence syntax, escape them with a backslash: for example, if you want to add the command awk '{print $1}', write it as awk '\{print $1\}'. You can also set a sequence as a range A-Z, where A and Z are a letter or digit.
+The command is executed as `$SHELL -c COMMAND`, so shell variables work — the Meowrch file relies on that and writes `sh $XDG_BIN_HOME/rofi-menus/powermenu.sh`.
 
-### Usage examples:
+For mouse buttons use `button1`, `button2`, … `button24`. You can write a sequence `{SYMBOL_1,...,SYMBOL_N}` and pass a matching list in the command — sxhkd substitutes the element matching the pressed key:
+
+```text
+super + {q,k}
+    echo {quit,kill}
+```
+
+Ranges like `{a-z}` are supported too, and `_` stands for an empty element. Escape literal curly braces with a backslash. Several chords separated by `;` form a chain that must be pressed in order; `:` instead of `;` keeps the chain from aborting at its tail.
+
+### Examples
+
 ```text
 # On left mouse button press, emulate Alt_R+F1 press
 button1
     xte "keydown Alt_R" "keydown F1" "keyup Alt_R" "keyup F1"
 
-# On middle mouse button press, wait 3 seconds and emulate Alt_R+F2 press
-button2
-    xte "sleep 3" "keydown Alt_R" "keydown F2" "keyup Alt_R" "keyup F2"
+# Open a terminal on Super + Return
+super + Return
+    kitty
 ```
 
-For more detailed information and examples, you can refer to the official sxhkd repository [here](https://github.com/baskerville/sxhkd), or the documentation presented on [Arch Wiki](https://wiki.archlinux.org/title/Sxhkd).
+### When one chord is declared twice
+
+sxhkd grabs the **first** matching chord in the file and prints `Hotkey interference found and may not be matched` for the second one. The second command is never executed.
+
+This happens in the shipped 4.1.1 file: `super + shift + Right` is declared once as a window swap and again, further down, as a resize. The swap wins, so `Super + Shift + ←/↑/→/↓` swaps windows and the resize block is dead code. If you add a bind, search `sxhkdrc` for the same chord first — `grep -n "super + shift" ~/.config/bspwm/sxhkdrc`.
+
+Reload with `Ctrl + Shift + R`, which runs `bspc wm -r` and restarts `sxhkd` through `initial.sh`. To test a file without touching the session, run `sxhkd -c ~/.config/bspwm/sxhkdrc` in a terminal: it prints syntax errors and interference warnings, and `Ctrl + C` returns you to the running instance.
+
+For more details see the [sxhkd repository](https://github.com/baskerville/sxhkd) or the [Arch Wiki](https://wiki.archlinux.org/title/Sxhkd).

@@ -1,0 +1,76 @@
+---
+title: Переход с 3.x на 4.x
+description: Несовместимые изменения при переходе с Meowrch 3.x на 4.x и порядок миграции
+sidebar:
+  order: 4
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+В Meowrch 4.x изменились темы, драйверы, обои и конфигурация Hyprland. Ниже — что перестало работать и как перейти.
+
+<Aside type="caution" title="Прочитайте перед обновлением">
+Переход 3.x → 4.x — **мажорное** изменение. Сделайте бэкап `~/.config`, `~/.local/share/wallpapers` и `~/backup` (если его создавал Builder), прежде чем начинать.
+</Aside>
+
+## Что изменилось
+
+| Область | 3.x | 4.x |
+| :--- | :--- | :--- |
+| Темы | Pawlette 1 с магазином тем (`get-store-themes`, `install-theme`, `update-theme`), патчи `.prepaw`/`.postpaw`/`.jsonpaw` | Pawlette 2 с палитрами и шаблонами `.pawlette` (`apply`, `render`) |
+| Конфиг Hyprland | `hyprland.conf` + `bind = MOD,KEY,dispatch,param` | Lua: `hyprland.lua` + `default/*.lua`, `hl.bind(...)` |
+| Обои | `swww` на Wayland | `awww` (поддерживаемый форк) |
+| GPU-драйверы | `chwd` с локальным репозиторием `cachyos-local` | `GpuDriversManager` в Builder |
+| Уведомления | Dunst в BSPWM | SwayNC в обеих сессиях |
+| Скриншоты | Flameshot | `satty` + `grim`/`slurp`/`maim` |
+| Аудио-микшер | `pavucontrol` | `pwvucontrol` |
+| Mewline | Панель на Python/Fabric с `config.json` | Та же сборка в 4.x; `mewline-qs` (Quickshell) — отдельный проект, в 4.1 не выпущен |
+
+## Шаги миграции
+
+<Steps>
+
+1. **Обновите систему**
+
+   ```bash
+   yay -Syu
+   ```
+
+2. **Переустановите дотфайлы через Builder**
+
+   Поддерживаемый способ — снова запустить `sh install.sh` из свежего клона: он перегенерирует `~/.config`, сохранит бэкап и применит новый Lua-конфиг Hyprland.
+
+3. **Мигрируйте Pawlette**
+
+   ```bash
+   pawlette migrate-from-v1
+   ```
+
+   Затем примените палитру и перерендерите шаблоны:
+
+   ```bash
+   pawlette apply image ~/.local/share/wallpapers/.current.wall
+   ```
+
+4. **Пересоздайте ссылку на обои**
+
+   ```bash
+   ~/.local/bin/set-wallpaper.sh --current
+   ```
+
+5. **Добавьте клавиши островка (по желанию)**
+
+   Клавиши Mewline сами не устанавливаются, потому что `Super + A/W/V/T` заняты Rofi-меню. Нужные привязки добавьте в `~/.config/hypr/userprefs.lua` через `hl.bind(...)`.
+
+6. **Удалите остатки**
+
+   ```bash
+   sudo pacman -Rns chwd
+   rm -rf ~/.cache/mewline
+   ```
+
+</Steps>
+
+<Aside type="note" title="Старая документация">
+Документация 3.0 остаётся доступной по адресу [/ru/3.0/](/ru/3.0/), а 2.0 — по [/ru/2.0/](/ru/2.0/). Используйте переключатель версий в шапке или ссылки выше.
+</Aside>

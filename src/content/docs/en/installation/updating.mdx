@@ -1,0 +1,62 @@
+---
+title: Updating Meowrch
+description: How to update Meowrch 4.x — update-meowrch, the update checker timer and migrations between releases
+sidebar:
+  order: 3
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+Meowrch ships a small update utility (`update-meowrch`, part of `meowrch-tools`) that compares your installed version with the latest GitHub release and runs the matching migration when one exists.
+
+## Check for updates
+
+```bash
+update-meowrch
+```
+
+The command:
+
+1. reads your version from `/usr/local/share/meowrch/users/$USER/version`
+2. queries GitHub releases for the newest tag
+3. looks for a migration file (`migrate_to_<version>.py` or the `_light` variant) attached to the release
+4. downloads and runs it, or tells you that no migration is required
+
+<Aside type="caution" title="Do not update from a broken install">
+If `/usr/local/share/meowrch/users/$USER/.installing` exists, a previous run was interrupted. Finish or reinstall Meowrch before updating — `update-meowrch` refuses to continue in that state.
+</Aside>
+
+## Automatic checks
+
+`meowrch-update-checker` is installed as a systemd timer for every user. It runs `update-meowrch` in the user's session context (with `DISPLAY`/`WAYLAND_DISPLAY` set) and shows a notification when a new release is available.
+
+```bash
+# See the timer status
+systemctl status 'meowrch-update-checker@*.timer'
+
+# Run a check manually for your user
+sudo systemctl start "meowrch-update-checker@$USER.service"
+```
+
+## Podman/Arch updates
+
+Migrations only handle Meowrch-specific changes. System packages are still updated with your usual tooling:
+
+```bash
+# pacman + AUR helper (yay or paru)
+yay -Syu
+```
+
+<Aside type="tip" title="Backup before a major release">
+Before a major bump (for example 3.x → 4.x) create the same backup Builder offers during installation:
+
+```bash
+mkdir -p ~/meowrch-backup
+cp -a ~/.config ~/meowrch-backup/
+cp -a ~/.local/share/wallpapers ~/meowrch-backup/
+```
+</Aside>
+
+## Upgrading from 3.x
+
+See [Upgrade from 3.x](/en/installation/upgrade-from-3x/) for the list of breaking changes (Pawlette 1 → 2, driver manager, `swww` → `awww`, Hyprland Lua config, Mewline keybindings).

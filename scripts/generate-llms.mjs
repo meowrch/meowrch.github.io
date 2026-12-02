@@ -13,7 +13,8 @@ const DOCS_DIR = path.join(ROOT, 'src', 'content', 'docs');
 const OUTPUT_PATH = path.join(ROOT, 'public', 'llms.txt');
 const CONFIG_PATH = path.join(ROOT, 'astro.config.mjs');
 
-const EXCLUDED_PATH_SEGMENTS = new Set(['2.0']);
+const VERSION_SEGMENT_RE = /^\d+(?:\.\d+)*$/;
+const REGISTRY_PATH = path.join(ROOT, 'versions', 'registry.json');
 const EXCLUDED_ROUTES = new Set(['/404/', '/404']);
 
 const FRONTMATTER_REGEX = /^---\s*\n([\s\S]*?)\n---\s*\n/;
@@ -73,10 +74,9 @@ async function collectMarkdownFiles(dir, result = []) {
 function isExcludedRoute(route, filePath) {
 	if (EXCLUDED_ROUTES.has(route)) return true;
 	if (filePath.endsWith('404.mdx') || filePath.endsWith('404.md')) return true;
-	for (const segment of EXCLUDED_PATH_SEGMENTS) {
-		if (route.includes(`/${segment}/`) || filePath.split(path.sep).includes(segment)) {
-			return true;
-		}
+	// Skip every archived version (both `en/2.0/...` and generated `en/<v>/...`).
+	for (const segment of route.split('/').filter(Boolean)) {
+		if (VERSION_SEGMENT_RE.test(segment)) return true;
 	}
 	return false;
 }
@@ -120,7 +120,7 @@ function buildLlmsText(routes, meta) {
 	lines.push('/ru/');
 	lines.push('');
 	lines.push('## Topics');
-	lines.push('Arch Linux, Hyprland, BSPWM, dotfiles, ricing, customization, optimization, troubleshooting, installation, hotkeys');
+	lines.push('Arch Linux, Hyprland, BSPWM, dotfiles, ricing, customization, optimization, troubleshooting, installation, hotkeys, mewline, pawlette');
 
 	const en = routes.filter((route) => route.startsWith('/en/')).sort();
 	const ru = routes.filter((route) => route.startsWith('/ru/')).sort();

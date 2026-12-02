@@ -1,56 +1,161 @@
 ---
 title: Wallpapers
-description: Wallpaper management in Meowrch
+description: How to change wallpaper in Meowrch 4.1.1 — Super + W, the preview picker, set-wallpaper.sh, the .current.wall link and dynamic themes
 sidebar:
   order: 1
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Steps, Aside } from '@astrojs/starlight/components';
 
-Meowrch provides a quick and simple way to manage wallpapers whether you use X11 or Wayland. This is the short guide to changing wallpapers on Linux in Meowrch.
+Meowrch changes wallpaper in one keystroke and remembers the choice after a reboot. On Wayland the picture is drawn by `awww`, on X11 by `feh`; the same wrapper script picks the right one for you, so you do not have to think about the session type.
 
-## Quick wallpaper switch
+## Wallpaper menu: Super + W
 
-The primary method is the **Rofi selector**:
+Press `Super + W` — the menu works in both Hyprland and BSPWM. A rofi window titled **Wallpaper** opens:
 
-```
-~/.local/bin/rofi-menus/wallpaper-selector.sh
-```
+- **Random Wallpaper** on top with a shuffle icon
+- one row per image found in `~/.local/share/wallpapers`, each with a rounded thumbnail
 
-<Aside type="note" title="The easiest way">
-Use the `Super + W` hotkey (see [default hotkeys](/en/meowrch-base/hotkeys/meowrch-hotkeys/)).
+Type part of a file name to filter, press Enter to apply, Esc to cancel.
+
+### What happens while the menu opens
+
+<Steps>
+
+1. **Thumbnails are generated**
+
+   The first open of the menu renders previews for every image and can take a few seconds. A notification `Generating N previews...` appears while it works. Thumbnails are cached in `~/.cache/mewline/thumbs` and are reused until the image changes.
+
+2. **You pick an image**
+
+   The menu hands the full path to `set-wallpaper.sh`.
+
+3. **The wallpaper is applied**
+
+   On Wayland `awww` draws it with a grow animation toward the cursor position and at your monitor's refresh rate. On X11 `feh --no-fehbg --bg-fill` fills the screen.
+
+4. **The choice is saved**
+
+   `set-wallpaper.sh` recreates the symlink `~/.local/share/wallpapers/.current.wall` pointing at the selected file.
+
+5. **The palette is rebuilt** (only if dynamic themes are on)
+
+   If `~/.local/state/meowrch/dynamic_theme` contains `1`, the script also runs `pawlette apply image <wallpaper>` — the whole desktop recolors to match. More on that below.
+
+</Steps>
+
+<Aside type="note" title="Only images from the wallpaper folder are in the menu">
+The picker scans `~/.local/share/wallpapers` and accepts `png`, `jpg`, `jpeg` and `webp`. A picture stored elsewhere will not show up — copy it into the folder or apply it by path (next section).
 </Aside>
 
-The `set-wallpaper.sh` command is a helper tool (use it when you want to apply a wallpaper by path):
+## Apply a wallpaper by path
 
-```
-~/.local/bin/set-wallpaper.sh </path/to/wallpaper.jpg>
-```
+If the image is not in the wallpaper folder, call the wrapper directly:
 
-It automatically chooses the right backend:
-- `feh` for **X11**
-- `swww` for **Wayland**
-
-### Re-apply the current wallpaper
-
-The system stores a symlink to the active wallpaper,  
-so you can re-apply it with the `--current` flag:
-
-```
-~/.local/bin/set-wallpaper.sh --current
+```bash
+~/.local/bin/set-wallpaper.sh /path/to/wallpaper.jpg
 ```
 
-The current wallpaper link is located at:
+The script accepts any existing file, updates `.current.wall` the same way and, with dynamic themes on, rebuilds the palette from it. That makes it the easiest way to try a picture before deciding whether to keep it.
+
+<Aside type="tip" title="From the file manager">
+The right-click action **Set as wallpaper** on an image in Nemo calls the same script, so a picture from any folder can become the wallpaper without touching the terminal.
+</Aside>
+
+### Why the wallpaper folder
+
+`~/.local/share/wallpapers` is the folder the picker scans, and it is also the first entry in the `wallpapers_dirs` list in `~/.config/mewline/config.json`, so images placed there show up in both wallpaper menus. The 4.1.1 dotfiles ship 26 wallpapers there, and `.current.wall` initially points at `lofi-girl-sunset-bus.png`.
+
+## Add your own wallpapers
+
+<Steps>
+
+1. **Copy the images into the folder**
+
+   ```bash
+   cp ~/Downloads/my-wallpaper.png ~/.local/share/wallpapers/
+   ```
+
+2. **Reopen the menu**
+
+   Press `Super + W`. The new file is in the list; its thumbnail is generated on this first open.
+
+</Steps>
+
+Removing an image works the same way: delete the file from the folder. The picker drops it from the list, and its cached thumbnail is cleaned on the next open.
+
+<Aside type="caution" title="A deleted current wallpaper">
+If you delete the file `.current.wall` points at, the link becomes broken. `set-wallpaper.sh --current` notices this and picks a random image from the folder instead of failing — so after a cleanup you may log in to a different wallpaper than you expected.
+</Aside>
+
+## Restore the current wallpaper after reboot
+
+The active wallpaper is stored as a symlink:
 
 ```
 ~/.local/share/wallpapers/.current.wall
 ```
 
-### Add your own wallpapers
+The symlink does not store pixels — it stores the path to the real image. After a reboot the session autostart runs:
 
-If you want to use your own wallpapers independently from themes,  
-just copy images into:
+```bash
+~/.local/bin/set-wallpaper.sh --current
+```
 
+which reads the link and applies that image again. You can run the same command by hand after switching the session type or restarting the Wayland wallpaper daemon.
+
+If the link is missing or broken, the script prints `Current wallpaper link missing or broken. Selecting random...` and picks any image from the folder.
+
+<Aside type="tip" title="Other things read the link">
+`hyprlock` takes the lock-screen background from `.current.wall`, rofi draws its window background from it, and betterlockscreen watches the file and regenerates its lockscreen image. That is why the link is kept up to date instead of only remembering the path in a config.
+</Aside>
+
+## Wallpaper and theme are connected
+
+There are two independent things:
+
+- the **wallpaper** — the image `awww` or `feh` draws;
+- the **palette** — the colors Pawlette renders into configs.
+
+Normally you pick them separately: `Super + W` for the image, `Super + T` for the colors. Dynamic theming joins them: when it is enabled, every wallpaper change immediately rebuilds the palette from the new image.
+
+The switch is the file `~/.local/state/meowrch/dynamic_theme`:
+
+- `1` — enabled; `set-wallpaper.sh` runs `pawlette apply image <wallpaper>` after applying the image;
+- `0` — disabled; the wallpaper changes, the colors stay.
+
+The 4.1.1 dotfiles ship the flag with `1`. You can flip it in the theme menu (`Super + T`, first row) or by writing the number yourself:
+
+```bash
+echo 1 > ~/.local/state/meowrch/dynamic_theme
+~/.local/bin/set-wallpaper.sh --current   # rebuild the palette from the current image
 ```
-~/.local/share/wallpapers/
+
+<Aside type="caution" title="Choosing a static theme turns dynamic off">
+`Super + T` → any ready-made theme writes `0` into the flag, so the next wallpaper change will not overwrite your choice. If you want the wallpaper to drive the colors again, enable **Dynamic Theme** in the same menu. The details are on [Themes](/en/meowrch-base/customization/themes/).
+</Aside>
+
+## X11 and Wayland
+
+The wrapper chooses the backend by the session type:
+
+| Session | Backend | What it does |
+| :--- | :--- | :--- |
+| Wayland (Hyprland) | `awww` | Talks to `awww-daemon`, animates the transition, respects the monitor refresh rate |
+| X11 (BSPWM) | `feh` | Sets the root window background with `--bg-fill`, no animation |
+
+`awww` is the maintained fork of `swww` and has been the Wayland backend since Meowrch 3.0.6. If `awww` cannot reach its daemon, `set-wallpaper.sh` prints `awww-daemon not running, starting it...` and waits up to six seconds before giving up with `ERROR: awww daemon not available after 20 attempts`. On X11 the script needs `feh`; if it is missing you get `Install feh for X11`.
+
+If the session type is unknown, the script tries both backends. That covers unusual launch setups and containers.
+
+## Check yourself
+
+Three commands to confirm wallpapers are wired correctly:
+
+```bash
+readlink -f ~/.local/share/wallpapers/.current.wall
+~/.local/bin/set-wallpaper.sh --current
+awww query      # Wayland; on X11 check the backend instead: command -v feh
 ```
+
+The first prints the real path behind `.current.wall`, the second re-applies that image, and the third shows whether the Wayland daemon is alive and what it is displaying. If the link points to a file that no longer exists, copy a new image into the folder and pick it again with `Super + W`.

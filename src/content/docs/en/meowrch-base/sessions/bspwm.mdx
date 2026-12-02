@@ -1,0 +1,114 @@
+---
+title: BSPWM configuration model
+description: How the BSPWM config is organised in Meowrch 4.x — bspwmrc, default modules and sxhkd
+sidebar:
+  order: 5
+---
+
+import { Aside, FileTree } from '@astrojs/starlight/components';
+
+The X11 session is built on BSPWM + sxhkd. The config is split into small shell modules so you can change one thing without reading the whole file.
+
+## Layout
+
+<FileTree>
+
+- ~/.config/bspwm/
+  - bspwmrc
+  - default/
+    - initial.sh
+    - monitors.sh
+    - appearance.sh
+    - autostart.sh
+    - windowrules.sh
+    - clipboard.sh
+  - picom.conf
+  - sxhkdrc
+  - sxhkdrc_disabled
+
+</FileTree>
+
+## Entry point
+
+`bspwmrc` sources the modules in order and then applies user tweaks:
+
+```bash
+~/.config/bspwm/default/initial.sh
+~/.config/bspwm/default/monitors.sh
+~/.config/bspwm/default/autostart.sh
+~/.config/bspwm/default/appearance.sh
+~/.config/bspwm/default/windowrules.sh
+~/.config/bspwm/default/clipboard.sh
+```
+
+## What each module does
+
+| Module | Responsibility |
+| :--- | :--- |
+| `initial.sh` | Basic settings, borders, gaps, window rules defaults |
+| `monitors.sh` | Monitor layout through `xrandr` |
+| `appearance.sh` | Picom, colors, wallpaper restore |
+| `autostart.sh` | Polkit agent, notifications, clipboard listeners, status bar |
+| `windowrules.sh` | Per-application floating/fullscreen rules |
+| `clipboard.sh` | `clipnotify` + `cliphist` pipeline |
+
+## Hotkeys
+
+Hotkeys live in `sxhkdrc`. Meowrch also ships `sxhkdrc_disabled`, used by `Super + Escape` to turn all keybinds off:
+
+```bash
+# Re-enable normal bindings
+pkill -x sxhkd && sxhkd -c ~/.config/bspwm/sxhkdrc &
+```
+
+<Aside type="note" title="Reloading">
+`Ctrl + Shift + R` restarts BSPWM and sxhkd. Reload individual parts by re-running the matching module, for example `~/.config/bspwm/default/appearance.sh`.
+</Aside>
+
+See [Hotkey syntax](/en/meowrch-base/hotkeys/syntax/) for the sxhkd syntax reference.
+
+## How to tell the config took effect
+
+`Ctrl + Shift + R` runs `bspc wm -r` and shows a short notification (`sxhkd` — `Reloaded config`). Because `bspwmrc` sources `default/initial.sh`, which restarts `sxhkd`, both the window manager and the key daemon pick up the edited files. Checks:
+
+```bash
+# Is sxhkd running, and with which file?
+pgrep -a sxhkd
+
+# Did a bspc setting apply?
+bspc config window_gap
+
+# Is the key in the loaded file?
+grep -n "your action" ~/.config/bspwm/sxhkdrc
+```
+
+`pgrep -a sxhkd` shows the exact `-c` path in use. `bspc config <name>` returns the live value — if it differs from the file, the module was not re-sourced. If the reload key itself stopped working, run `bspc wm -r` in a terminal: that is all the binding does apart from the notification. Errors do not stop the session: `bspwmrc` keeps sourcing the next module, so a typo can silently skip one file. Run that module by hand to see its stderr:
+
+```bash
+sh ~/.config/bspwm/default/appearance.sh
+```
+
+## If the session does not start
+
+Switch to a free TTY with `Ctrl + Alt + F3`, log in, and read the log before editing anything:
+
+```bash
+# Session-level errors of this boot
+journalctl -b -p err
+
+# Login manager
+journalctl -b -u sddm
+
+# Xorg log: rootless X first, then the system one run by SDDM
+tail -n 100 ~/.local/share/xorg/Xorg.0.log
+tail -n 100 /var/log/Xorg.0.log
+```
+
+BSPWM has no single userprefs file — personal changes live in `bspwmrc`, `sxhkdrc` or one of the modules. Restore the stock file from the repository you installed from — adjust the path if you cloned it somewhere else:
+
+```bash
+cp ~/meowrch/home/.config/bspwm/sxhkdrc ~/.config/bspwm/sxhkdrc
+cp ~/meowrch/home/.config/bspwm/bspwmrc ~/.config/bspwm/bspwmrc
+```
+
+A broken `sxhkdrc` usually does not block X: the desktop starts, but no hotkey works. A broken `bspwmrc` or a missing module is worse — you get no window manager at all. Revert your last edit first; then test the key file from a terminal in a running session with `sxhkd -c ~/.config/bspwm/sxhkdrc` and read the syntax error it prints.

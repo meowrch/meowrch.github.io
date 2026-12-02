@@ -1,0 +1,77 @@
+---
+title: Проблемы установщика
+description: Типичные проблемы Builder — прерванная установка, определение GPU, бэкапы и компоненты загрузки
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+## «Previous installation was interrupted»
+
+Builder и `update-meowrch` создают маркер на время работы:
+
+```bash
+/usr/local/share/meowrch/users/$USER/.installing
+```
+
+Если процесс прервали (отключение питания, закрытый терминал), маркер остаётся, и программа обновления отказывается продолжать.
+
+```bash
+# Сначала посмотрите маркер — там должно быть "installation_in_progress"
+sudo cat "/usr/local/share/meowrch/users/$USER/.installing"
+
+# Удаляйте, только если точно уверены, что установка не идёт
+sudo rm -f "/usr/local/share/meowrch/users/$USER/.installing"
+```
+
+<Aside type="caution" title="Порядок важен">
+Удаляйте маркер **после** того, как завершите (или переустановите) Meowrch, а не до. Наполовину установленная система имеет частичные дотфайлы и может не иметь части пакетов.
+</Aside>
+
+## Установились не те GPU-драйверы
+
+`GpuDriversManager` определяет карты через `lspci` и заранее отмечает вендоров. Если выбор был неверным:
+
+```bash
+# Посмотреть, что определил установщик
+lspci -nn | grep -Ei 'vga|3d|display'
+
+# Запустить Builder снова (остальные ответы оставьте прежними)
+sh install.sh
+```
+
+Для NVIDIA установщик пишет `/etc/modprobe.d/nvidia.conf` с `options nvidia_drm modeset=1 fbdev=1` и, если используется GRUB, добавляет `nvidia_drm.modeset=1` в командную строку ядра. Если меняли ветку драйвера вручную, поправьте оба места и перегенерируйте initramfs:
+
+```bash
+sudo mkinitcpio -P
+sudo grub-mkconfig -o /boot/grub/grub.cfg   # только для GRUB
+```
+
+## Каталог бэкапа получился огромным
+
+Builder копирует весь `~/.config` в `./backup/`. Если внутри конфигов лежат большие кэши, бэкап растёт вместе с ними. Перед удалением перенесите каталог из клона:
+
+```bash
+mv ~/meowrch/backup ~/meowrch-backup-$(date +%F)
+```
+
+## Компоненты загрузки были пропущены
+
+Если вы сняли галочки `grub`, `plymouth` или `sddm`, Builder не трогает существующую настройку. Чтобы добавить компонент позже, запустите установщик снова с нужными ответами или поставьте компонент вручную и заново примените тему Meowrch:
+
+```bash
+# Пример: добавить SDDM позже
+sudo pacman -S sddm
+sudo systemctl enable sddm
+```
+
+## Тема или расширения Firefox не применились
+
+Builder записывает тему Firefox GNOME и `.xpi`-файлы в каталог профиля. Если Firefox был запущен во время установки, перезапустите его; если расширений всё ещё нет, проверьте `about:addons` и активный профиль на `about:profiles`.
+
+## Куда смотреть дальше
+
+- [Удаление Meowrch](/ru/installation/uninstall/) — что именно было создано, чтобы сравнить
+- [Переход с 3.x](/ru/installation/upgrade-from-3x/) — когда сбой на самом деле связан с миграцией
+- [Устройство Builder](/ru/installation/builder/) — описание по этапам

@@ -1,135 +1,183 @@
 ---
 title: Keyboard Shortcuts for Productive Work
-description: A guide to effective keyboard shortcuts in Firefox, Kitty, and Nemo
+description: "Daily shortcuts in Firefox, Kitty, Nemo and Yazi: tabs, splits, file operations and the Yazi modal keymap with its gotchas"
 sidebar:
   order: 4
 ---
 
-import { Aside, Tabs, TabItem, Steps } from '@astrojs/starlight/components';
+import { Aside } from '@astrojs/starlight/components';
 
-Effective use of keyboard shortcuts can significantly boost your productivity when working with everyday applications. 
+Meowrch binds four applications to `Super + Shift`, and each of them has its own keyboard language: Firefox works with `Ctrl`, Kitty and Yazi are modal and use plain letters, Nemo sits somewhere in between. This page covers the shortcuts you will actually use day to day.
 
-This guide covers essential keyboard shortcuts for the most frequently used system components:
-- [Firefox Browser](#firefox)
-- [Kitty Terminal](#kitty)
-- [Nemo File Manager](#nemo)
+- [Firefox](#firefox)
+- [Kitty](#kitty)
+- [Nemo](#nemo)
+- [Yazi](#yazi)
+
+The system-wide binds — windows, workspaces, media keys — are on the [hotkeys cheat sheet](/en/meowrch-base/hotkeys/meowrch-hotkeys/).
 
 ## Firefox
 
-Firefox offers over 140 different keyboard shortcuts to speed up your browser work. Let's look at the most useful ones for everyday use.
+Firefox ships a few hundred shortcuts; these are the ones worth memorising. `Super + Shift + F` opens the browser.
 
-### Tab Management
+### Tab management
 
-Quick tab management helps keep your workspace organized and saves time searching for the information you need.
-
-| Action | Keyboard Shortcut |
-|----------|-------------------|
-| Open new tab | `Ctrl + T` |
-| Close current tab | `Ctrl + W` |
-| Restore closed tab | `Ctrl + Shift + T` |
-| Switch to next tab | `Ctrl + Tab` or `Ctrl + Page Down` |
-| Switch to previous tab | `Ctrl + Shift + Tab` or `Ctrl + Page Up` |
-| Go to tab by number (1-8) | `Alt + 1` through `Alt + 8` |
-| Go to last tab | `Alt + 9` |
-| Move tab left/right | `Ctrl + Shift + Page Up/Down` |
+| Action | Shortcut |
+| :--- | :--- |
+| New tab | `Ctrl + T` |
+| Close the current tab | `Ctrl + W` |
+| Reopen the last closed tab | `Ctrl + Shift + T` |
+| Next tab | `Ctrl + Tab` or `Ctrl + Page Down` |
+| Previous tab | `Ctrl + Page Up` |
+| List of all open tabs | `Ctrl + Shift + Tab` |
+| Switch to tab 1–8 | `Alt + 1` … `Alt + 8` |
+| Switch to the last tab | `Alt + 9` |
+| Move the tab left or right | `Ctrl + Shift + Page Up` / `Page Down` |
 
 <Aside type="tip">
-Restoring closed tabs works for all tabs closed in the current session — you can press `Ctrl + Shift + T` multiple times to restore several tabs.
+`Ctrl + Shift + T` restores tabs one by one, so pressing it several times reopens a whole closed session, newest first.
 </Aside>
 
-### Navigation and Search
+### Navigation and search
 
-| Action | Keyboard Shortcut |
-|----------|-------------------|
-| Focus on address bar | `Ctrl + L` or `F6` |
-| Quick find in page text | `Ctrl + F` |
-| Find next match | `F3` or `Ctrl + G` |
-| Find previous match | `Shift + F3` or `Ctrl + Shift + G` |
-| Go back | `Alt + Left` or `Backspace` |
-| Go forward | `Alt + Right` |
-| Go to home page | `Alt + Home` |
+| Action | Shortcut |
+| :--- | :--- |
+| Focus the address bar | `Ctrl + L` or `F6` |
+| Find in the page | `Ctrl + F` |
+| Next match | `F3` or `Ctrl + G` |
+| Previous match | `Shift + F3` or `Ctrl + Shift + G` |
+| Back | `Alt + ←` |
+| Forward | `Alt + →` |
+| Home page | `Alt + Home` |
 
-<Aside type="note">
-In the address bar, you can use quick search by specific sources by typing `@` and selecting the desired source (e.g., `@amazon`, `@bing`, `@history`).
+<Aside type="caution" title="Backspace does not go back">
+It is tempting to press `Backspace` for "back", but Firefox has shipped `browser.backspace_action = 2` for years, which means _do nothing_. Use `Alt + ←` instead; the old behaviour only comes back if you lower that setting yourself.
 </Aside>
 
-### Bookmarks and History
+### Bookmarks and history
 
-| Action | Keyboard Shortcut |
-|----------|-------------------|
-| Add to bookmarks | `Ctrl + D` |
-| Show all bookmarks | `Ctrl + Shift + O` |
-| Open bookmarks sidebar | `Ctrl + B` |
-| Open history | `Ctrl + H` |
+| Action | Shortcut |
+| :--- | :--- |
+| Bookmark the page | `Ctrl + D` |
+| Bookmarks library | `Ctrl + Shift + O` |
+| Bookmarks sidebar | `Ctrl + B` |
+| History sidebar | `Ctrl + H` |
+| Full history | `Ctrl + Shift + H` |
 
 ---
 
 ## Kitty
 
-Kitty is a fast terminal emulator with support for screen splitting and tabs. Your settings are already optimized for productive work.
+Kitty is the terminal Meowrch opens on `Super + Return` and `Ctrl + Shift + Esc` (with `btop`). `~/.config/kitty/kitty.conf` enables only the `splits` layout and remaps four chords: the two split commands and the two tab-switching arrow keys.
 
-### Tab Management
+### Tabs
 
-Tabs in Kitty allow you to organize multiple terminal sessions in one window.
+| Action | Shortcut |
+| :--- | :--- |
+| New tab | `Ctrl + Shift + T` |
+| Close the tab | `Ctrl + Shift + Q` |
+| Next tab | `Ctrl + Shift + →` or `Ctrl + Tab` |
+| Previous tab | `Ctrl + Shift + ←` or `Ctrl + Shift + Tab` |
 
-| Action | Keyboard Shortcut |
-|----------|-------------------|
-| Open new tab | `Ctrl + Shift + T` |
-| Close current tab | `Ctrl + Shift + Q` |
-| Next tab | `Ctrl + Shift + Right` |
-| Previous tab | `Ctrl + Shift + Left` |
-| Go to tab (next/previous) | `Ctrl + Tab` / `Ctrl + Shift + Tab` |
+### Splits
 
-
-### Screen Splitting
-
-| Action | Keyboard Shortcut |
-|----------|-------------------|
+| Action | Shortcut |
+| :--- | :--- |
 | Vertical split | `Ctrl + Shift + L` |
 | Horizontal split | `Ctrl + Shift + N` |
 | Next window | `Ctrl + Shift + ]` |
 | Previous window | `Ctrl + Shift + [` |
-| Close current window | `Ctrl + Shift + W` |
+| Close the split | `Ctrl + Shift + W` |
 
+<Aside type="note" title="Why Ctrl + Shift + N splits">
+In stock Kitty `Ctrl + Shift + N` opens a new OS window. Meowrch overrides it because only the `splits` layout is enabled, and a separate OS window is rarely what you want inside a tile.
+</Aside>
 
 ---
 
 ## Nemo
 
-Nemo is the default file manager in Linux Mint with tab support and many keyboard shortcuts.
+Nemo is Meowrch's file manager — `Super + E`. It keeps the Cinnamon way of doing things: tabs, breadcrumbs and a handful of `Alt` shortcuts for moving around.
 
-### Tab Management
+### Tabs and windows
 
-| Action | Keyboard Shortcut |
-|----------|-------------------|
-| Open new tab | `Ctrl + T` |
-| Close current tab | `Ctrl + W` |
-| Open new window | `Ctrl + N` |
-| Go to tab by number (1-8) | `Alt + 1` through `Alt + 8` |
+| Action | Shortcut |
+| :--- | :--- |
+| New tab | `Ctrl + T` |
+| Close the tab (or the window if it is the last one) | `Ctrl + W` |
+| New window | `Ctrl + N` |
+| Switch to tab 1–9 | `Alt + 1` … `Alt + 9` |
+| Switch to the tenth tab | `Alt + 0` |
 
-### Working with Files
+### Files
 
-| Action | Keyboard Shortcut |
-|----------|-------------------|
-| Open terminal in current directory | `Ctrl + Enter` |
-| Rename file | `F2` |
-| Create new folder | `Ctrl + Shift + N` |
+| Action | Shortcut |
+| :--- | :--- |
+| Open a terminal in this folder | `Ctrl + Enter` |
+| Rename | `F2` |
+| New folder | `Ctrl + Shift + N` |
+| Properties | `Ctrl + I` |
+
+Meowrch provides the terminal shortcut through `~/.gnome2/accels/nemo`, which maps Nemo's `OpenInTerminal` action to `Ctrl + Enter`. It also adds four context-menu actions: open the file in Micro or VS Code, open the folder in VS Code, and set the image as wallpaper.
 
 ### Navigation
 
-| Action | Keyboard Shortcut |
-|----------|-------------------|
-| Go up one level | `Alt + Up` or `Backspace` |
-| Go back | `Alt + Left` |
-| Go forward | `Alt + Right` |
-| Go to home folder | `Alt + Home` |
-| Go to address bar | `Ctrl + L` |
-| Search files | `Ctrl + F` |
+| Action | Shortcut |
+| :--- | :--- |
+| Parent folder | `Alt + ↑` or `Backspace` |
+| Back | `Alt + ←` |
+| Forward | `Alt + →` |
+| Home folder | `Alt + Home` |
+| Editable location bar | `Ctrl + L` |
+| Search | `Ctrl + F` |
 | Show hidden files | `Ctrl + H` |
 
 ---
 
+## Yazi
 
-Regular use of keyboard shortcuts can reduce the time spent on everyday tasks by 30-50%. 
+Yazi is the terminal file manager; `Super + Shift + Y` opens it in Kitty. It is modal in the Vim sense: you move with letters, and every operation has a one-key command. `~` or `F1` shows the full help with your current keymap.
 
-Start with basic shortcuts for tab management and navigation, then gradually master advanced features for specific tasks.
+### Moving around
+
+| Action | Key |
+| :--- | :--- |
+| Down / up | `j` / `k` |
+| Into a directory or open a file | `l` or `Enter` |
+| Back to the parent directory | `h` |
+| Top / bottom of the list | `gg` / `G` |
+| Half a page down / up | `Ctrl + D` / `Ctrl + U` |
+| Previous / next directory in history | `H` / `L` |
+
+### Selection and files
+
+| Action | Key |
+| :--- | :--- |
+| Select the file and move down | `Space` |
+| Select all / invert selection | `Ctrl + A` / `Ctrl + R` |
+| Visual selection mode | `v` |
+| Copy (yank) / cut | `y` / `x` |
+| Paste | `p`, force-paste over an existing file with `P` |
+| Move to trash / delete permanently | `d` / `D` |
+| Create a file or folder | `a` |
+| Rename | `r` |
+| Open interactively (choose the program) | `O` |
+| Show hidden files | `.` |
+| Search by name (`fd`) / by content (`rg`) | `s` / `S` |
+| Filter the current listing | `f` |
+| Find next / previous | `/` / `?` |
+
+### Tabs and extras
+
+| Action | Key |
+| :--- | :--- |
+| New tab in the current directory | `t` |
+| Switch to tab 1–9 | `1` … `9` |
+| Previous / next tab | `[` / `]` |
+| Task manager | `w` |
+| Jump with zoxide / fzf | `z` / `Z` |
+| Quit | `q` (or `Q` without writing the cwd file); `Ctrl + C` closes the tab, or quits if it is the last one |
+
+<Aside type="caution" title="The g shortcuts point at the author's disks">
+Meowrch's `~/.config/yazi/keymap.toml` binds `g h` (home), `g c` (config), and then `g d`, `g i`, `g v`, `g f`, `g l` to paths like `/run/media/z0mbi3/windows/…`. Those are the upstream author's mount points; on your machine they will not exist. Fix them in `~/.config/yazi/keymap.toml` or use `g <Space>` for the interactive jump.
+</Aside>

@@ -102,8 +102,8 @@ We develop an ecosystem **for the entire Linux community**, not just "making it 
   <FeatureCard
     icon="mdi:color"
     iconColor="custom"
-    title="Theme Store"
-    body="Change the entire system's appearance with one command via our community theme store."
+    title="Dynamic Theming"
+    body="Pawlette recolors the entire system from your wallpaper — or from any hex color."
   />
   <FeatureCard
     icon="ph:code-fill"
@@ -303,6 +303,10 @@ Start here: **[Install Meowrch](/en/installation/complete-guide/)** • **[Hotke
   </PremiumCard>
 </CardGrid>
 
+:::note[Island keybindings in Meowrch dotfiles]
+The keys above are Mewline defaults. Meowrch's dotfiles bind `Super + A/W/V/T/…` to Rofi menus instead, so add the island keys to `~/.config/hypr/userprefs.lua` with `hl.bind(...)` if you want both.
+:::
+
 :::tip[All in One Utility]
 **Yes-yes. All this is in one utility.**
 
@@ -356,7 +360,7 @@ reboot
     <a href="https://github.com/polybar/polybar">Polybar</a> | <a href="https://github.com/Alexays/Waybar">Waybar</a> | <a href="https://github.com/meowrch/mewline">Mewline</a>
   </PremiumCard>
   <PremiumCard title="Customization" icon="material-symbols:palette" iconColor="peach">
-    <a href="https://github.com/meowrch/pawlette">Pawlette</a> with pre-installed Catppuccin Mocha theme
+    <a href="https://github.com/meowrch/pawlette">Pawlette</a> — palette extracted from your wallpaper, applied to every config
   </PremiumCard>
   <PremiumCard title="Terminal" icon="ic:twotone-terminal" iconColor="teal">
     <a href="https://github.com/kovidgoyal/kitty">Kitty</a>

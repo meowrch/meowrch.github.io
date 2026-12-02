@@ -1,0 +1,35 @@
+---
+title: Optimization
+description: Performance tuning in Meowrch 4.x — what the distribution optimizes and how to keep it fast
+sidebar:
+  order: 1
+---
+
+import { LinkCard, Aside } from '@astrojs/starlight/components';
+
+Meowrch builds on Arch Linux with a set of optimizations borrowed from [ARU](https://github.com/ventureoo/ARU) and [CachyOS](https://cachyos.org/), plus its own service tuning. This section explains what is applied and how to verify it.
+
+<LinkCard
+	title="Performance settings"
+	description="CPU governor, tweaks, zram, earlyoom and what each Meowrch optimization service does."
+	href="/en/optimization/performance-advantages/"
+/>
+
+<Aside type="note" title="Arch-only">
+These optimizations are shipped as Arch packages (`meowrch-settings` and systemd units). Community ports such as NixOS-Meowrch implement their own equivalents.
+</Aside>
+
+## Quick checks
+
+```bash
+# Active power profile
+powerprofilesctl get
+
+# zram devices and compression
+zramctl
+
+# Services installed by Meowrch
+systemctl list-units 'meowrch-*' 'pci-latency*' 'earlyoom*' --all
+```
+
+If a service is missing on your system, the package may not be installed — `yay -S meowrch-settings` reinstalls it.

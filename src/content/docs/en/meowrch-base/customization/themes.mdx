@@ -1,52 +1,198 @@
 ---
 title: Themes
-description: Basic theme operations in Meowrch
+description: How to change the theme in Meowrch 4.1.1 — the Super + T menu, palettes from a wallpaper, hex color or a ready-made theme, and dynamic recoloring
 sidebar:
   order: 2
 ---
 
-Themes in Meowrch are managed via **Pawlette** — a theme manager that installs and applies configs, wallpapers, icons, and other resources.
-For advanced usage, see the [Pawlette documentation](/en/meowrch-base/ecosystem/pawlette/pawlette/).
+import { Steps, Aside } from '@astrojs/starlight/components';
 
-Tip: you can switch themes with `Super + T` — see [default hotkeys](/en/meowrch-base/hotkeys/meowrch-hotkeys/). For wallpaper-only changes, see [Wallpapers](/en/meowrch-base/customization/wallpapers/).
+In Meowrch 4.1.1 a theme is a **palette**, not an archive of configs. **Pawlette** builds the palette from an image, a single hex color or a ready-made theme, substitutes the colors into `.pawlette` templates across `~/.config`, and then runs plugins that reload the running applications. The 4.1.1 dotfiles ship 27 such templates — kitty, Waybar, rofi, Hyprland, polybar, GTK, Telegram, zsh and others — so one palette repaints the whole desktop.
 
-## How to apply a theme
+If you came from Meowrch 3.x, the old theme store is gone: there is no `pawlette install-theme` or `update-theme` anymore. The whole cycle now fits into one command: choose a source, get a palette, render templates, reload apps.
 
-1. List themes available in the store:
-```
-pawlette get-store-themes
+## Theme menu: Super + T
+
+Press `Super + T` — it works in both sessions, Hyprland and BSPWM. A rofi window titled **Theme** opens with three kinds of rows:
+
+- **Dynamic Theme (enabled)** or **Dynamic Theme (disabled)** — the switch for recoloring from the current wallpaper
+- **Random Theme** — picks a random ready-made theme and a random variant
+- the ready-made themes that `pawlette list` reports, each with its `logo.png` or a default logo
+
+<Aside type="note" title="The menu only contains ready-made themes">
+You cannot point the menu at an image or type a hex color there. A palette from a wallpaper or from one color is applied with the `pawlette apply` command — see below.
+</Aside>
+
+### What happens after you pick a theme
+
+<Steps>
+
+1. **Variant choice**
+
+   If the theme has variants, a second rofi window opens. Each variant is listed with a colored dot — the accent color of that variant. In 4.1.1 Catppuccin Latte and Mocha have 14 variants each, Gruvbox Dark has 3, Nord has 4.
+
+2. **Dynamic theme is switched off**
+
+   Before applying the palette, the menu writes `0` to `~/.local/state/meowrch/dynamic_theme`. This is intentional: a static theme must not be replaced by the wallpaper on the next wallpaper change.
+
+3. **The palette is applied**
+
+   The menu runs `pawlette apply theme <name> [--variant <variant>]`. The palette is cached in `~/.local/state/pawlette/active_palette.json`.
+
+4. **Templates are rendered**
+
+   Pawlette walks `~/.config` recursively, finds every `*.pawlette` file, substitutes the colors and writes the result next to it without the suffix. Pawlette logs `Rendered N template(s)`, so when you run an `apply` by hand you can see how many configs were rewritten.
+
+5. **Plugins reload applications**
+
+   The executables in `~/.local/share/pawlette/plugins/` run in turn: Hyprland reloads its config, Waybar and SwayNC repaint, kitty reloads its theme, the GTK and icon themes are rebuilt, the Telegram palette is updated.
+
+</Steps>
+
+<Aside type="caution" title="Why did dynamic theme turn off by itself?">
+This is not a bug. Choosing a static theme through `Super + T` always turns dynamic theming off — otherwise the next wallpaper change would immediately overwrite the colors you just picked. To go back to wallpaper-driven colors, open the menu and click **Dynamic Theme (disabled)**: it switches to enabled and recolors the system from the current wallpaper right away.
+</Aside>
+
+## Palette from a wallpaper
+
+If you like the colors of an image and want the desktop to match it, extract a palette from that image.
+
+<Steps>
+
+1. **Apply the image**
+
+   ```bash
+   pawlette apply image ~/Pictures/wallpapers/mountain.jpg
+   ```
+
+   The path may be a symlink — for example `~/.local/share/wallpapers/.current.wall` — Pawlette resolves it to the real file first.
+
+2. **Pick the extraction settings**
+
+   In Meowrch 4.1.1 `~/.config/pawlette/pawlette.toml` already sets `backend = "matugen"` and `prefer = "lightness"`, so the colors are Material You: soft and tied to the dominant hue of the image. `--backend native` switches to the built-in PIL extractor — it is faster and needs no external program.
+
+3. **Choose light or dark**
+
+   ```bash
+   pawlette apply image ~/Pictures/wallpapers/mountain.jpg --mode light
+   ```
+
+4. **Preview without changing anything**
+
+   ```bash
+   pawlette apply image ~/Pictures/wallpapers/mountain.jpg --dry-run --print-palette
+   ```
+
+   The command prints a table of all 35 color roles with swatches, does not touch templates and does not run plugins. It does cache the palette as the active one, so a later `pawlette render` would use it.
+
+</Steps>
+
+<Aside type="tip" title="Colors look washed out?">
+The shipped matugen preference picks the lightest dominant color. Try `--matugen-prefer saturation` to build the palette around the most saturated one, or `--backend native` for a different extraction algorithm.
+</Aside>
+
+## Palette from one color
+
+If you have a brand color or just a favorite shade, one hex value is enough:
+
+```bash
+pawlette apply hex "#cba6f7"
+pawlette apply hex "#cba6f7" --mode light
 ```
 
-2. Install a theme:
-```
-pawlette install-theme <name>
+<Aside type="note" title="Hex always goes through matugen">
+Pawlette cannot build a palette from a single color with its native backend: with `--backend native` it prints a warning and calls matugen anyway. matugen is installed by the Meowrch Builder, so the command works out of the box.
+</Aside>
+
+To grab a color from the screen, press `Super + C`: on Wayland the picker is `hyprpicker`, on X11 it is `xcolor`, which may need to be installed separately. Either way the hex value lands in the clipboard — paste it into `pawlette apply hex`.
+
+## Ready-made theme
+
+Four static themes ship with 4.1.1: **Catppuccin Latte**, **Catppuccin Mocha**, **Gruvbox Dark** and **Nord**.
+
+```bash
+# See what is installed; variants are shown in parentheses
+pawlette list
+
+# Apply a theme
+pawlette apply theme catppuccin-mocha
+
+# Apply a specific variant
+pawlette apply theme catppuccin-mocha --variant blue
 ```
 
-3. Apply a theme:
+`pawlette list` is the source of truth for names. The output includes variants, for example:
+
 ```
-pawlette apply <name>
+gruvbox-dark (blue, green, orange)
+nord (aurora, frost, nature, snow)
 ```
 
-## Update themes
+Without `--variant` the base palette of the theme is used. For Catppuccin Mocha the base accent is Lavender. If the variant does not exist, Pawlette reports that the theme has no such variant and lists the available ones.
 
-Update one theme:
-```
-pawlette update-theme <name>
-```
+Applying a ready-made theme only changes colors. It does not change the wallpaper — that is a separate page, [Wallpapers](/en/meowrch-base/customization/wallpapers/).
 
-Update all themes:
-```
-pawlette update-all-themes
-```
+## Dynamic theme from the wallpaper
 
-## Useful commands
+Dynamic theming means: every wallpaper change also rebuilds the palette from that wallpaper. The switch is a one-character file:
 
-- List installed themes:
 ```
-pawlette get-themes
+~/.local/state/meowrch/dynamic_theme
 ```
 
-- Current theme:
+`1` means enabled, `0` means disabled. The 4.1.1 dotfiles ship it with `1`, so a fresh install recolors itself from the wallpaper.
+
+While the flag is `1`, `set-wallpaper.sh` works in two steps: it applies the wallpaper, then runs `pawlette apply image <wallpaper>`. The hook lives in the wallpaper script, not in Pawlette, so changing the wallpaper with another tool — a direct `awww img`, `feh`, or a file manager that does not use the Meowrch action — leaves the old palette in place.
+
+At login the session autostart runs `set-wallpaper.sh --current`. If dynamic theming is on, the palette is extracted from the restored wallpaper again, so the colors always match what you see.
+
+Toggle it in the theme menu: the first row shows the current state and flips it on click. Enabling dynamic theming immediately applies the palette of the current wallpaper, as long as the `.current.wall` link is valid — you do not need to change the wallpaper again.
+
+## Where things live
+
+| Path | Purpose |
+| :--- | :--- |
+| `~/.config/pawlette/pawlette.toml` | Backend, mode, matugen preference and plugin settings |
+| `~/.config/**/*.pawlette` | Templates; Pawlette renders them without the `.pawlette` suffix |
+| `~/.local/share/pawlette/themes/<name>/` | Static themes: `colors.toml`, optional `meta.toml` and `logo.png` |
+| `~/.local/share/pawlette/plugins/` | Executables that receive `PAWLETTE_*` variables |
+| `~/.local/state/pawlette/active_palette.json` | Cached palette used by `pawlette render` |
+| `~/.local/state/meowrch/dynamic_theme` | Dynamic theme switch, `1` or `0` |
+| `~/.cache/pawlette/matugen_output.json` | Cached matugen output |
+
+## After upgrading from 3.x
+
+The 3.x theme store, its archives and the `get-store-themes` / `install-theme` / `update-theme` commands do not exist in 4.1.1. Back up `~/.config` and `~/.local/share/pawlette`, then clean up the leftovers once:
+
+```bash
+pawlette migrate-from-v1
 ```
-pawlette current-theme
+
+The helper removes `pawlette.json`, the old `logs` folder, `installed_themes.json` and the `theme_wallpapers` symlink, and asks for confirmation before deleting old theme folders. After that, apply a palette and let Pawlette re-render everything:
+
+```bash
+pawlette apply image ~/.local/share/wallpapers/.current.wall
 ```
+
+The full migration checklist is on [Upgrading from 3.x](/en/installation/upgrade-from-3x/).
+
+## If something does not work
+
+- **You edited a config and nothing changed.** The file you edited is probably generated. Edit the `.pawlette` template next to it and run `pawlette render` — it re-renders from the cached palette without extracting colors again.
+- **`pawlette render` says there is no cached palette.** Run any `pawlette apply ...` command first; `render` only replays the last palette.
+- **A theme is not in the menu.** Check `pawlette list`. A theme appears only if its folder in `~/.local/share/pawlette/themes/` contains `colors.toml`.
+- **Colors are not picked from the wallpaper.** Check the dynamic flag with `cat ~/.local/state/meowrch/dynamic_theme`. Selecting a static theme sets it to `0`; the wallpaper menu itself does not turn it back on.
+
+More error cases and their exact messages are on [Creating your own theme](/en/meowrch-base/ecosystem/pawlette/create-theme/).
+
+## Check yourself
+
+Three commands to confirm the theme engine is alive:
+
+```bash
+pawlette list | head -4
+jq -r '.color_primary' ~/.local/state/pawlette/active_palette.json
+cat ~/.local/state/meowrch/dynamic_theme
+```
+
+The first prints the installed themes, the second the accent color of the palette that is currently applied, the third `1` (dynamic on) or `0` (dynamic off). If `pawlette list` says `No themes directory found`, the dotfiles were not deployed — rerun the Builder.
