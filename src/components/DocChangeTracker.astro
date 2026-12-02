@@ -96,12 +96,14 @@ const payload = {
 					continue;
 				}
 
+				// The dot goes *before* the title (see the negative margin in the
+				// styles below, which parks it in the link's padding).
 				const marker = document.createElement('span');
 				marker.className = 'doc-change';
 				marker.dataset.type = type;
 				marker.title = text(type);
 				marker.setAttribute('aria-hidden', 'true');
-				link.append(marker);
+				link.prepend(marker);
 				link.dataset.docChange = type;
 			}
 		};
@@ -130,13 +132,15 @@ const payload = {
 <style is:global>
 	.doc-change {
 		display: inline-block;
-		flex: 0 0 auto;
-		width: 0.5rem;
-		height: 0.5rem;
-		margin-inline-start: 0.45rem;
+		width: 0.4rem;
+		height: 0.4rem;
+		/* Sidebar links pad by 0.5rem inline: pulling the dot back by its own
+		   width + gap parks it inside that padding, so titles stay exactly where
+		   they were instead of shifting right only on marked pages. */
+		margin-inline: -0.8rem 0.4rem;
 		border-radius: 999px;
-		vertical-align: middle;
-		box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 12%, transparent);
+		vertical-align: 0.08em;
+		box-shadow: 0 0 0 1.5px color-mix(in srgb, currentColor 14%, transparent);
 	}
 
 	.doc-change[data-type='new'] {
