@@ -32,20 +32,3 @@ export function saveReadSet(key, set) {
 		// Private mode or disabled storage: markers simply stay visible.
 	}
 }
-
-export function markRead(bucket, locale, route) {
-	const key = readKey(bucket, locale);
-	const read = loadReadSet(key);
-	if (read.has(route)) return false;
-	read.add(route);
-	saveReadSet(key, read);
-	return true;
-}
-
-export function clearRead(bucket, locale) {
-	try {
-		globalThis.localStorage?.removeItem(readKey(bucket, locale));
-	} catch {
-		// ignore
-	}
-}

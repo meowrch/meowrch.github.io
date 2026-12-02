@@ -50,7 +50,6 @@ const sections = buckets.map((bucket) => {
 
 const titles = isRu
 	? {
-			pageTitle: 'Что нового в документации',
 			current: 'текущая версия',
 			archive: 'архив',
 			summary: 'Коротко о версии',
@@ -63,10 +62,8 @@ const titles = isRu
 			empty: 'Для этой версии ченджлог не ведётся: страницы зафиксированы архивом и не меняются.',
 			open: 'Открыть версию',
 			legend: 'Зелёная точка — новая страница, синяя — обновлённая. Прочитанное запоминается в браузере, поэтому точка исчезает после первого открытия.',
-			counter: 'Страниц в списке',
 		}
 	: {
-			pageTitle: 'Documentation changelog',
 			current: 'current version',
 			archive: 'archive',
 			summary: 'Version summary',
@@ -79,7 +76,6 @@ const titles = isRu
 			empty: 'No changelog for this version yet: its pages are frozen as an archive and do not change.',
 			open: 'Open version',
 			legend: 'Green dot means a new page, blue means an updated one. Read state is stored in your browser, so the dot disappears after the first visit.',
-			counter: 'Pages in this list',
 		};
 
 const entryTitle = (item: { path: string; titles: Record<string, string | null> }) =>
