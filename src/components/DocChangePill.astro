@@ -1,0 +1,112 @@
+---
+/**
+ * Page-level changelog pill: “New in 4.1” / “Updated in 4.1” plus the short note
+ * from `versions/<label>/changelog.json`. Informational — the actionable marker
+ * is the sidebar dot, which disappears once the page is read.
+ */
+import changelogData from '../generated/changelog.json';
+import versionsData from '../generated/versions.json';
+import { parseSlug, versionFilterId } from '../lib/versions.mjs';
+
+const { entry, lang } = Astro.locals.starlightRoute;
+const { version, route } = parseSlug(entry.slug, versionsData.locales);
+const bucket = versionFilterId(version);
+const data = changelogData[bucket];
+const change = data?.entries.find((item) => item.path === route);
+
+const isRu = String(lang ?? 'en').toLowerCase().startsWith('ru');
+const label = data?.label ?? '';
+
+const note = change?.note
+	? typeof change.note === 'string'
+		? change.note
+		: (change.note[isRu ? 'ru' : 'en'] ?? change.note.en ?? null)
+	: null;
+
+const titles = isRu
+	? { new: `Новое в ${label}`, changed: `Обновлено в ${label}`, removed: `Удалено в ${label}` }
+	: { new: `New in ${label}`, changed: `Updated in ${label}`, removed: `Removed in ${label}` };
+const readLabel = isRu ? 'Вы уже открывали эту страницу' : 'You have already opened this page';
+---
+
+{
+	change && (
+		<aside class="doc-change-pill" data-type={change.type} data-pagefind-ignore>
+			<span class="doc-change-pill__label">
+				<span class="doc-change-pill__dot" aria-hidden="true" />
+				{titles[change.type] ?? label}
+			</span>
+			{note && <span class="doc-change-pill__note">{note}</span>}
+			<span class="doc-change-pill__read" title={readLabel} aria-hidden="true">
+				✓
+			</span>
+		</aside>
+	)
+}
+
+<style>
+	.doc-change-pill {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.35rem 0.6rem;
+		margin-block: 0 1.5rem;
+		padding: 0.55rem 0.85rem;
+		border-inline-start: 3px solid var(--sl-color-green-high, #3ddc84);
+		border-radius: 0.4rem;
+		background-color: color-mix(in srgb, var(--sl-color-green-high, #3ddc84) 10%, transparent);
+		font-size: var(--sl-text-sm);
+		line-height: 1.5;
+	}
+
+	.doc-change-pill[data-type='changed'] {
+		border-inline-start-color: var(--sl-color-blue-high, #5aa9ff);
+		background-color: color-mix(in srgb, var(--sl-color-blue-high, #5aa9ff) 10%, transparent);
+	}
+
+	.doc-change-pill[data-type='removed'] {
+		border-inline-start-color: var(--sl-color-orange-high, #f7b452);
+		background-color: color-mix(in srgb, var(--sl-color-orange-high, #f7b452) 10%, transparent);
+	}
+
+	.doc-change-pill__label {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	.doc-change-pill__dot {
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 999px;
+		background-color: var(--sl-color-green-high, #3ddc84);
+	}
+
+	.doc-change-pill[data-type='changed'] .doc-change-pill__dot {
+		background-color: var(--sl-color-blue-high, #5aa9ff);
+	}
+
+	.doc-change-pill[data-type='removed'] .doc-change-pill__dot {
+		background-color: var(--sl-color-orange-high, #f7b452);
+	}
+
+	.doc-change-pill__note {
+		opacity: 0.85;
+	}
+
+	.doc-change-pill__read {
+		margin-inline-start: auto;
+		opacity: 0;
+		transition: opacity 120ms ease-in-out;
+	}
+
+	.doc-change-pill[data-read='true'] {
+		opacity: 0.75;
+	}
+
+	.doc-change-pill[data-read='true'] .doc-change-pill__read {
+		opacity: 0.9;
+	}
+</style>

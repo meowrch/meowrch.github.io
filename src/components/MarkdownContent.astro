@@ -6,6 +6,7 @@
  * the indexed body, including on splash pages.
  */
 import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+import DocChangePill from './DocChangePill.astro';
 import versionsData from '../generated/versions.json';
 import { parseSlug, versionFilterId } from '../lib/versions.mjs';
 
@@ -15,5 +16,6 @@ const { version } = parseSlug(entry.slug, versionsData.locales);
 
 <Default>
 	<span hidden data-pagefind-filter={`version:${versionFilterId(version)}`}></span>
+	<DocChangePill />
 	<slot />
 </Default>

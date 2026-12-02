@@ -219,6 +219,107 @@ export function collectVersionData() {
 	};
 }
 
+/** Frontmatter `title` of a docs file, used to label changelog entries. */
+function frontmatterTitle(file) {
+	const { frontmatter } = splitFrontmatter(readFileSync(file, 'utf8'));
+	if (frontmatter === null) return null;
+	const match = frontmatter.match(/^title\s*:\s*(.+?)\s*$/m);
+	if (!match) return null;
+	return match[1].replace(/^['"]|['"]$/g, '').trim() || null;
+}
+
+/** route -> page title for one locale (latest docs when `versionSlug` is null). */
+function collectTitles(locale, versionSlug) {
+	const base = path.join(DOCS_DIR, locale);
+	const titles = new Map();
+	if (!existsSync(base)) return titles;
+	if (versionSlug) {
+		const dir = path.join(base, versionSlug);
+		for (const file of walkDocsFiles(dir)) {
+			titles.set(routeFromFile(base, file, versionSlug), frontmatterTitle(file));
+		}
+		return titles;
+	}
+	for (const file of walkDocsFiles(base)) {
+		const rel = path.relative(base, file).split(path.sep).join('/');
+		if (isVersionSlug(rel.split('/')[0])) continue;
+		titles.set(routeFromFile(base, file), frontmatterTitle(file));
+	}
+	return titles;
+}
+
+const CHANGE_TYPES = new Set(['new', 'changed', 'removed']);
+
+/** Authored changelog of a version (`versions/<slug>/changelog.json`). */
+function readChangelogConfig(slug) {
+	const file = path.join(VERSIONS_DIR, slug, 'changelog.json');
+	return existsSync(file) ? readJson(file) : null;
+}
+
+/**
+ * Changelog per version bucket (`latest`, `3.0`, ...). Entries are authored in
+ * `versions/<slug>/changelog.json` relative to the previously archived version
+ * and are enriched with the page titles of every locale. Archives without a
+ * changelog file keep an empty bucket, so the UI can fall back to the archive
+ * description instead of inventing changes.
+ */
+export function collectChangelog() {
+	const registry = readRegistry();
+	const versionData = collectVersionData();
+	const problems = [];
+
+	const build = (bucket, slug, label, routes) => {
+		const config = readChangelogConfig(slug);
+		const titles = {};
+		for (const locale of registry.locales) {
+			titles[locale] = collectTitles(locale, bucket === 'latest' ? null : slug);
+		}
+		const entries = [];
+		for (const entry of config?.entries ?? []) {
+			const route = String(entry.path ?? '').replace(/^\/+|\/+$/g, '');
+			if (!CHANGE_TYPES.has(entry.type)) {
+				problems.push(`${slug}: unknown change type "${entry.type}" for "${route}"`);
+				continue;
+			}
+			if (!routes.includes(route)) {
+				problems.push(`${slug}: changelog path "${route}" is not a page of this version`);
+				continue;
+			}
+			const entryTitles = {};
+			for (const locale of registry.locales) {
+				entryTitles[locale] = titles[locale].get(route) ?? null;
+			}
+			entries.push({
+				path: route,
+				type: entry.type,
+				note: entry.note ?? null,
+				titles: entryTitles,
+			});
+		}
+		return {
+			label: config?.label ?? label,
+			summary: config?.summary ?? null,
+			highlights: config?.highlights ?? [],
+			entries,
+		};
+	};
+
+	const changelog = {
+		latest: build('latest', versionData.current.label, versionData.current.label, versionData.current.routes),
+	};
+	for (const version of versionData.versions) {
+		changelog[version.slug] = build(version.slug, version.slug, version.label, version.routes);
+	}
+
+	return { changelog, problems };
+}
+
+export function writeChangelogData(changelog) {
+	const file = path.join(ROOT, 'src', 'generated', 'changelog.json');
+	mkdirSync(path.dirname(file), { recursive: true });
+	writeFileSync(file, `${JSON.stringify(changelog, null, 2)}\n`);
+}
+
 function collectRoutes(dir, versionSlug) {
 	return walkDocsFiles(dir)
 		.map((file) => routeFromFile(dir, file, versionSlug))
@@ -342,6 +443,13 @@ export function syncVersions() {
 
 	const data = collectVersionData();
 	writeGeneratedData(data);
+
+	const { changelog, problems } = collectChangelog();
+	writeChangelogData(changelog);
+	if (problems.length) {
+		console.warn(`version:sync warnings:\n  - ${problems.join('\n  - ')}`);
+	}
+
 	return data;
 }
 
@@ -378,6 +486,8 @@ export function checkVersions() {
 			}
 		}
 	}
+
+	problems.push(...collectChangelog().problems.map((problem) => `changelog: ${problem}`));
 
 	if (problems.length) {
 		throw new Error(`Version archive is out of date:\n  - ${problems.join('\n  - ')}`);

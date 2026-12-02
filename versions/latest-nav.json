@@ -168,5 +168,12 @@
         }
       }
     ]
+  },
+  {
+    "label": "What's new",
+    "translations": {
+      "ru": "Что нового"
+    },
+    "link": "/changelog/"
   }
 ]

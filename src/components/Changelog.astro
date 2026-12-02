@@ -1,0 +1,368 @@
+---
+/**
+ * Changelog of every documentation version, rendered from
+ * `src/generated/changelog.json`. Entries are authored in
+ * `versions/<version>/changelog.json` and validated by `npm run version:check`.
+ *
+ * Read state is shared with the sidebar markers, so opening a page from here
+ * (or clicking “mark all as read”) clears the dots in the tree.
+ */
+import changelogData from '../generated/changelog.json';
+import versionsData from '../generated/versions.json';
+import { routeUrl, versionUrl } from '../lib/versions.mjs';
+
+interface Props {
+	locale: 'en' | 'ru';
+}
+
+const { locale } = Astro.props;
+const isRu = locale === 'ru';
+
+/** Localised string from a `{ en, ru }` object or a plain string. */
+const pick = (value: unknown): string | null => {
+	if (!value) return null;
+	if (typeof value === 'string') return value;
+	if (typeof value === 'object') {
+		const record = value as Record<string, string>;
+		return record[locale] ?? record.en ?? Object.values(record)[0] ?? null;
+	}
+	return null;
+};
+
+const buckets = [
+	{ id: 'latest', label: versionsData.current.label, current: true },
+	...versionsData.versions.map((version) => ({ id: version.slug, label: version.label, current: false })),
+];
+
+const sections = buckets.map((bucket) => {
+	const data = changelogData[bucket.id];
+	const entries = data?.entries ?? [];
+	return {
+		...bucket,
+		summary: pick(data?.summary),
+		highlights: (data?.highlights ?? []).map((item) => pick(item)).filter((item): item is string => Boolean(item)),
+		fresh: entries.filter((item) => item.type === 'new'),
+		updated: entries.filter((item) => item.type === 'changed'),
+		removed: entries.filter((item) => item.type === 'removed'),
+		total: entries.length,
+	};
+});
+
+const titles = isRu
+	? {
+			pageTitle: 'Что нового в документации',
+			current: 'текущая версия',
+			archive: 'архив',
+			summary: 'Коротко о версии',
+			newPages: 'Новые страницы',
+			updatedPages: 'Обновлённые страницы',
+			removedPages: 'Удалённые страницы',
+			read: 'прочитано',
+			markAll: 'Отметить всё прочитанным',
+			allRead: 'Всё прочитано',
+			empty: 'Для этой версии ченджлог не ведётся: страницы зафиксированы архивом и не меняются.',
+			open: 'Открыть версию',
+			legend: 'Зелёная точка — новая страница, синяя — обновлённая. Прочитанное запоминается в браузере, поэтому точка исчезает после первого открытия.',
+			counter: 'Страниц в списке',
+		}
+	: {
+			pageTitle: 'Documentation changelog',
+			current: 'current version',
+			archive: 'archive',
+			summary: 'Version summary',
+			newPages: 'New pages',
+			updatedPages: 'Updated pages',
+			removedPages: 'Removed pages',
+			read: 'read',
+			markAll: 'Mark all as read',
+			allRead: 'Everything is read',
+			empty: 'No changelog for this version yet: its pages are frozen as an archive and do not change.',
+			open: 'Open version',
+			legend: 'Green dot means a new page, blue means an updated one. Read state is stored in your browser, so the dot disappears after the first visit.',
+			counter: 'Pages in this list',
+		};
+
+const entryTitle = (item: { path: string; titles: Record<string, string | null> }) =>
+	item.titles?.[locale] ?? item.titles?.en ?? item.path.split('/').pop() ?? item.path;
+---
+
+<div class="changelog" data-changelog data-locale={locale} data-label-read={titles.read} data-label-allread={titles.allRead}>
+	<p class="changelog__legend">{titles.legend}</p>
+
+	{
+		sections.map((section) => (
+			<section class="changelog__version" data-bucket={section.id}>
+				<header class="changelog__head">
+					<h2 id={`v-${section.id}`}>
+						{section.label}
+						<span class="changelog__tag">{section.current ? titles.current : titles.archive}</span>
+					</h2>
+					{section.total > 0 && (
+						<button type="button" class="changelog__mark" data-mark-all={section.id}>
+							{titles.markAll}
+						</button>
+					)}
+				</header>
+
+				{section.summary && <p class="changelog__summary">{section.summary}</p>}
+
+				{section.highlights.length > 0 && (
+					<ul class="changelog__highlights">
+						{section.highlights.map((item) => (
+							<li>{item}</li>
+						))}
+					</ul>
+				)}
+
+				{section.total === 0 && (
+					<p class="changelog__empty">
+						{titles.empty}{' '}
+						<a href={versionUrl({ locale, version: section.current ? null : section.id })}>{titles.open}</a>
+					</p>
+				)}
+
+				{[
+					{ key: 'new', title: titles.newPages, items: section.fresh },
+					{ key: 'changed', title: titles.updatedPages, items: section.updated },
+					{ key: 'removed', title: titles.removedPages, items: section.removed },
+				]
+					.filter((group) => group.items.length > 0)
+					.map((group) => (
+						<div class="changelog__group">
+							<h3>
+								<span class="changelog__dot" data-type={group.key} aria-hidden="true" />
+								{group.title}
+								<span class="changelog__count">{group.items.length}</span>
+							</h3>
+							<ul class="changelog__list">
+								{group.items.map((item) => (
+									<li data-route={item.path}>
+										<a
+											href={routeUrl({
+												locale,
+												version: section.current ? null : section.id,
+												route: item.path,
+											})}
+										>
+											{entryTitle(item)}
+										</a>
+										{(() => {
+											const note = pick(item.note);
+											return note ? <span class="changelog__note">{note}</span> : null;
+										})()}
+										<span class="changelog__read" aria-hidden="true">
+											✓
+										</span>
+									</li>
+								))}
+							</ul>
+						</div>
+					))}
+			</section>
+		))
+	}
+</div>
+
+<script>
+	import { loadReadSet, readKey, saveReadSet } from '../lib/read-state.mjs';
+
+	const root = document.querySelector('[data-changelog]');
+	if (root) {
+		const locale = root.getAttribute('data-locale') ?? 'en';
+		const readLabel = root.getAttribute('data-label-read') ?? 'read';
+		const allReadLabel = root.getAttribute('data-label-allread') ?? 'Everything is read';
+
+		const paint = (section: Element) => {
+			const bucket = section.getAttribute('data-bucket') ?? 'latest';
+			const read = loadReadSet(readKey(bucket, locale));
+			const items = section.querySelectorAll<HTMLElement>('[data-route]');
+			for (const item of items) {
+				const route = item.getAttribute('data-route') ?? '';
+				const isRead = read.has(route);
+				item.classList.toggle('is-read', isRead);
+				const mark = item.querySelector('.changelog__read');
+				if (mark) mark.setAttribute('title', isRead ? readLabel : '');
+			}
+			const button = section.querySelector<HTMLButtonElement>('[data-mark-all]');
+			if (button) {
+				const allRead = items.length > 0 && [...items].every((item) => read.has(item.getAttribute('data-route') ?? ''));
+				button.disabled = allRead;
+				if (allRead) button.textContent = allReadLabel;
+			}
+		};
+
+		const sections = [...root.querySelectorAll<HTMLElement>('.changelog__version')];
+		for (const section of sections) {
+			paint(section);
+			const button = section.querySelector<HTMLButtonElement>('[data-mark-all]');
+			button?.addEventListener('click', () => {
+				const bucket = section.getAttribute('data-bucket') ?? 'latest';
+				const read = loadReadSet(readKey(bucket, locale));
+				for (const item of section.querySelectorAll('[data-route]')) {
+					const route = item.getAttribute('data-route');
+					if (route !== null) read.add(route);
+				}
+				saveReadSet(readKey(bucket, locale), read);
+				paint(section);
+			});
+		}
+	}
+</script>
+
+<style>
+	.changelog {
+		display: flex;
+		flex-direction: column;
+		gap: 2.5rem;
+	}
+
+	.changelog__legend {
+		margin: 0;
+		padding: 0.75rem 1rem;
+		border-radius: 0.5rem;
+		background-color: var(--sl-color-gray-6);
+		font-size: var(--sl-text-sm);
+		line-height: 1.6;
+	}
+
+	.changelog__version {
+		display: flex;
+		flex-direction: column;
+		gap: 0.85rem;
+	}
+
+	.changelog__head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		border-bottom: 1px solid var(--sl-color-hairline);
+		padding-bottom: 0.5rem;
+	}
+
+	.changelog__head h2 {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin: 0;
+		font-size: var(--sl-text-2xl);
+	}
+
+	.changelog__tag {
+		padding: 0.1rem 0.5rem;
+		border-radius: 999px;
+		background-color: var(--sl-color-gray-5);
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-xs);
+		font-weight: 500;
+		text-transform: lowercase;
+	}
+
+	.changelog__mark {
+		padding: 0.35rem 0.75rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.4rem;
+		background-color: transparent;
+		color: inherit;
+		font: inherit;
+		font-size: var(--sl-text-sm);
+		cursor: pointer;
+	}
+
+	.changelog__mark:hover:not(:disabled) {
+		border-color: var(--sl-color-accent);
+		color: var(--sl-color-accent-high);
+	}
+
+	.changelog__mark:disabled {
+		opacity: 0.55;
+		cursor: default;
+	}
+
+	.changelog__summary {
+		margin: 0;
+	}
+
+	.changelog__highlights {
+		margin: 0;
+		padding-inline-start: 1.2rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+	}
+
+	.changelog__empty {
+		margin: 0;
+		opacity: 0.8;
+	}
+
+	.changelog__group h3 {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0 0 0.5rem;
+		font-size: var(--sl-text-base);
+	}
+
+	.changelog__dot {
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 999px;
+		background-color: var(--sl-color-green-high, #3ddc84);
+	}
+
+	.changelog__dot[data-type='changed'] {
+		background-color: var(--sl-color-blue-high, #5aa9ff);
+	}
+
+	.changelog__dot[data-type='removed'] {
+		background-color: var(--sl-color-orange-high, #f7b452);
+	}
+
+	.changelog__count {
+		padding: 0 0.4rem;
+		border-radius: 999px;
+		background-color: var(--sl-color-gray-5);
+		font-size: var(--sl-text-xs);
+		font-weight: 600;
+	}
+
+	.changelog__list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+
+	.changelog__list li {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: baseline;
+		gap: 0.5rem;
+		padding: 0.35rem 0;
+		border-bottom: 1px dashed var(--sl-color-hairline);
+	}
+
+	.changelog__list li.is-read a {
+		opacity: 0.6;
+	}
+
+	.changelog__note {
+		grid-column: 2;
+		opacity: 0.75;
+		font-size: var(--sl-text-sm);
+	}
+
+	.changelog__read {
+		opacity: 0;
+		color: var(--sl-color-green-high, #3ddc84);
+		font-weight: 700;
+	}
+
+	.changelog__list li.is-read .changelog__read {
+		opacity: 0.85;
+	}
+</style>

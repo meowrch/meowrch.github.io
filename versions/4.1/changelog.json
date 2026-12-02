@@ -1,0 +1,239 @@
+{
+  "label": "4.1",
+  "summary": {
+    "en": "The docs are versioned from here on, and this snapshot is 4.1. Compared with the archived 3.0 snapshot, 20 pages are new and 14 were rewritten.",
+    "ru": "С этой версии документация версионируется, и первый зафиксированный снимок — 4.1. Относительно архива 3.0 появилось 20 новых страниц, ещё 14 переписаны."
+  },
+  "highlights": [
+    {
+      "en": "Rewritten for meowrch 4.x: Pawlette 2.0, Lua-based Hyprland config, GPU driver manager, awww, pwvucontrol and mewline keybindings.",
+      "ru": "Переписано под meowrch 4.x: Pawlette 2.0, конфиг Hyprland на Lua, менеджер драйверов GPU, awww, pwvucontrol и клавиши mewline."
+    },
+    {
+      "en": "New “Getting to know the system” tour: panel modules, the island, Rofi menus, default applications and config paths.",
+      "ru": "Новая страница «Знакомство с системой»: модули панели, остров, меню Rofi, приложения по умолчанию и пути конфигов."
+    },
+    {
+      "en": "Complete hotkey tables for Hyprland (57 rows) and BSPWM (62 rows), plus a search widget with category filters.",
+      "ru": "Полные таблицы горячих клавиш: Hyprland (57 строк) и BSPWM (62 строки), плюс виджет поиска с фильтром по категориям."
+    },
+    {
+      "en": "NVIDIA troubleshooting section with six articles: driver choice, black screen after suspend, Wayland login, X11 tearing and Secure Boot.",
+      "ru": "Раздел NVIDIA в Troubleshooting: шесть статей — выбор драйвера, чёрный экран после suspend, вход в Wayland, tearing на X11 и Secure Boot."
+    },
+    {
+      "en": "Installer troubleshooting page for Meowrch Builder: interrupted installs, GPU detection, backups and boot components.",
+      "ru": "Страница проблем установщика Meowrch Builder: прерванная установка, определение GPU, бэкапы и компоненты загрузки."
+    },
+    {
+      "en": "Pages that changed now carry a marker in the sidebar, and what you have already read is remembered in your browser.",
+      "ru": "Изменённые страницы помечаются в сайдбаре, а список прочитанного запоминается в браузере."
+    }
+  ],
+  "entries": [
+    {
+      "path": "meowrch-base/tour",
+      "type": "new",
+      "note": {
+        "en": "Panel modules, the island, Rofi menus, default apps and where the configs live.",
+        "ru": "Модули панели, остров, меню Rofi, приложения по умолчанию и где лежат конфиги."
+      }
+    },
+    {
+      "path": "meowrch-base/sessions/hyprland",
+      "type": "new",
+      "note": {
+        "en": "The Hyprland configuration model, plus “did it apply?” and “the session does not start” sections.",
+        "ru": "Модель конфигурации Hyprland, плюс разделы «применилось ли» и «сессия не стартует»."
+      }
+    },
+    {
+      "path": "meowrch-base/sessions/bspwm",
+      "type": "new",
+      "note": {
+        "en": "The BSPWM configuration model with the same troubleshooting sections.",
+        "ru": "Модель конфигурации BSPWM с теми же разделами диагностики."
+      }
+    },
+    {
+      "path": "meowrch-base/hotkeys/meowrch-hotkeys",
+      "type": "new",
+      "note": {
+        "en": "57 Hyprland rows, 62 BSPWM rows, mewline island keys and a Yazi section.",
+        "ru": "57 строк Hyprland, 62 строки BSPWM, клавиши острова mewline и раздел Yazi."
+      }
+    },
+    {
+      "path": "troubleshooting/installer",
+      "type": "new",
+      "note": {
+        "en": "Interrupted installs, GPU detection, backups and boot components.",
+        "ru": "Прерванная установка, определение GPU, бэкапы и компоненты загрузки."
+      }
+    },
+    {
+      "path": "troubleshooting/nvidia/overview",
+      "type": "new"
+    },
+    {
+      "path": "troubleshooting/nvidia/driver-selection-arch-linux",
+      "type": "new",
+      "note": {
+        "en": "Which NVIDIA driver to install on Arch and how to switch between them.",
+        "ru": "Какой драйвер NVIDIA ставить на Arch и как переключаться между ними."
+      }
+    },
+    {
+      "path": "troubleshooting/nvidia/nvidia-black-screen-after-suspend-resume",
+      "type": "new",
+      "note": {
+        "en": "Black screen after sleep or hibernate.",
+        "ru": "Чёрный экран после сна или гибернации."
+      }
+    },
+    {
+      "path": "troubleshooting/nvidia/nvidia-wayland-login-black-screen",
+      "type": "new",
+      "note": {
+        "en": "Wayland not starting or black screen at login.",
+        "ru": "Wayland не запускается или чёрный экран при входе."
+      }
+    },
+    {
+      "path": "troubleshooting/nvidia/nvidia-x11-screen-tearing",
+      "type": "new",
+      "note": {
+        "en": "Screen tearing on X11.",
+        "ru": "Разрывы кадров на X11."
+      }
+    },
+    {
+      "path": "troubleshooting/nvidia/nvidia-secure-boot-driver-not-loaded",
+      "type": "new",
+      "note": {
+        "en": "Driver not loading with Secure Boot (nvidia-smi error).",
+        "ru": "Драйвер не загружается при Secure Boot (ошибка nvidia-smi)."
+      }
+    },
+    {
+      "path": "installation/from-arch",
+      "type": "new"
+    },
+    {
+      "path": "installation/updating",
+      "type": "new"
+    },
+    {
+      "path": "installation/upgrade-from-3x",
+      "type": "new"
+    },
+    {
+      "path": "introduction/component-selection-philosophy",
+      "type": "new"
+    },
+    {
+      "path": "meowrch-base/ecosystem/bluevein",
+      "type": "new"
+    },
+    {
+      "path": "meowrch-base/ecosystem/nemo-tags",
+      "type": "new"
+    },
+    {
+      "path": "optimization",
+      "type": "new"
+    },
+    {
+      "path": "usage",
+      "type": "new"
+    },
+    {
+      "path": "usage/gaming",
+      "type": "new"
+    },
+    {
+      "path": "introduction/overview",
+      "type": "changed",
+      "note": {
+        "en": "Rewritten as a first-look tour: what gets installed, the two sessions, the panel and the island.",
+        "ru": "Переписан как обзор-тур: что устанавливается, две сессии, панель и остров."
+      }
+    },
+    {
+      "path": "meowrch-base/customization/themes",
+      "type": "changed",
+      "note": {
+        "en": "Follows the real 4.1 flow: Super+T and Super+W menus, palettes, dynamic themes, .current.wall.",
+        "ru": "Описывает реальный поток 4.1: меню Super+T и Super+W, палитры, динамические темы, .current.wall."
+      }
+    },
+    {
+      "path": "meowrch-base/customization/wallpapers",
+      "type": "changed",
+      "note": {
+        "en": "Updated for the 4.1 wallpaper flow and dynamic themes.",
+        "ru": "Обновлено под поток обоев и динамических тем в 4.1."
+      }
+    },
+    {
+      "path": "meowrch-base/ecosystem/pawlette/pawlette",
+      "type": "changed",
+      "note": {
+        "en": "Pawlette 2.0: the themes menu turns dynamic mode off, --dry-run still caches.",
+        "ru": "Pawlette 2.0: меню тем выключает динамический режим, --dry-run всё равно кеширует."
+      }
+    },
+    {
+      "path": "meowrch-base/ecosystem/pawlette/create-theme",
+      "type": "changed",
+      "note": {
+        "en": "35 palette roles instead of 40+, semantic colours are required in static themes.",
+        "ru": "35 ролей палитры вместо 40+, в статических темах обязательны семантические цвета."
+      }
+    },
+    {
+      "path": "meowrch-base/ecosystem/mewline/mewline",
+      "type": "changed",
+      "note": {
+        "en": "The island and its keybindings for 4.1.",
+        "ru": "Остров и его клавиши для 4.1."
+      }
+    },
+    {
+      "path": "meowrch-base/ecosystem/mewline/configuration",
+      "type": "changed"
+    },
+    {
+      "path": "meowrch-base/hotkeys/syntax",
+      "type": "changed",
+      "note": {
+        "en": "Real Lua syntax now that the Hyprland config is Lua-based.",
+        "ru": "Настоящий синтаксис Lua — конфиг Hyprland теперь на Lua."
+      }
+    },
+    {
+      "path": "meowrch-base/hotkeys/philosophy",
+      "type": "changed"
+    },
+    {
+      "path": "meowrch-base/hotkeys/productivity",
+      "type": "changed"
+    },
+    {
+      "path": "meowrch-base/xdg",
+      "type": "changed"
+    },
+    {
+      "path": "installation/builder",
+      "type": "changed"
+    },
+    {
+      "path": "installation/uninstall",
+      "type": "changed"
+    },
+    {
+      "path": "",
+      "type": "changed"
+    }
+  ]
+}

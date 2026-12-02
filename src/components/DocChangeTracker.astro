@@ -1,0 +1,170 @@
+---
+/**
+ * Sidebar markers for pages that changed in the version being read.
+ *
+ * The payload is the changelog of the current version bucket only: the sidebar
+ * is already scoped to that version by the route middleware. Read state lives in
+ * localStorage (see `src/lib/read-state.mjs`), so a page you already opened
+ * stops shouting at you without any backend.
+ */
+import changelogData from '../generated/changelog.json';
+import versionsData from '../generated/versions.json';
+import { parseSlug, versionFilterId } from '../lib/versions.mjs';
+
+const { entry } = Astro.locals.starlightRoute;
+const { locale, version, route } = parseSlug(entry.slug, versionsData.locales);
+const bucket = versionFilterId(version);
+const current = changelogData[bucket];
+
+const changes = {};
+for (const item of current?.entries ?? []) changes[item.path] = item.type;
+
+const payload = {
+	locale,
+	bucket,
+	label: current?.label ?? null,
+	locales: versionsData.locales,
+	route,
+	changes,
+	changelogRoute: 'changelog',
+};
+---
+
+<script type="application/json" id="doc-changes" set:html={JSON.stringify(payload)}></script>
+
+<script>
+	import { parseSlug } from '../lib/versions.mjs';
+	import { loadReadSet, readKey, saveReadSet } from '../lib/read-state.mjs';
+
+	const node = document.getElementById('doc-changes');
+	const data = node ? JSON.parse(node.textContent ?? '{}') : null;
+
+	if (data && data.locales) {
+		const changes = data.changes ?? {};
+		const isRu = String(data.locale ?? 'en').startsWith('ru');
+		const label = data.label ?? '';
+
+		const text = (type) =>
+			isRu
+				? { new: `Новое в ${label}`, changed: `Обновлено в ${label}`, removed: `Удалено в ${label}` }[type]
+				: { new: `New in ${label}`, changed: `Updated in ${label}`, removed: `Removed in ${label}` }[type];
+
+		// Opening a marked page counts as reading it; the marker disappears on
+		// the next page load, including this one's sidebar.
+		const route = data.route ?? '';
+		const key = readKey(data.bucket, data.locale);
+		const read = loadReadSet(key);
+		const wasReadBefore = read.has(route);
+		if (route in changes && !wasReadBefore) {
+			read.add(route);
+			saveReadSet(key, read);
+		}
+
+		const targetVersion = data.bucket === 'latest' ? null : data.bucket;
+
+		const routeOf = (href) => {
+			if (!href || !href.startsWith('/')) return null;
+			const pathname = href.split('#')[0].split('?')[0];
+			return parseSlug(pathname.replace(/^\/+/, '').replace(/\/+$/, ''), data.locales);
+		};
+
+		const decorateSidebar = () => {
+			const links = document.querySelectorAll('#starlight__sidebar a[href]');
+			for (const link of links) {
+				if (link.dataset.docChange) continue;
+				const parsed = routeOf(link.getAttribute('href'));
+				if (!parsed || parsed.version !== targetVersion) continue;
+
+				if (parsed.route === data.changelogRoute) {
+					const unread = Object.keys(changes).filter((route) => !read.has(route)).length;
+					if (unread > 0) {
+						const counter = document.createElement('span');
+						counter.className = 'doc-change-count';
+						counter.title = isRu
+							? `${unread} изменённых страниц не прочитано`
+							: `${unread} changed pages not read yet`;
+						counter.textContent = String(unread);
+						link.append(counter);
+					}
+					link.dataset.docChange = 'counter';
+					continue;
+				}
+
+				const type = changes[parsed.route];
+				if (!type || read.has(parsed.route)) {
+					link.dataset.docChange = 'none';
+					continue;
+				}
+
+				const marker = document.createElement('span');
+				marker.className = 'doc-change';
+				marker.dataset.type = type;
+				marker.title = text(type);
+				marker.setAttribute('aria-hidden', 'true');
+				link.append(marker);
+				link.dataset.docChange = type;
+			}
+		};
+
+		// Dim the page pill when the page was already read in an earlier visit.
+		const decoratePill = () => {
+			const pill = document.querySelector('.doc-change-pill');
+			if (!pill) return;
+			if (wasReadBefore) pill.dataset.read = 'true';
+		};
+
+		const run = () => {
+			decorateSidebar();
+			decoratePill();
+		};
+
+		if (document.readyState === 'loading') {
+			document.addEventListener('DOMContentLoaded', run, { once: true });
+		} else {
+			run();
+		}
+		document.addEventListener('astro:page-load', run);
+	}
+</script>
+
+<style is:global>
+	.doc-change {
+		display: inline-block;
+		flex: 0 0 auto;
+		width: 0.5rem;
+		height: 0.5rem;
+		margin-inline-start: 0.45rem;
+		border-radius: 999px;
+		vertical-align: middle;
+		box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 12%, transparent);
+	}
+
+	.doc-change[data-type='new'] {
+		background-color: var(--sl-color-green-high, #3ddc84);
+	}
+
+	.doc-change[data-type='changed'] {
+		background-color: var(--sl-color-blue-high, #5aa9ff);
+	}
+
+	.doc-change[data-type='removed'] {
+		background-color: var(--sl-color-orange-high, #f7b452);
+	}
+
+	.doc-change-count {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 1.15rem;
+		height: 1.15rem;
+		margin-inline-start: 0.4rem;
+		padding-inline: 0.3rem;
+		border-radius: 999px;
+		background-color: var(--sl-color-accent);
+		color: var(--sl-color-black);
+		font-size: 0.7rem;
+		font-weight: 700;
+		line-height: 1;
+		vertical-align: middle;
+	}
+</style>

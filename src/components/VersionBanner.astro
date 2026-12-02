@@ -1,6 +1,7 @@
 ---
 import DefaultBanner from '@astrojs/starlight/components/Banner.astro';
 import { Icon } from '@astrojs/starlight/components';
+import DocChangeTracker from './DocChangeTracker.astro';
 import versionsData from '../generated/versions.json';
 import { parseSlug, routeUrl } from '../lib/versions.mjs';
 
@@ -29,6 +30,8 @@ const messages = isRu
 ---
 
 <DefaultBanner />
+
+<DocChangeTracker />
 
 {
 	isArchived && (

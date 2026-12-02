@@ -15,6 +15,7 @@ Arch Linux, Hyprland, BSPWM, dotfiles, ricing, customization, optimization, trou
 
 ## Key pages (EN)
 /en/
+/en/changelog/
 /en/installation/builder/
 /en/installation/complete-guide/
 /en/installation/from-arch/
@@ -61,6 +62,7 @@ Arch Linux, Hyprland, BSPWM, dotfiles, ricing, customization, optimization, trou
 
 ## Key pages (RU)
 /ru/
+/ru/changelog/
 /ru/installation/builder/
 /ru/installation/complete-guide/
 /ru/installation/from-arch/
