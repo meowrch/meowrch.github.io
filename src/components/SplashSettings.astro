@@ -1,12 +1,26 @@
 ---
+import versionsData from '../generated/versions.json';
+
 export interface Props {
   locale: 'en' | 'ru';
-  version?: '3.0' | '2.0';
+  /** Explicit version slug; omitted on the latest docs splash page. */
+  version?: string;
 }
 
-const { locale, version = '3.0' } = Astro.props;
+const { locale, version } = Astro.props;
 const isEn = locale === 'en';
-const isV2 = version === '2.0';
+
+// Fall back to the version segment of the page URL, so archived splash pages
+// (/en/3.0/, /en/2.0/) highlight their own version without extra props.
+const pathnameMatch = Astro.url.pathname.match(/^\/(?:en|ru)\/(\d+(?:\.\d+)*)(?:\/|$)/);
+const versionFromPath = pathnameMatch ? pathnameMatch[1] : '';
+const activeVersion = version ?? versionFromPath;
+
+// Version list is data-driven: the current docs bucket plus every archive.
+const versionOptions = [
+  { label: versionsData.current.label, slug: '' },
+  ...versionsData.versions.map((entry) => ({ label: entry.label, slug: entry.slug })),
+];
 
 const themeLabel    = isEn ? 'Theme'    : '\u0422\u0435\u043c\u0430';
 const langLabel     = isEn ? 'Language' : '\u042f\u0437\u044b\u043a';
@@ -19,12 +33,12 @@ const settingsLabel = isEn ? 'Settings' : '\u041d\u0430\u0441\u0442\u0440\u043e\
 const otherLocale = locale === 'en' ? 'ru' : 'en';
 
 // Locale switch should keep the currently selected version.
-const currentPath = isV2 ? `/${locale}/2.0/` : `/${locale}/`;
-const otherPath   = isV2 ? `/${otherLocale}/2.0/` : `/${otherLocale}/`;
+const versionSegment = activeVersion ? `${activeVersion}/` : '';
+const currentPath = `/${locale}/${versionSegment}`;
+const otherPath   = `/${otherLocale}/${versionSegment}`;
 
 // Version switch should keep the currently selected locale.
-const v3Path = `/${locale}/`;
-const v2Path = `/${locale}/2.0/`;
+const versionPath = (slug) => `/${locale}/${slug ? `${slug}/` : ''}`;
 
 const versionLabel = isEn ? 'Version' : 'Версия';
 const currentLang = locale === 'en' ? 'English' : '\u0420\u0443\u0441\u0441\u043a\u0438\u0439';
@@ -67,8 +81,9 @@ const otherLang   = locale === 'en' ? '\u0420\u0443\u0441\u0441\u043a\u0438\u043
       <label class="fabs-panel__label">
         <span class="fabs-panel__label-text">{versionLabel}</span>
         <select class="fabs-panel__select" data-fabs-version>
-          <option value={v3Path} selected={!isV2}>3.0</option>
-          <option value={v2Path} selected={isV2}>2.0</option>
+          {versionOptions.map((entry) => (
+            <option value={versionPath(entry.slug)} selected={entry.slug === activeVersion}>{entry.label}</option>
+          ))}
         </select>
       </label>
     </div>
