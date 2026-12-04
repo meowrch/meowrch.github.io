@@ -55,7 +55,11 @@ const lockHash = existsSync(lock) ? String(readFileSync(lock, 'utf8').length) : 
 const previous = existsSync(stamp) ? readFileSync(stamp, 'utf8') : '';
 if (!existsSync(installed) || previous !== lockHash) {
 	console.log('[mirror] installing dependencies in the btrfs mirror…');
-	run('npm', ['ci', '--silent'], { cwd: MIRROR_ROOT });
+	// npm 12 refuses to fetch URL dependencies unless told to. "root" limits the
+	// permission to the ones declared in this package.json (starlight-git-versions).
+	const npmHelp = execFileSync('npm', ['ci', '--help'], { encoding: 'utf8' });
+	const allowRemote = npmHelp.includes('--allow-remote') ? ['--allow-remote=root'] : [];
+	run('npm', ['ci', '--silent', ...allowRemote], { cwd: MIRROR_ROOT });
 	writeFileSync(stamp, lockHash);
 }
 
@@ -66,8 +70,14 @@ const child = spawn(
 	{
 		cwd: MIRROR_ROOT,
 		stdio: 'inherit',
-		// The mirror has no `.git`; point the version scripts at the source repo.
-		env: { ...process.env, WIKI_GIT_DIR: path.join(ROOT, '.git') },
+		// The mirror has no `.git`. The version plugin runs plain `git` in the
+		// project root, so it needs GIT_DIR; `version:freeze` reads WIKI_GIT_DIR.
+		// Both point at the source checkout.
+		env: {
+			...process.env,
+			GIT_DIR: path.join(ROOT, '.git'),
+			WIKI_GIT_DIR: path.join(ROOT, '.git'),
+		},
 	}
 );
 child.on('exit', (code) => process.exit(code ?? 0));
