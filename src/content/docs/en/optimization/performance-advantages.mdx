@@ -1,9 +1,9 @@
 ---
 title: "Meowrch Performance Settings"
-description: "Detailed description of system optimizations and performance advantages of the Meowrch distribution"
+description: "What meowrch-settings changes on a Meowrch system: ZRAM, I/O schedulers, memory, CPU, GPU and network tuning, and how to verify each setting"
 ---
 
-Meowrch is a high-performance Linux distribution based on Arch that ships with practical **Arch Linux optimization** defaults to improve speed, responsiveness, and stability. All settings are automatically applied by the `meowrch-settings` package and are designed for safe operation on modern hardware.
+Meowrch is a high-performance Linux distribution based on Arch that ships with practical **Arch Linux optimization** defaults to improve speed, responsiveness, and stability. All settings are applied automatically by the `meowrch-settings` package and are designed for safe operation on modern hardware.
 
 ## Key Advantages
 
@@ -14,28 +14,33 @@ Meowrch is a high-performance Linux distribution based on Arch that ships with p
 - Virtually zero latency when accessing "swap"
 - No SSD wear from constant swap file writes
 - Priority 100 ensures ZRAM usage instead of slow disk swap
+- Once ZRAM is active, `vm.swappiness` is raised to `150` and Zswap is disabled, so anonymous pages are compressed in RAM instead of the file cache being evicted and re-read from disk
 
 ### ⚡ Optimized Disk Subsystem
 
-**Intelligent I/O schedulers**:
-- **SSD**: `none` scheduler eliminates unnecessary queue delays
-- **HDD**: `mq-deadline` scheduler optimizes seek time and throughput
-- Automatic storage type detection on each boot
+**I/O schedulers picked by device class**. The choice is made by udev rules, so it also applies to disks connected while the system is running:
+- **NVMe**: `kyber`, which limits the queue depth to meet its read latency targets, for example while a download is being written next to a running game
+- **SATA SSD and eMMC**: `mq-deadline`
+- **HDD**: `bfq` for better responsiveness under load
+
+**Writeback limits for slow disks**: removable disks, HDDs and SD/eMMC cards may hold at most 256 MB of not yet written data, USB disks 16 MB. A copy to a slow device no longer "finishes" instantly and then stalls `sync`, unmounting or suspend.
+
+**SATA link power management** is set to `max_performance`, and internal rotational SATA disks get `hdparm -B 254 -S 0`.
 
 ### 🎯 Aggressive Memory Management
 
 **Optimized virtual memory parameters**:
-- `vm.swappiness = 100` — maximum utilization of fast ZRAM
+- `vm.swappiness = 100`, raised to `150` once ZRAM is active — maximum utilization of fast ZRAM
 - `vm.vfs_cache_pressure = 50` — keeps important VFS cache in memory
-- `vm.dirty_bytes = 268435456` — efficient write buffering (256MB)
-- `vm.page-cluster = 0` — SSD optimization without fragmentation
+- `vm.dirty_ratio = 10` and `vm.dirty_background_ratio = 3` — the amount of dirty data scales with the RAM size instead of a fixed 256 MB, which throttled NVMe drives too early
+- `vm.page-cluster = 0` — no readahead for swap pages, which only pays off with swap on a disk
 
 ### 🔧 Real-time CPU Optimizations
 
 **Dynamic processor management**:
-- Automatic `performance` governor setting for all cores
+- The `performance` governor is set for all cores at boot, unless `power-profiles-daemon` is running: then the daemon owns the governor and the selected power profile decides
 - Transparent hugepages in `madvise` mode for optimal memory usage
-- Defrag in `defer` mode prevents system lockups
+- THP defrag in `defer+madvise` mode moves memory compaction to the background instead of stalling the allocating application
 - NMI watchdog disabled to reduce kernel overhead
 
 ## Protection Against System Failures
@@ -50,14 +55,14 @@ Meowrch is a high-performance Linux distribution based on Arch that ships with p
 
 This greatly reduces the chance of freezes due to memory shortage — EarlyOOM can free resources before the system becomes unresponsive.
 
+**ananicy-cpp** complements it by adjusting nice levels and I/O priorities of running processes by rules: games and desktop applications get priority over compilers and package managers.
+
 ## Network Performance
 
 ### 🌐 Optimized Network Subsystem
 
 - `net.core.netdev_max_backlog = 4096` — increased packet buffer
-- RPS (Receive Packet Steering) distributes load across all CPU cores
-- Network queue optimization for multithreading
-- Reduced latency and increased throughput
+- RPS (Receive Packet Steering) distributes received packets of physical interfaces across every CPU core; virtual interfaces such as loopback, bridges and `veth` are skipped
 
 ## Gaming Performance
 
@@ -67,12 +72,14 @@ See also: **[Gaming optimization](/en/usage/gaming/optimization/)**.
 
 **NVIDIA optimizations**:
 - Persistence mode for stable driver operation
-- Automatic setting of maximum GPU and VRAM frequencies
-- Minimized microstutters in games
+- Maximum GPU and VRAM clocks are locked only on cards that support application clocks. GeForce cards since Pascal do not, so their clocks stay under driver control
 
 **AMD optimizations**:
-- Manual frequency control mode
-- Maximum performance level by default
+- The GPU power level is managed by `power-profiles-daemon`, which Meowrch installs by default. Only without the daemon is the `manual` power profile set directly
+
+**For a gaming session** `game-performance` from `meowrch-tools` switches the CPU governor and GPU clocks to maximum, disables CPU idle states and raises the priority of the audio server. `game-performance --disable` restores the previous governor, GPU clocks and idle states.
+
+**NT synchronization**: the `ntsync` kernel module is loaded at boot for games that rely on NT synchronization primitives.
 
 **PCI Latency optimization**:
 - Special `pci-latency.service` service
@@ -86,7 +93,7 @@ See also: **[Gaming optimization](/en/usage/gaming/optimization/)**.
 **Boot process acceleration**:
 - `NetworkManager-wait-online.service` disabled — saves 5-15 seconds
 - `plocate-updatedb` moved to timer instead of service at boot
-- Optimized systemd timeouts
+- A 10 second stop timeout for system and user services, so a stuck service no longer holds up logout or shutdown for the default 90 seconds
 - Parallel service initialization
 
 **Result**: boot to desktop in **10-15 seconds** on modern SSD.
@@ -96,16 +103,16 @@ See also: **[Gaming optimization](/en/usage/gaming/optimization/)**.
 ### 🔒 Balanced Security
 
 - `kernel.kptr_restrict = 2` — protection against kernel address leaks
-- `kernel.kexec_load_disabled = 1` — protection against kexec attacks
 - `kernel.unprivileged_userns_clone = 1` — container support
 - `kernel.printk = 3 3 3 3` — kernel output optimization
+- `kernel.sysrq = 1` — the full SysRq key is enabled, so a frozen system can still be synced, remounted read-only and rebooted safely (REISUB)
 
 ## Comparison with Other Distributions
 
 ### 📊 Practical Advantages
 
 | Parameter | Vanilla Arch | Ubuntu/Fedora | Meowrch |
-|----------|--------------|---------------|---------| 
+|----------|--------------|---------------|---------|
 | Boot time | 20-30 sec | 30-45 sec | **10-15 sec** |
 | RAM usage (idle) | 800MB+ | 1.2GB+ | **600MB** |
 | System responsiveness | Good | Average | **Excellent** |
@@ -122,12 +129,16 @@ All optimizations are applied **automatically** during system installation via t
 ```bash
 # Check optimization status
 sudo systemctl status meowrch-optimizations.service
-sudo systemctl status pci-latency.service  
+sudo systemctl status pci-latency.service
 sudo systemctl status systemd-zram-setup@zram0.service
 
-# Manual application (if needed)
-sudo systemctl start meowrch-optimizations.service
+# Apply the runtime settings again (if needed)
+sudo systemctl restart meowrch-optimizations.service
 ```
+
+:::note[Own settings win]
+The kernel parameters live in `/etc/sysctl.d/70-meowrch-settings.conf`. Anything you put in `/etc/sysctl.d/99-*.conf` is applied later and overrides them, so a local tuning does not require editing a package file.
+:::
 
 ### 📈 Performance Monitoring
 
@@ -141,7 +152,7 @@ free -h
 # EarlyOOM status
 journalctl -u earlyoom.service -f
 
-# Check I/O scheduler  
+# Check I/O scheduler
 cat /sys/block/*/queue/scheduler
 ```
 
