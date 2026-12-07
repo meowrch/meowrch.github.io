@@ -7,12 +7,12 @@ sidebar:
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 
-Meowrch ships a small update utility (`update-meowrch`, part of `meowrch-tools`) that compares your installed version with the latest GitHub release and runs the matching migration when one exists.
+Meowrch ships a command line (`meowrch`, part of `meowrch-tools`) that compares your installed version with the latest GitHub release and runs the matching migration when one exists. `update-meowrch` is still available as an alias for `meowrch update`.
 
 ## Check for updates
 
 ```bash
-update-meowrch
+meowrch update
 ```
 
 The command:
@@ -23,12 +23,12 @@ The command:
 4. downloads and runs it, or tells you that no migration is required
 
 <Aside type="caution" title="Do not update from a broken install">
-If `/usr/local/share/meowrch/users/$USER/.installing` exists, a previous run was interrupted. Finish or reinstall Meowrch before updating — `update-meowrch` refuses to continue in that state.
+If `/usr/local/share/meowrch/users/$USER/.installing` exists, a previous run was interrupted. Finish or reinstall Meowrch before updating — `meowrch update` refuses to continue in that state.
 </Aside>
 
 ## Automatic checks
 
-`meowrch-update-checker` is installed as a systemd timer for every user. It runs `update-meowrch` in the user's session context (with `DISPLAY`/`WAYLAND_DISPLAY` set) and shows a notification when a new release is available.
+`meowrch-update-checker` is installed as a systemd timer for every user. It runs `meowrch update check` in the user's session context (with `DISPLAY`/`WAYLAND_DISPLAY` set) and shows a notification when a new release is available.
 
 ```bash
 # See the timer status

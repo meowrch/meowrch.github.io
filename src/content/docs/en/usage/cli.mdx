@@ -1,0 +1,87 @@
+---
+title: Command line
+description: meowrch command reference — window managers, updates and status
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+`meowrch` is the system command line. It follows an `object action` shape, so related commands sit together and new objects can be added without changing the ones you already know.
+
+```bash
+meowrch <object> <action> [arguments]
+```
+
+## Window managers
+
+Meowrch ships three sessions: BSPWM on X11, Hyprland and Niri on Wayland. The installer asks which ones to set up, and you can change your mind later without reinstalling.
+
+| Command | What it does |
+| :--- | :--- |
+| `meowrch wm list` | Show every window manager and whether it is installed |
+| `meowrch wm add <name>` | Install a window manager and its packages |
+| `meowrch wm remove <name>` | Remove a window manager and its packages |
+
+```bash
+meowrch wm add niri
+meowrch wm remove bspwm
+```
+
+`wm add` installs only what the component needs. It does not touch your boot configuration, display manager, GPU drivers or shell, and it never overwrites `~/.config/hypr/userprefs.lua` or `~/.config/niri/userprefs.kdl`.
+
+Log out after adding a window manager and pick the new session in your display manager.
+
+### Removing a window manager
+
+`wm remove` asks what to do with the configs every time:
+
+```
+What about the configs?
+  1) Move to backup      ~/.local/state/meowrch/removed/<name>-<timestamp>/
+  2) Keep in place
+  3) Cancel
+```
+
+It refuses two things:
+
+- **the last window manager** — there would be no session left to log into
+- **the window manager you are running right now** — log out first
+
+Packages shared with a window manager you keep are left installed. Hyprland and Niri have fourteen packages in common (Waybar, hyprlock, awww, uwsm and others), so removing Hyprland keeps everything Niri still uses. The same rule applies to files: Niri locks the screen through `~/.config/hypr/hyprlock.conf`, so that file survives removing Hyprland, and only that file.
+
+## Updating
+
+| Command | What it does |
+| :--- | :--- |
+| `meowrch update` | Update to the latest release |
+| `meowrch update <version>` | Update to a specific version |
+| `meowrch update check` | Check for updates and notify |
+| `meowrch update status` | Show the update chain and available migrations |
+
+`update-meowrch` is kept as an alias for `meowrch update`. See [Updating Meowrch](/en/installation/updating/) for how migrations work.
+
+<Aside type="tip" title="Backup">
+Before an update, `meowrch` snapshots `~/.config` and the Pawlette theme state to `~/.local/state/meowrch/backups/`, and prints the archive path. Set `MEOWRCH_SKIP_BACKUP=1` to skip it.
+</Aside>
+
+## Status
+
+```bash
+meowrch status
+meowrch status --json
+```
+
+Shows the installed version, the running session, the installed window managers and whether an update is available. `--json` prints the same data for scripts.
+
+## Where state lives
+
+| Path | Contents |
+| :--- | :--- |
+| `/usr/local/share/meowrch/users/$USER/version` | Installed Meowrch version |
+| `/usr/local/share/meowrch/users/$USER/components.json` | Window managers installed for this user |
+| `/usr/local/share/meowrch/components.json` | Component manifest (packages, owned config paths) |
+| `~/.local/state/meowrch/backups/` | Snapshots taken before updates |
+| `~/.local/state/meowrch/removed/` | Configs moved aside by `wm remove` |
+
+On an installation that predates `components.json`, `meowrch wm list` detects window managers from `pacman` and says so. The first `wm add` or `wm remove` creates the file.
