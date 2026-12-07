@@ -23,6 +23,10 @@ export function readJson(file) {
 	return JSON.parse(readFileSync(file, 'utf8'));
 }
 
+export function writeJson(file, value) {
+	writeFileSync(file, `${JSON.stringify(value, null, '\t')}\n`);
+}
+
 export function readRegistry() {
 	const registry = readJson(REGISTRY_PATH);
 	return {
