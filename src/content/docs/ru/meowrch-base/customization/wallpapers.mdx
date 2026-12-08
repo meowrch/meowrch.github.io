@@ -11,8 +11,8 @@ import { Steps } from '@astrojs/starlight/components';
 
 Нажмите **`Super + W`** (`Super` — клавиша с логотипом Windows). Выберите **Photos**, **Videos**, **Wallpaper Engine** или **Shaders**, затем щёлкните по нужным обоям или нажмите `Enter`. В Mewline есть вкладки и поиск; с Waybar или Polybar те же разделы откроются в меню Rofi.
 
-:::tip[В Mewline видны только картинки?]
-В `mewline-qs` 2.7.2 вкладки уже есть. Если у вас более ранняя сборка, нажмите `Super + Shift + B`, чтобы переключиться на Waybar или Polybar, и снова откройте `Super + W`. В Rofi все четыре раздела есть уже в 4.2.0.
+:::tip[Вкладки нет или она пустая?]
+Если вкладок вообще нет, нажмите `Super + Shift + B` для перехода на Waybar или Polybar и снова откройте `Super + W`: меню Rofi в 4.2.0 умеет показывать все четыре раздела. Если вкладка есть, но пустая, проверьте, установлен ли нужный проигрыватель и в той ли папке лежат файлы.
 :::
 
 ## Фото
@@ -58,7 +58,13 @@ import { Steps } from '@astrojs/starlight/components';
 
 </Steps>
 
-Если библиотека Steam лежит на другом диске, укажите путь до её `steamapps/workshop/content/431960` в `WALLPAPER_ENGINE_DIRS` файла `~/.config/meowrch/wallpaper.conf`. Этот массив заменяет стандартные пути: перечислите и те, которыми пользуетесь. А если у вас уже есть скачанный проект, можно положить **всю его папку с `project.json`** в `~/.local/share/wallpapers/` и не править конфиг.
+Для Steam из Flatpak или библиотеки на другом диске допишите путь до её `steamapps/workshop/content/431960` в `~/.config/meowrch/wallpaper.conf`. `+=` добавит путь, не заменяя стандартные. Пример для Flatpak (сверьте путь в настройках Steam):
+
+```bash
+WALLPAPER_ENGINE_DIRS+=("$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/workshop/content/431960")
+```
+
+Если проект уже скачан, можно также положить **всю папку с `project.json`** в `~/.local/share/wallpapers/`. Это путь к обоям, не к папке `assets` самого Wallpaper Engine.
 
 Если Steam не предлагает установить Wallpaper Engine на Linux, включите Proton в свойствах приложения на вкладке **Совместимость**. Если сцена есть в меню, но проигрыватель не нашёл `assets`, проверьте [расположение файлов Wallpaper Engine](https://github.com/Almamu/linux-wallpaperengine#1-get-wallpaper-engine-assets).
 

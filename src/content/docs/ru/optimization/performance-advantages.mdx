@@ -33,6 +33,10 @@ journalctl -b -u meowrch-optimizations --no-pager
 
 Планировщики смотрите через `cat /sys/block/*/queue/scheduler`: активный указан в `[квадратных скобках]`. У `meowrch-optimizations` статус `active (exited)` нормален: это разовая настройка при старте, а не демон, который должен висеть в фоне.
 
+:::note[Компромисс для NVIDIA]
+Пакет задаёт модулю `nvidia` параметр `NVreg_InitializeSystemMemoryAllocations=0`, чтобы драйвер не обнулял системную память, выделяемую для GPU. Это может снизить накладные расходы, но в [настройках пакета](https://github.com/meowrch/meowrch-settings/blob/v3.2.0/etc/modprobe.d/meowrch-gpu-optimizations.conf#L4-L16) отмечен риск для безопасности.
+:::
+
 :::tip[Не правьте файлы пакета]
 Базовые параметры ядра лежат в `/etc/sysctl.d/70-meowrch-settings.conf`. Если нужен свой параметр из этого файла, задайте его в `/etc/sysctl.d/99-local.conf` и проверьте результат после перезагрузки: некоторые значения (например, `swappiness`) ещё меняются правилами udev при запуске устройства. Не копируйте весь конфиг ради одной строки.
 :::

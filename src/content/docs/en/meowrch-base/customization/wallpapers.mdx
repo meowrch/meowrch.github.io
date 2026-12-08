@@ -11,8 +11,8 @@ import { Steps } from '@astrojs/starlight/components';
 
 Press **`Super + W`** (`Super` is usually the Windows key). Pick **Photos**, **Videos**, **Wallpaper Engine** or **Shaders**, then click a wallpaper or press `Enter`. Mewline has tabs and a search field; with Waybar or Polybar, the same sources open in a Rofi menu instead.
 
-:::tip[Only seeing photos in Mewline?]
-The tabs are present in `mewline-qs` 2.7.2. On an older build, press `Super + Shift + B` to switch to Waybar or Polybar, then reopen `Super + W`. The 4.2.0 Rofi picker already has all four sources.
+:::tip[No tabs, or an empty tab?]
+If there are no tabs at all, press `Super + Shift + B` to switch to Waybar or Polybar, then reopen `Super + W`. The 4.2.0 Rofi picker can show all four sources. If a tab is there but empty, check that the player is installed and that the files are in the right folder.
 :::
 
 ## Photos
@@ -58,7 +58,13 @@ On X11, `xwinwrap` and `mpv` need Picom running. This is a less reliable setup t
 
 </Steps>
 
-If your Steam library is on another drive, put its full `steamapps/workshop/content/431960` path in `WALLPAPER_ENGINE_DIRS` in `~/.config/meowrch/wallpaper.conf`. That array replaces the defaults, so include any old paths you still use. If you already downloaded the project, you can put **the entire folder containing `project.json`** into `~/.local/share/wallpapers/` and leave the config alone.
+For Flatpak Steam or a library on another drive, add its `steamapps/workshop/content/431960` path to `~/.config/meowrch/wallpaper.conf`. `+=` keeps the default paths. For example, on Flatpak (check the library path in Steam first):
+
+```bash
+WALLPAPER_ENGINE_DIRS+=("$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/workshop/content/431960")
+```
+
+If you already downloaded the project, you can also put **the entire folder containing `project.json`** into `~/.local/share/wallpapers/`. This sets where to find wallpapers, not where the player looks for Wallpaper Engine's own `assets`.
 
 If Steam does not offer to install Wallpaper Engine on Linux, enable Proton in the app's **Compatibility** properties. If a scene appears in the picker but the player cannot find `assets`, check the [Wallpaper Engine asset paths](https://github.com/Almamu/linux-wallpaperengine#1-get-wallpaper-engine-assets).
 

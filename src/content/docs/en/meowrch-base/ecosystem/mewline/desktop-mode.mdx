@@ -13,8 +13,8 @@ If you would rather move windows with the mouse, there is no need to leave Hyprl
 2. Click **Desktop** on the left side of the Mewline bar, or press **`Super + F11`**.
 3. Click the same button or press the same keys again to go back to tiling.
 
-:::note[Mewline and Hyprland are required]
-This mode is experimental and only works on Hyprland. If you switched to Waybar, press `Super + Shift + B` to get back to Mewline.
+:::note[The shortcut needs Hyprbars too]
+This mode is experimental. Both the **Desktop** button and `Super + F11` need Mewline running, a Lua-based Hyprland config and Mewline's patched Hyprbars loaded. If you switched to Waybar, press `Super + Shift + B` to get back to Mewline.
 :::
 
 ## What changes
@@ -34,7 +34,7 @@ A plugin called **Hyprbars** draws the title bars. Builder tries to build it dur
 
 After a successful build, log out of Hyprland and back in. The plugin must match your installed Hyprland build. If the helper reports an incompatibility, leave Desktop Mode off until a compatible helper is available. Normal tiling works without the plugin.
 
-Hyprland **0.57.2** is the version tested for this release. Building needs matching Hyprland and Lua headers, Git, Python, a C++ compiler, Make and `pkg-config`. Do not load stock Hyprbars alongside the Mewline version.
+The helper in `mewline-qs` 2.7.2 was tested on **Hyprland 0.57.2**. Building needs headers matching your Hyprland version and **Lua 5.5**, plus Git, Python, a C++ compiler, Make and `pkg-config`. Do not load stock Hyprbars alongside the Mewline version.
 
 If Mewline closes while the mode is on, run `hyprctl eval 'MewlineDesktop.set_enabled(false)'` to return to tiling.
 

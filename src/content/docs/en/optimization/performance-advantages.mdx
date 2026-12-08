@@ -33,6 +33,10 @@ journalctl -b -u meowrch-optimizations --no-pager
 
 Run `cat /sys/block/*/queue/scheduler` to check I/O schedulers: the active one is shown in `[square brackets]`. `active (exited)` is normal for `meowrch-optimizations`; it runs at startup and does not need to stay in the background.
 
+:::note[NVIDIA trade-off]
+The package sets `NVreg_InitializeSystemMemoryAllocations=0` on the `nvidia` module so the driver does not clear system memory allocated for the GPU. This can reduce overhead, but the [package configuration](https://github.com/meowrch/meowrch-settings/blob/v3.2.0/etc/modprobe.d/meowrch-gpu-optimizations.conf#L4-L16) notes a security trade-off.
+:::
+
 :::tip[Leave the packaged files alone]
 The baseline kernel settings are in `/etc/sysctl.d/70-meowrch-settings.conf`. To override a value from that file, put it in `/etc/sysctl.d/99-local.conf` and check it after reboot: udev also sets some values (such as `swappiness`) when a device starts. There is no need to copy the whole file for a one-line change.
 :::

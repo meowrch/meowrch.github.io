@@ -28,7 +28,9 @@ meowrch wm add niri
 meowrch wm remove bspwm
 ```
 
-`wm add` installs only what the component needs. It does not touch your boot configuration, display manager, GPU drivers or shell, and it never overwrites `~/.config/hypr/userprefs.lua` or `~/.config/niri/userprefs.kdl`.
+`wm add` installs packages only. It does not touch your boot configuration, login manager, graphics drivers, shell or configs. If the Meowrch configs are not already present, the session starts with the window manager's defaults. To install the Meowrch configs, back yours up and run [Builder](/en/installation/builder/).
+
+If you have not updated Arch in a while, do a full system upgrade first. `wm add` refreshes the package databases but does not upgrade the system.
 
 Log out after adding a window manager and pick the new session in your display manager.
 
