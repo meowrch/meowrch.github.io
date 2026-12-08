@@ -9,13 +9,15 @@ sidebar:
 
 ## Log in to Niri
 
-On a fresh install, select `niri` in Builder. It installs the packages and the Meowrch settings. If you upgraded from 4.1, the Niri settings are already in place but the window manager itself still needs to be installed:
+On a fresh install, select `niri` in Builder. If Meowrch is already installed, add Niri with:
 
 ```bash
 meowrch wm add niri
 ```
 
-`wm add` installs packages, not configs. If `~/.config/niri/config.kdl` is missing, Niri starts with its own defaults, without the Meowrch shortcuts. To get the Meowrch settings, back up your configs and rerun Builder, selecting Niri and any other sessions you want to keep configured.
+The fixed [`wm add`](/en/usage/cli/#window-managers) installs the packages and adds missing configs from your Meowrch release. In `meowrch-tools` 3.2.1 it only installs packages; the 4.1 to 4.2.0 migration already copies the Niri configs.
+
+If you already started Niri with its stock config, the command keeps your `config.kdl`. To use Meowrch's version, move that file to a backup and rerun `wm add niri` from another session.
 
 After installing, log out and pick **Niri** on the login screen.
 

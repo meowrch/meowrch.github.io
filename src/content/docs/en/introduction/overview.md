@@ -15,7 +15,7 @@ sidebar:
 | [BSPWM](/en/meowrch-base/sessions/bspwm/) | Tiling on X11. Pick it if an app or a piece of hardware needs X11. |
 | [Niri](/en/meowrch-base/sessions/niri/) | Wayland with scrolling columns: windows do not all have to fit on one screen. New in 4.2.0. |
 
-Choose one or more in Builder. You can switch between installed sessions when you log in. To install the packages for another session, use [`meowrch wm add`](/en/usage/cli/#window-managers). Builder handles the Meowrch configs.
+Choose one or more in Builder. You can switch between installed sessions when you log in. To add another one, see [`meowrch wm add`](/en/usage/cli/#window-managers).
 
 ## What is ready when you log in
 

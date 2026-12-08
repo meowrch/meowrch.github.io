@@ -14,8 +14,8 @@
       "en": "Super + W opens photos, videos, Wallpaper Engine and shaders. Super + F11 on Hyprland toggles Desktop Mode with a dock and title bars."
     },
     {
-      "ru": "Niri можно выбрать в Builder. Если обновились с 4.1, конфиги уже на месте: осталось поставить пакеты через meowrch wm add niri. Гайды по темам и оптимизациям тоже обновились.",
-      "en": "Choose Niri in Builder. If you upgraded from 4.1, the configs are in place; install its packages with meowrch wm add niri. The app theme and optimisation guides are also updated."
+      "ru": "Niri можно выбрать в Builder или добавить через meowrch wm add niri. В справочнике CLI объяснили, какие версии meowrch-tools ставят конфиги вместе с пакетами.",
+      "en": "Choose Niri in Builder or add it with meowrch wm add niri. The CLI guide explains which meowrch-tools builds install configs as well as packages."
     }
   ],
   "entries": [

@@ -20,7 +20,7 @@ Meowrch ships three sessions: BSPWM on X11, Hyprland and Niri on Wayland. The in
 | Command | What it does |
 | :--- | :--- |
 | `meowrch wm list` | Show every window manager and whether it is installed |
-| `meowrch wm add <name>` | Install a window manager and its packages |
+| `meowrch wm add <name>` | Install a window manager and add missing Meowrch configs |
 | `meowrch wm remove <name>` | Remove a window manager and its packages |
 
 ```bash
@@ -28,11 +28,11 @@ meowrch wm add niri
 meowrch wm remove bspwm
 ```
 
-`wm add` installs packages only. It does not touch your boot configuration, login manager, graphics drivers, shell or configs. If the Meowrch configs are not already present, the session starts with the window manager's defaults. To install the Meowrch configs, back yours up and run [Builder](/en/installation/builder/).
+With a build of `meowrch-tools` that includes the `wm add` fix, the command downloads configs from **your installed Meowrch release tag**, not `main`. It adds missing files under `~/.config` only. Run it again for an installed session to fill in missing files without replacing `userprefs` or other settings. Run it without `sudo`; it needs access to GitHub to read the tag.
 
-If you have not updated Arch in a while, do a full system upgrade first. `wm add` refreshes the package databases but does not upgrade the system.
+The published `meowrch-tools` **3.2.1** still installs packages only. If you have that version, update `meowrch-tools` once the fix is released, then run `wm add` again.
 
-Log out after adding a window manager and pick the new session in your display manager.
+If you have not updated Arch in a while, do a full system upgrade first. After adding a window manager, log out and pick the new session on the login screen.
 
 ### Removing a window manager
 
