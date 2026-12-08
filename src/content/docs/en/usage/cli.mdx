@@ -50,7 +50,7 @@ It refuses two things:
 - **the last window manager** — there would be no session left to log into
 - **the window manager you are running right now** — log out first
 
-Packages shared with a window manager you keep are left installed. Hyprland and Niri have fourteen packages in common (Waybar, hyprlock, awww, uwsm and others), so removing Hyprland keeps everything Niri still uses. The same rule applies to files: Niri locks the screen through `~/.config/hypr/hyprlock.conf`, so that file survives removing Hyprland, and only that file.
+With a Tools build that includes the `wm remove` fix, the command checks the package database, so it also protects sessions installed outside Meowrch. It removes only installed packages listed for the selected session, skips packages used by other known sessions, and does not recursively remove dependencies. For example, when Niri remains installed, `~/.config/hypr/hyprlock.conf` and `hyprlock.conf.pawlette` are kept even if you move the rest of the Hyprland config to a backup.
 
 ## Updating
 
@@ -64,7 +64,7 @@ Packages shared with a window manager you keep are left installed. Hyprland and 
 Existing `update-meowrch` invocations still work. If you are on 4.1, update the `meowrch-tools` package first — see [Updating Meowrch](/en/installation/updating/).
 
 <Aside type="tip" title="Backup">
-Before an update, `meowrch` snapshots `~/.config` and the Pawlette theme state to `~/.local/state/meowrch/backups/`, and prints the archive path. Set `MEOWRCH_SKIP_BACKUP=1` to skip it.
+Before an update, `meowrch` backs up `~/.config` and the Pawlette theme state to `~/.local/state/meowrch/backups/` and prints the archive path. `MEOWRCH_SKIP_BACKUP=1` skips only the updater's backup. The 4.2.0 migration still tries to back up `~/.config` if the updater did not create an archive.
 </Aside>
 
 ## Status

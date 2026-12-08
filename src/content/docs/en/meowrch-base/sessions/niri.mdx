@@ -9,15 +9,15 @@ sidebar:
 
 ## Log in to Niri
 
-On a fresh install, select `niri` in Builder. If Meowrch is already installed, add Niri with:
+On a fresh install, select `niri` in Builder. To add or restore **Meowrch's Niri configs** on an existing install, you need **Meowrch 4.2.0 or later** and a `meowrch-tools` build with the [`wm add` fix](/en/usage/cli/#window-managers):
 
 ```bash
 meowrch wm add niri
 ```
 
-The fixed [`wm add`](/en/usage/cli/#window-managers) installs the packages and adds missing configs from your Meowrch release. In `meowrch-tools` 3.2.1 it only installs packages; the 4.1 to 4.2.0 migration already copies the Niri configs.
+In `meowrch-tools` 3.2.1, the command only installs packages. If you migrated from 4.1 to 4.2.0, the migration already copied Niri's configs, so this command is enough to install the packages, but it cannot restore missing files.
 
-If you already started Niri with its stock config, the command keeps your `config.kdl`. To use Meowrch's version, move that file to a backup and rerun `wm add niri` from another session.
+If you already started Niri with its stock `config.kdl`, the fixed `wm add` keeps it. To use Meowrch's version, move the file to a backup and rerun the command from another session. Do not move the file while using Tools 3.2.1: that version cannot restore it.
 
 After installing, log out and pick **Niri** on the login screen.
 
@@ -32,7 +32,9 @@ Mewline keeps the same menu shortcuts: `Super + A` for apps and `Super + W` for 
 
 ## Where to put your settings
 
-`~/.config/niri/config.kdl` is the entry point. It includes files from `default/`, then your `userprefs.kdl` and `local.kdl` (if present). Put personal changes in **`~/.config/niri/userprefs.kdl`** so Meowrch updates and reinstalls leave them alone. Niri reads colours from `theme.kdl`, which Pawlette generates from `theme.kdl.pawlette`.
+`~/.config/niri/config.kdl` is the entry point. It includes files from `default/`, then your `userprefs.kdl` and `local.kdl` (if present). Put personal changes in **`~/.config/niri/userprefs.kdl`** so Meowrch updates and reinstalls leave them alone.
+
+**Keep `theme.kdl.pawlette` for automatic colours.** Pawlette generates `theme.kdl` from it, and Niri loads that output. Use `userprefs.kdl` for personal overrides instead of editing the generated file. If the template is missing, the fixed `wm add niri` restores it when `theme.kdl` is missing or matches the stock render. It leaves a hand-written `theme.kdl` alone: to switch back to Meowrch's theme, move that file to a backup and rerun the fixed command.
 
 If you cannot log into Niri after an edit, run `niri validate` from another session or a TTY. It will point out the error in the KDL configuration.
 
