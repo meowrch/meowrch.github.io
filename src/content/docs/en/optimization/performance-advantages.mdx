@@ -1,168 +1,40 @@
 ---
-title: "Meowrch Performance Settings"
-description: "What meowrch-settings changes on a Meowrch system: ZRAM, I/O schedulers, memory, CPU, GPU and network tuning, and how to verify each setting"
+title: What meowrch-settings tunes
+description: What Meowrch configures for you — ZRAM, EarlyOOM, storage, power and boot — and how to check it
+sidebar:
+  order: 2
 ---
 
-Meowrch is a high-performance Linux distribution based on Arch that ships with practical **Arch Linux optimization** defaults to improve speed, responsiveness, and stability. All settings are applied automatically by the `meowrch-settings` package and are designed for safe operation on modern hardware.
+Found an Arch guide that tells you to enable ZRAM or install EarlyOOM? Meowrch already does both. Builder includes **`meowrch-settings`** in its base packages. Here is what [version 3.2.0](https://github.com/meowrch/meowrch-settings/tree/v3.2.0) changes. To check the package version on your machine, run `pacman -Q meowrch-settings`.
 
-## Key Advantages
+## Memory and heavy apps
 
-### 🚀 Instant System Response
+- **ZRAM** is compressed swap in memory. `zram0` has a logical size equal to your RAM, uses `zstd` and has swap priority `100`. This does not double your RAM; it depends on how well your data compresses. When ZRAM starts, a udev rule sets `vm.swappiness = 150` and turns off Zswap if it is available.
+- **EarlyOOM** watches for memory pressure. When available RAM drops below **5%** and free swap below **10%**, it can close an app to keep the desktop usable. Browsers and Electron apps are among its preferred targets, so unsaved work in an app it closes can be lost.
+- **Ananicy CPP** adjusts process priorities based on rules so a background package build is less likely to get in the way of the app you are using.
 
-**ZRAM with zstd compression** provides:
-- 2-4x increase in effective RAM capacity
-- Virtually zero latency when accessing "swap"
-- No SSD wear from constant swap file writes
-- Priority 100 ensures ZRAM usage instead of slow disk swap
-- Once ZRAM is active, `vm.swappiness` is raised to `150` and Zswap is disabled, so anonymous pages are compressed in RAM instead of the file cache being evicted and re-read from disk
+## Storage, power and boot
 
-### ⚡ Optimized Disk Subsystem
+- **Storage.** udev tries to select `kyber` for NVMe, `mq-deadline` for SATA SSDs and SD/eMMC, and `bfq` for HDDs. A scheduler that your kernel does not offer will not show up. The write buffer is capped at **16 MiB** on USB drives and **256 MiB** on other removable drives, HDDs and SD/eMMC. A copy is less likely to look finished while the drive still has a lot of data to flush before ejecting.
+- **Power.** If `power-profiles-daemon` is running, it gets to choose the CPU and AMD GPU power settings. Without it, the optimisation service tries the `performance` CPU governor if the driver supports it. NVIDIA settings also depend on the hardware and driver; this is not overclocking.
+- **Drive power.** Supported SATA controllers use `max_performance`. On suitable internal SATA HDDs, the package also asks `hdparm` to disable automatic spin-down. That lowers the delay when accessing an idle disk, but can use more power.
+- **Networking and boot.** RPS spreads incoming packet processing across CPU cores on physical network interfaces. If NetworkManager is enabled, the package disables `NetworkManager-wait-online` at boot. Networking stays on, but that service no longer waits for it — worth remembering if you mount network drives at boot.
+- **Audio and shutdown.** Supported HDA audio hardware has power saving turned off on AC power and restored on battery. Systemd gets a 10-second stop timeout for services that do not specify their own.
 
-**I/O schedulers picked by device class**. The choice is made by udev rules, so it also applies to disks connected while the system is running:
-- **NVMe**: `kyber`, which limits the queue depth to meet its read latency targets, for example while a download is being written next to a running game
-- **SATA SSD and eMMC**: `mq-deadline`
-- **HDD**: `bfq` for better responsiveness under load
-
-**Writeback limits for slow disks**: removable disks, HDDs and SD/eMMC cards may hold at most 256 MB of not yet written data, USB disks 16 MB. A copy to a slow device no longer "finishes" instantly and then stalls `sync`, unmounting or suspend.
-
-**SATA link power management** is set to `max_performance`, and internal rotational SATA disks get `hdparm -B 254 -S 0`.
-
-### 🎯 Aggressive Memory Management
-
-**Optimized virtual memory parameters**:
-- `vm.swappiness = 100`, raised to `150` once ZRAM is active — maximum utilization of fast ZRAM
-- `vm.vfs_cache_pressure = 50` — keeps important VFS cache in memory
-- `vm.dirty_ratio = 10` and `vm.dirty_background_ratio = 3` — the amount of dirty data scales with the RAM size instead of a fixed 256 MB, which throttled NVMe drives too early
-- `vm.page-cluster = 0` — no readahead for swap pages, which only pays off with swap on a disk
-
-### 🔧 Real-time CPU Optimizations
-
-**Dynamic processor management**:
-- The `performance` governor is set for all cores at boot, unless `power-profiles-daemon` is running: then the daemon owns the governor and the selected power profile decides
-- Transparent hugepages in `madvise` mode for optimal memory usage
-- THP defrag in `defer+madvise` mode moves memory compaction to the background instead of stalling the allocating application
-- NMI watchdog disabled to reduce kernel overhead
-
-## Protection Against System Failures
-
-### 🛡️ EarlyOOM — Smart Freeze Protection
-
-**Out-of-Memory situation prevention**:
-- Real-time memory usage monitoring
-- Triggers at 5% free RAM / 10% free swap
-- Critical process protection: `init`, `systemd`, `Xorg`, `NetworkManager`
-- Priority termination of resource-heavy applications: browsers, IDEs, games
-
-This greatly reduces the chance of freezes due to memory shortage — EarlyOOM can free resources before the system becomes unresponsive.
-
-**ananicy-cpp** complements it by adjusting nice levels and I/O priorities of running processes by rules: games and desktop applications get priority over compilers and package managers.
-
-## Network Performance
-
-### 🌐 Optimized Network Subsystem
-
-- `net.core.netdev_max_backlog = 4096` — increased packet buffer
-- RPS (Receive Packet Steering) distributes received packets of physical interfaces across every CPU core; virtual interfaces such as loopback, bridges and `veth` are skipped
-
-## Gaming Performance
-
-See also: **[Gaming optimization](/en/usage/gaming/optimization/)**.
-
-### 🎮 GPU and PCI Optimizations
-
-**NVIDIA optimizations**:
-- Persistence mode for stable driver operation
-- Maximum GPU and VRAM clocks are locked only on cards that support application clocks. GeForce cards since Pascal do not, so their clocks stay under driver control
-
-**AMD optimizations**:
-- The GPU power level is managed by `power-profiles-daemon`, which Meowrch installs by default. Only without the daemon is the `manual` power profile set directly
-
-**For a gaming session** `game-performance` from `meowrch-tools` switches the CPU governor and GPU clocks to maximum, disables CPU idle states and raises the priority of the audio server. `game-performance --disable` restores the previous governor, GPU clocks and idle states.
-
-**NT synchronization**: the `ntsync` kernel module is loaded at boot for games that rely on NT synchronization primitives.
-
-**PCI Latency optimization**:
-- Special `pci-latency.service` service
-- Minimized latency for all PCI devices
-- Critical for gaming mice, sound cards, network adapters
-
-## Fast System Boot
-
-### ⏱️ Boot Optimizations
-
-**Boot process acceleration**:
-- `NetworkManager-wait-online.service` disabled — saves 5-15 seconds
-- `plocate-updatedb` moved to timer instead of service at boot
-- A 10 second stop timeout for system and user services, so a stuck service no longer holds up logout or shutdown for the default 90 seconds
-- Parallel service initialization
-
-**Result**: boot to desktop in **10-15 seconds** on modern SSD.
-
-## Security Without Performance Loss
-
-### 🔒 Balanced Security
-
-- `kernel.kptr_restrict = 2` — protection against kernel address leaks
-- `kernel.unprivileged_userns_clone = 1` — container support
-- `kernel.printk = 3 3 3 3` — kernel output optimization
-- `kernel.sysrq = 1` — the full SysRq key is enabled, so a frozen system can still be synced, remounted read-only and rebooted safely (REISUB)
-
-## Comparison with Other Distributions
-
-### 📊 Practical Advantages
-
-| Parameter | Vanilla Arch | Ubuntu/Fedora | Meowrch |
-|----------|--------------|---------------|---------|
-| Boot time | 20-30 sec | 30-45 sec | **10-15 sec** |
-| RAM usage (idle) | 800MB+ | 1.2GB+ | **600MB** |
-| System responsiveness | Good | Average | **Excellent** |
-| Gaming performance | Basic | Basic | **Optimized** |
-| OOM protection | No | Partial | **Full** |
-| SSD optimization | Manual | Basic | **Automatic** |
-
-## Automatic Application
-
-### 🔄 meowrch-settings Package
-
-All optimizations are applied **automatically** during system installation via the `meowrch-settings` package:
+## Check what actually applied
 
 ```bash
-# Check optimization status
-sudo systemctl status meowrch-optimizations.service
-sudo systemctl status pci-latency.service
-sudo systemctl status systemd-zram-setup@zram0.service
-
-# Apply the runtime settings again (if needed)
-sudo systemctl restart meowrch-optimizations.service
+zramctl                                       # device and compressed memory use
+swapon --show                                 # active swap and priority
+sysctl vm.swappiness                          # current value, not the config line
+systemctl status earlyoom ananicy-cpp meowrch-optimizations
+journalctl -b -u meowrch-optimizations --no-pager
 ```
 
-:::note[Own settings win]
-The kernel parameters live in `/etc/sysctl.d/70-meowrch-settings.conf`. Anything you put in `/etc/sysctl.d/99-*.conf` is applied later and overrides them, so a local tuning does not require editing a package file.
+Run `cat /sys/block/*/queue/scheduler` to check I/O schedulers: the active one is shown in `[square brackets]`. `active (exited)` is normal for `meowrch-optimizations`; it runs at startup and does not need to stay in the background.
+
+:::tip[Leave the packaged files alone]
+The baseline kernel settings are in `/etc/sysctl.d/70-meowrch-settings.conf`. To override a value from that file, put it in `/etc/sysctl.d/99-local.conf` and check it after reboot: udev also sets some values (such as `swappiness`) when a device starts. There is no need to copy the whole file for a one-line change.
 :::
 
-### 📈 Performance Monitoring
-
-```bash
-# Check ZRAM usage
-zramctl
-
-# Memory monitoring
-free -h
-
-# EarlyOOM status
-journalctl -u earlyoom.service -f
-
-# Check I/O scheduler
-cat /sys/block/*/queue/scheduler
-```
-
-## Conclusion
-
-Meowrch offers **scientifically-based optimizations** founded on Linux community best practices and proven solutions from CachyOS. Each setting targets specific performance improvements without compromising stability.
-
-**Result**: a fast, responsive system that maximally utilizes your hardware and will never let you down at a critical moment.
-
-## Even More
-If you're ready for **extreme** Meowrch optimization, follow this collection of ideas: https://github.com/ventureoo/ARU
-
-All existing Arch Linux optimizations are documented there.
+When it is installed or upgraded, the package may replace `/etc/default/earlyoom` with its own template. Keep a copy if you have customised it. The package loads the `ntsync` kernel module for compatible games running through Wine or Proton; temporary [game performance profiles](/en/usage/gaming/optimization/) come from `meowrch-tools` instead.

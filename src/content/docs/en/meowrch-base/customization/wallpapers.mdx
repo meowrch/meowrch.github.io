@@ -1,161 +1,101 @@
 ---
-title: Wallpapers
-description: How to change wallpaper in Meowrch 4.1.1 — Super + W, the preview picker, set-wallpaper.sh, the .current.wall link and dynamic themes
+title: Desktop wallpapers
+description: Set a photo, a video, a Wallpaper Engine scene or a NeoWall shader in Meowrch 4.2.0
 sidebar:
   order: 1
 ---
 
-import { Steps, Aside } from '@astrojs/starlight/components';
-
-Meowrch changes wallpaper in one keystroke and remembers the choice after a reboot. On Wayland the picture is drawn by `awww`, on X11 by `feh`; the same wrapper script picks the right one for you, so you do not have to think about the session type.
+import { Steps } from '@astrojs/starlight/components';
 
 ## Wallpaper menu: Super + W
 
-Press `Super + W` — the menu works in both Hyprland and BSPWM. A rofi window titled **Wallpaper** opens:
+Press **`Super + W`** (`Super` is usually the Windows key). Pick **Photos**, **Videos**, **Wallpaper Engine** or **Shaders**, then click a wallpaper or press `Enter`. Mewline has tabs and a search field; with Waybar or Polybar, the same sources open in a Rofi menu instead.
 
-- **Random Wallpaper** on top with a shuffle icon
-- one row per image found in `~/.local/share/wallpapers`, each with a rounded thumbnail
+:::tip[Only seeing photos in Mewline?]
+The tabs are present in `mewline-qs` 2.7.2. On an older build, press `Super + Shift + B` to switch to Waybar or Polybar, then reopen `Super + W`. The 4.2.0 Rofi picker already has all four sources.
+:::
 
-Type part of a file name to filter, press Enter to apply, Esc to cancel.
-
-### What happens while the menu opens
+## Photos
 
 <Steps>
 
-1. **Thumbnails are generated**
-
-   The first open of the menu renders previews for every image and can take a few seconds. A notification `Generating N previews...` appears while it works. Thumbnails are cached in `~/.cache/mewline/thumbs` and are reused until the image changes.
-
-2. **You pick an image**
-
-   The menu hands the full path to `set-wallpaper.sh`.
-
-3. **The wallpaper is applied**
-
-   On Wayland `awww` draws it with a grow animation toward the cursor position and at your monitor's refresh rate. On X11 `feh --no-fehbg --bg-fill` fills the screen.
-
-4. **The choice is saved**
-
-   `set-wallpaper.sh` recreates the symlink `~/.local/share/wallpapers/.current.wall` pointing at the selected file.
-
-5. **The palette is rebuilt** (only if dynamic themes are on)
-
-   If `~/.local/state/meowrch/dynamic_theme` contains `1`, the script also runs `pawlette apply image <wallpaper>` — the whole desktop recolors to match. More on that below.
+1. **Put an image in `~/.local/share/wallpapers/`.** In Nemo, press `Ctrl + L` and paste the path. Files like `.jpg`, `.png` and `.webp` work.
+2. **Open `Super + W` → Photos** and pick your image. There is nothing extra to install for photos.
 
 </Steps>
 
-<Aside type="note" title="Only images from the wallpaper folder are in the menu">
-The picker scans `~/.local/share/wallpapers` and accepts `png`, `jpg`, `jpeg` and `webp`. A picture stored elsewhere will not show up — copy it into the folder or apply it by path (next section).
-</Aside>
+## Videos
+
+1. **Install the player** if you did not select it in the installer's `wallpapers` category. Hyprland and Niri use `mpvpaper`; BSPWM uses `xwinwrap` and `mpv`:
+
+   ```bash
+   # Hyprland or Niri (Wayland)
+   yay -S mpvpaper
+
+   # BSPWM (X11)
+   yay -S xwinwrap-git mpv
+   ```
+
+2. Put an `.mp4`, `.webm` or `.mkv` in the same `~/.local/share/wallpapers/` folder.
+3. Open **`Super + W` → Videos**. Video loops and is muted by default. The first visit can take a little longer while previews are generated.
+
+:::note[Video on BSPWM]
+On X11, `xwinwrap` and `mpv` need Picom running. This is a less reliable setup than the Wayland one. If the video does not show, try setting a photo first to check that wallpaper switching works.
+:::
+
+## Wallpaper Engine
+
+<Steps>
+
+1. **Install the Linux player:**
+
+   ```bash
+   yay -S linux-wallpaperengine-git
+   ```
+
+2. **Download a wallpaper.** Install [Wallpaper Engine in Steam](https://store.steampowered.com/app/431960/Wallpaper_Engine/) so the Linux player has its assets. Subscribe to a wallpaper in the [Workshop](https://steamcommunity.com/app/431960/workshop/) and let Steam finish downloading it. Meowrch scans `steamapps/workshop/content/431960/` in the default Steam library locations.
+3. **Open `Super + W` → Wallpaper Engine** and pick a scene or a video.
+
+</Steps>
+
+If your Steam library is on another drive, put its full `steamapps/workshop/content/431960` path in `WALLPAPER_ENGINE_DIRS` in `~/.config/meowrch/wallpaper.conf`. That array replaces the defaults, so include any old paths you still use. If you already downloaded the project, you can put **the entire folder containing `project.json`** into `~/.local/share/wallpapers/` and leave the config alone.
+
+If Steam does not offer to install Wallpaper Engine on Linux, enable Proton in the app's **Compatibility** properties. If a scene appears in the picker but the player cannot find `assets`, check the [Wallpaper Engine asset paths](https://github.com/Almamu/linux-wallpaperengine#1-get-wallpaper-engine-assets).
+
+:::caution[Not every Workshop item works]
+In 4.2.0, web wallpapers, standalone assets and colour presets are left out of the normal project list. If something doesn't show up, try a **Scene** or **Video** wallpaper first.
+:::
+
+## Shaders
+
+A shader draws the wallpaper in real time on the GPU. Meowrch uses **NeoWall** to run it:
+
+```bash
+yay -S neowall-bin
+```
+
+- **Built-in shaders:** open **`Super + W` → Shaders**. The NeoWall package already includes some; there is nothing else to download for a first try.
+- **Your own shaders:** create the folder with `mkdir -p ~/.config/neowall/shaders` and put a compatible `.glsl` or `.neowall` there. For a shader with several files, copy the whole folder containing `shader.json` or `manifest.json`.
+- **From Shadertoy:** if you have a JSON export, run `neowall import export.json my-shader`, substituting your file path. NeoWall saves it in the right folder. Reopen **Shaders** to pick it.
+
+`~/.config/hypr/shaders/` is for Hyprland's full-screen effects, not wallpapers. If a shader makes the GPU work too hard, try `WALLPAPER_NEOWALL_FPS=30` in `~/.config/meowrch/wallpaper.conf` and select it again. To stop the animation altogether, switch back to a photo.
 
 ## Apply a wallpaper by path
 
-If the image is not in the wallpaper folder, call the wrapper directly:
+Photos and videos share a folder by default. To keep a collection where it already lives, add its directory to the matching array in `~/.config/meowrch/wallpaper.conf`. An array **replaces** the default list, so keep the old path in it if you still want it scanned:
 
 ```bash
-~/.local/bin/set-wallpaper.sh /path/to/wallpaper.jpg
+WALLPAPER_IMAGE_DIRS=("$HOME/.local/share/wallpapers" "$HOME/Pictures/Wallpapers")
 ```
 
-The script accepts any existing file, updates `.current.wall` the same way and, with dynamic themes on, rebuilds the palette from it. That makes it the easiest way to try a picture before deciding whether to keep it.
-
-<Aside type="tip" title="From the file manager">
-The right-click action **Set as wallpaper** on an image in Nemo calls the same script, so a picture from any folder can become the wallpaper without touching the terminal.
-</Aside>
-
-### Why the wallpaper folder
-
-`~/.local/share/wallpapers` is the folder the picker scans, and it is also the first entry in the `wallpapers_dirs` list in `~/.config/mewline/config.json`, so images placed there show up in both wallpaper menus. The 4.1.1 dotfiles ship 26 wallpapers there, and `.current.wall` initially points at `lofi-girl-sunset-bus.png`.
-
-## Add your own wallpapers
-
-<Steps>
-
-1. **Copy the images into the folder**
-
-   ```bash
-   cp ~/Downloads/my-wallpaper.png ~/.local/share/wallpapers/
-   ```
-
-2. **Reopen the menu**
-
-   Press `Super + W`. The new file is in the list; its thumbnail is generated on this first open.
-
-</Steps>
-
-Removing an image works the same way: delete the file from the folder. The picker drops it from the list, and its cached thumbnail is cleaned on the next open.
-
-<Aside type="caution" title="A deleted current wallpaper">
-If you delete the file `.current.wall` points at, the link becomes broken. `set-wallpaper.sh --current` notices this and picks a random image from the folder instead of failing — so after a cleanup you may log in to a different wallpaper than you expected.
-</Aside>
-
-## Restore the current wallpaper after reboot
-
-The active wallpaper is stored as a symlink:
-
-```
-~/.local/share/wallpapers/.current.wall
-```
-
-The symlink does not store pixels — it stores the path to the real image. After a reboot the session autostart runs:
+There is no need to move a one-off image. Substitute your own file path below:
 
 ```bash
-~/.local/bin/set-wallpaper.sh --current
+~/.local/bin/meowrch-wallpaper apply "$HOME/Pictures/My wallpaper.jpg"
 ```
 
-which reads the link and applies that image again. You can run the same command by hand after switching the session type or restarting the Wayland wallpaper daemon.
+If a source is empty, run `~/.local/bin/meowrch-wallpaper doctor` to see the session, which players are installed and which wallpaper types have files. If one shader is missing, check whether `~/.local/bin/meowrch-wallpaper list --kind shader` sees it. Run `~/.local/bin/meowrch-wallpaper current` for the saved selection, which is restored when you log in again.
 
-If the link is missing or broken, the script prints `Current wallpaper link missing or broken. Selecting random...` and picks any image from the folder.
+With the [dynamic theme](/en/meowrch-base/customization/themes/#dynamic-theme-from-the-wallpaper) on, Pawlette takes its colours from the image. For live wallpapers the manager tries to save **one still frame** for the palette and lock screen. If it cannot get one, they keep the old image — that does not mean the live wallpaper failed to start.
 
-<Aside type="tip" title="Other things read the link">
-`hyprlock` takes the lock-screen background from `.current.wall`, rofi draws its window background from it, and betterlockscreen watches the file and regenerates its lockscreen image. That is why the link is kept up to date instead of only remembering the path in a config.
-</Aside>
-
-## Wallpaper and theme are connected
-
-There are two independent things:
-
-- the **wallpaper** — the image `awww` or `feh` draws;
-- the **palette** — the colors Pawlette renders into configs.
-
-Normally you pick them separately: `Super + W` for the image, `Super + T` for the colors. Dynamic theming joins them: when it is enabled, every wallpaper change immediately rebuilds the palette from the new image.
-
-The switch is the file `~/.local/state/meowrch/dynamic_theme`:
-
-- `1` — enabled; `set-wallpaper.sh` runs `pawlette apply image <wallpaper>` after applying the image;
-- `0` — disabled; the wallpaper changes, the colors stay.
-
-The 4.1.1 dotfiles ship the flag with `1`. You can flip it in the theme menu (`Super + T`, first row) or by writing the number yourself:
-
-```bash
-echo 1 > ~/.local/state/meowrch/dynamic_theme
-~/.local/bin/set-wallpaper.sh --current   # rebuild the palette from the current image
-```
-
-<Aside type="caution" title="Choosing a static theme turns dynamic off">
-`Super + T` → any ready-made theme writes `0` into the flag, so the next wallpaper change will not overwrite your choice. If you want the wallpaper to drive the colors again, enable **Dynamic Theme** in the same menu. The details are on [Themes](/en/meowrch-base/customization/themes/).
-</Aside>
-
-## X11 and Wayland
-
-The wrapper chooses the backend by the session type:
-
-| Session | Backend | What it does |
-| :--- | :--- | :--- |
-| Wayland (Hyprland) | `awww` | Talks to `awww-daemon`, animates the transition, respects the monitor refresh rate |
-| X11 (BSPWM) | `feh` | Sets the root window background with `--bg-fill`, no animation |
-
-`awww` is the maintained fork of `swww` and has been the Wayland backend since Meowrch 3.0.6. If `awww` cannot reach its daemon, `set-wallpaper.sh` prints `awww-daemon not running, starting it...` and waits up to six seconds before giving up with `ERROR: awww daemon not available after 20 attempts`. On X11 the script needs `feh`; if it is missing you get `Install feh for X11`.
-
-If the session type is unknown, the script tries both backends. That covers unusual launch setups and containers.
-
-## Check yourself
-
-Three commands to confirm wallpapers are wired correctly:
-
-```bash
-readlink -f ~/.local/share/wallpapers/.current.wall
-~/.local/bin/set-wallpaper.sh --current
-awww query      # Wayland; on X11 check the backend instead: command -v feh
-```
-
-The first prints the real path behind `.current.wall`, the second re-applies that image, and the third shows whether the Wayland daemon is alive and what it is displaying. If the link points to a file that no longer exists, copy a new image into the folder and pick it again with `Super + W`.
+[Wallpaper manager source and command reference](https://github.com/meowrch/meowrch/blob/v4.2.0/docs/wallpaper-manager.md)

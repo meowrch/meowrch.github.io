@@ -1,98 +1,26 @@
 ---
-title: Meowrch Hotkeys (Hyprland + BSPWM)
-description: "Every hotkey in Meowrch 4.1.1 for Hyprland and BSPWM: filter the full cheat sheet, check the Mewline island keys and add your own binds"
+title: Meowrch hotkeys
+description: Search the Meowrch 4.2.0 shortcuts for Hyprland, BSPWM and Niri
 sidebar:
   order: 3
 ---
 
-import { Aside } from '@astrojs/starlight/components';
-
 import HotkeysExplorer from '../../../../../components/HotkeysExplorer.astro';
 
-Every keybinding that Meowrch 4.1.1 ships is on this page: Hyprland lives in `keybindings.lua`, BSPWM in `sxhkdrc`. Switch the window manager above the list, search by action, or filter by category.
+Pick your session above the list. **Super** is usually the Windows key. In a running session, `Super + /` brings up the shortcuts: HotKeyHub on Hyprland and BSPWM, or the built-in overlay on Niri.
 
-<HotkeysExplorer />
+<HotkeysExplorer release="4.2" />
 
-A few entries cover a range of keys — `Super + 1…0` means the whole row from `1` to `0`, where `0` is the tenth workspace. "Repeats while held" marks binds that Meowrch registers with `repeating = true`: volume, brightness and window resizing.
+:::note[What changed in 4.2.0]
+Mewline menus now use `Super + A`, `Super + W`, `Super + T` and `Super + V` without `Alt`. `Super + P` opens the control centre, so pinning a window moved to `Super + Shift + Space` on Hyprland and BSPWM.
+:::
 
-## Mewline island
+## Where to change the keys
 
-Mewline has its own keymap for the dynamic island. All of it sits on `Super + Alt`:
-
-| Action | Default key |
-| :--- | :--- |
-| Power menu | `Super + Alt + P` |
-| Calendar and notification history | `Super + Alt + D` |
-| Bluetooth manager | `Super + Alt + B` |
-| Application launcher | `Super + Alt + A` |
-| Wallpaper picker | `Super + Alt + W` |
-| Emoji picker | `Super + Alt + .` |
-| Clipboard history | `Super + Alt + V` |
-| Network manager | `Super + Alt + N` |
-| Pawlette themes | `Super + Alt + T` |
-| Workspaces and windows | `Super + Alt + Tab` |
-
-The emoji row is the odd one out. Mewline's README lists `Super + Alt + .`, its generator writes `code:60` for the same module, and the BSPWM `sxhkdrc` that Meowrch ships binds `super + alt + less` — the `<` key, which is `Shift + ,` on a US layout. So on BSPWM the island emoji picker is actually `Super + Alt + Shift + ,`.
-
-<Aside type="caution" title="These keys are not installed on Hyprland">
-In the Meowrch dotfiles `Super + A`, `Super + W`, `Super + V` and `Super + T` open Rofi menus, so Mewline put its own keymap one modifier higher, on `Super + Alt`, to stay out of the way. Those island chords still are not in the shipped Hyprland config: neither `keybindings.lua` nor `userprefs.lua` contains a single `Super + Alt` bind.
-
-The reason is the file format. `mewline --create-keybindings` writes `bind = Super+Alt, P, exec, …` into `~/.config/hypr/mewline.conf` and appends a `source =` line to `~/.config/hypr/hyprland.conf` — the classic Hyprland config. Meowrch 4.x runs a Lua config and loads `hyprland.lua`, so nothing ever reads that file.
-
-On BSPWM the situation is the opposite: all ten chords are already in `~/.config/bspwm/sxhkdrc`, because `super + alt + a` and `super + a` are separate grabs and do not collide.
-</Aside>
-
-To get the island keys on Hyprland, add them to `~/.config/hypr/userprefs.lua` yourself:
-
-```lua
-hl.bind("SUPER + ALT + P", hl.dsp.exec_cmd('fabric-cli invoke-action mewline dynamic-island-open "power-menu"'))
-hl.bind("SUPER + ALT + Tab", hl.dsp.exec_cmd('fabric-cli invoke-action mewline dynamic-island-open "workspaces"'))
-```
-
-The module names are the ones in the table above, lowercased with dashes: `power-menu`, `date-notification`, `bluetooth`, `app-launcher`, `wallpapers`, `emoji`, `clipboard`, `network`, `pawlette-themes`, `workspaces`.
-
-## Where the bindings live
-
-| Environment | File | Reload |
+| Session | Default file | Your own bindings |
 | :--- | :--- | :--- |
-| Hyprland | `~/.config/hypr/default/keybindings.lua`; personal overrides in `~/.config/hypr/userprefs.lua` | `Ctrl + Shift + R` |
-| BSPWM | `~/.config/bspwm/sxhkdrc`; the reduced file `sxhkdrc_disabled` is used when keybinds are off | `Ctrl + Shift + R` |
+| Hyprland | `~/.config/hypr/default/keybindings.lua` | `~/.config/hypr/userprefs.lua` |
+| BSPWM | `~/.config/bspwm/sxhkdrc` | The same file; keep a copy before updating |
+| Niri | `~/.config/niri/default/binds.kdl` | `~/.config/niri/userprefs.kdl` |
 
-`hyprland.lua` loads `default/keybindings.lua` and then `userprefs.lua`, so `userprefs.lua` is read after the defaults — but a second bind on the same chord does not replace the first one, both stay active. On BSPWM `Ctrl + Shift + R` runs `bspc wm -r`, which re-reads `bspwmrc` → `default/initial.sh` → restarts `sxhkd`; there is no userprefs file, the edits go straight into `sxhkdrc` or one of the modules.
-
-`Super + /` starts **HotKeyHub** and points it at the config in use: `hyprland.lua` on Hyprland, `sxhkdrc` on BSPWM.
-
-## Adding your own binding
-
-<Aside type="tip" title="Hyprland: write to userprefs.lua">
-`~/.config/hypr/default/` is replaced when the dotfiles are updated. Add your binds to `~/.config/hypr/userprefs.lua` — it is loaded last and survives updates.
-</Aside>
-
-```lua
--- Hyprland: ~/.config/hypr/userprefs.lua
-hl.bind("SUPER + SHIFT + G", hl.dsp.exec_cmd("gimp"))
-hl.bind("SUPER + ALT + P", hl.dsp.exec_cmd('fabric-cli invoke-action mewline dynamic-island-open "power-menu"'))
-```
-
-If a default chord gets in the way, remove it first with `hl.unbind("SUPER + B")` and then bind your own. The full set of dispatchers and options is in [Syntax](/en/meowrch-base/hotkeys/syntax/).
-
-For BSPWM, add the pair to `~/.config/bspwm/sxhkdrc` and press `Ctrl + Shift + R`:
-
-```text
-# Description: Open GIMP
-super + shift + g
-    gimp
-```
-
-The comment line is not decoration: HotKeyHub reads the `# Description:` line and shows it next to the chord.
-
-## Turning keybinds off
-
-Both sessions have an escape hatch for a chord that misbehaves or a game that needs the keyboard.
-
-- On Hyprland `Super + Escape` switches to the `passthru` submap. Only one bind exists there — `Super + Escape`, which returns to the normal map — so everything else stays silent until you press it.
-- On BSPWM `Super + Escape` kills `sxhkd` and restarts it with `~/.config/bspwm/sxhkdrc_disabled`. That file contains a single `super + Escape` bind that brings the full `sxhkdrc` back.
-
-The same switch gives you a way out of a broken config: if a new bind breaks something, turn keybinds off, fix the file, reload.
-
-The logic behind the layout is on [Hotkeys Philosophy](/en/meowrch-base/hotkeys/philosophy/), and everyday shortcuts for Firefox, Kitty, Nemo and Yazi are on [Keyboard Shortcuts for Productive Work](/en/meowrch-base/hotkeys/productivity/).
+On Hyprland and BSPWM press `Ctrl + Shift + R` after editing. Niri reloads the config when you save. See [Hotkey syntax](/en/meowrch-base/hotkeys/syntax/) for examples.

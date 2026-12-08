@@ -15,7 +15,7 @@ export type HotkeyEntry = {
 };
 
 export type HotkeySet = {
-	id: 'hyprland' | 'bspwm';
+	id: 'hyprland' | 'bspwm' | 'niri';
 	label: string;
 	note?: string;
 	noteRu?: string;

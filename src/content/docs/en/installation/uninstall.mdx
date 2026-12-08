@@ -9,7 +9,7 @@ import { Steps, Aside } from '@astrojs/starlight/components';
 
 You can uninstall Meowrch **partially**: for example, keep fonts/icons or some universal application configs, but remove boot/login themes and all “branding” parts.
 
-Below is the **most “hardcore”** scenario that removes *everything* Builder installs and configures (including SDDM and Plymouth themes, GRUB/mkinitcpio changes, systemd units, dotfiles, and scripts).
+Use the manual steps below if you want to remove Meowrch entirely. To remove just one session, use [`meowrch wm remove`](/en/usage/cli/#removing-a-window-manager) instead. It offers to keep your configs and checks that another session will remain.
 
 If you want a technical breakdown of what gets installed/changed, see the [Builder documentation](/en/installation/builder/).
 
@@ -24,7 +24,7 @@ If your goal is to “remove Meowrch look & feel / environment”, it’s usuall
 According to `Builder/install.py`, Meowrch 4.x does (among other things):
 
 - Copies dotfiles from `meowrch/home/` into your `$HOME`:
-  - `~/.config/*` — Hyprland/BSPWM, kitty, rofi, waybar/polybar, pawlette templates, mewline, yazi, etc.
+  - `~/.config/*` — Hyprland, BSPWM, Niri, kitty, rofi, waybar/polybar, Pawlette templates, yazi, etc.
   - `~/.local/bin/*` (scripts), `~/.local/share/*` (wallpapers, `.desktop` files, pawlette themes)
   - `~/.bashrc`, `~/.zshenv`, `~/.xinitrc`, `~/.face.icon`, `~/.icons/default/index.theme`
 - Installs and configures system components:
@@ -184,7 +184,7 @@ The GRUB configurer adds/overwrites the line `GRUB_THEME=/boot/grub/themes/meowr
 
 ### Step 4: Remove user files (dotfiles) copied by Meowrch
 
-Below is the **exact list** of items present in `meowrch/home/` (4.1.x) that are copied into `$HOME` by the installer.
+Use this list to check the files in your `$HOME`. Remove only what you no longer use. Back up any wallpapers from `~/.local/share/wallpapers/` and archives you need from `~/.local/state/meowrch/backups/` separately: the commands below delete those folders.
 
 <Aside type="caution" title="Be careful">
 If you’ve been using the system for a while and edited these configs manually, make a backup first (for example, `cp -a ~/.config ~/.config.bak`).
@@ -211,7 +211,8 @@ rm -rf ~/.config/hypr
 rm -rf ~/.config/kitty
 rm -rf ~/.config/lsd
 rm -rf ~/.config/meowrch-code-theme
-rm -rf ~/.config/mewline
+rm -rf ~/.config/niri
+rm -f ~/.config/meowrch/wallpaper.conf
 rm -rf ~/.config/micro
 rm -rf ~/.config/pawlette
 rm -rf ~/.config/polybar
@@ -256,6 +257,9 @@ rm -f ~/.local/bin/resetxdgportal.sh
 rm -f ~/.local/bin/screen-lock.sh
 rm -f ~/.local/bin/screenshot.sh
 rm -f ~/.local/bin/set-wallpaper.sh
+rm -f ~/.local/bin/meowrch-wallpaper ~/.local/bin/menu-dispatch.sh
+rm -f ~/.local/bin/meowrch-hyprbars ~/.local/bin/mewline-qs-dir.sh
+rm -rf ~/.local/bin/wallpaper
 rm -f ~/.local/bin/system-info.py
 rm -f ~/.local/bin/system-update.sh
 rm -f ~/.local/bin/toggle-bar.sh
@@ -295,7 +299,7 @@ rm -f ~/.icons/default/index.theme
 
 ```bash
 rm -rf ~/.cache/mewline
-rm -rf ~/.cache/quickshell   # only if you used the Quickshell build of Mewline
+rm -f ~/.cache/quickshell/settings_prefs.json
 rm -rf ~/.local/state/meowrch
 rm -rf ~/.local/state/pawlette
 ```
@@ -307,7 +311,7 @@ rm -rf ~/.local/state/pawlette
 Meowrch installs packages defined in `Builder/packages.py`.
 
 <details>
-<summary>Commands to remove all preinstalled packages</summary>
+<summary>Package list examples to check against your install</summary>
 
 #### BASE (pacman)
 
@@ -349,7 +353,7 @@ sudo pacman -Rns fish
 #### BASE (AUR)
 
 ```bash
-yay -Rns meowrch-settings meowrch-tools update-grub visual-studio-code-bin nemo-tags hotkeyhub-bin pwvucontrol bibata-cursor-theme-bin tela-circle-icon-theme-dracula pawlette firefox-gnome-theme cava pokemon-colorscripts ttf-meslo-nerd-font-powerlevel10k
+yay -Rns meowrch-settings meowrch-tools update-grub visual-studio-code-bin nemo-tags hotkeyhub-bin pwvucontrol bibata-cursor-theme-bin tela-circle-icon-theme-dracula pawlette firefox-gnome-theme cava pokemon-colorscripts ttf-meslo-nerd-font-powerlevel10k mewline-qs
 ```
 
 **If you selected BSPWM (AUR):**
@@ -361,7 +365,7 @@ yay -Rns xkb-switch betterlockscreen
 **If you selected Hyprland (AUR):**
 
 ```bash
-yay -Rns hyprprop grimblast-git mewline
+yay -Rns hyprprop grimblast-git
 ```
 
 </details>
@@ -372,17 +376,17 @@ yay -Rns hyprprop grimblast-git mewline
 - `meowrch-tools`
 - `update-grub`
 - `pawlette`
-- `mewline`
+- `mewline-qs`
 - `hotkeyhub-bin`
 - `nemo-tags`
 - `pwvucontrol`
 - `visual-studio-code-bin`
 - themes/icons/cursors: `bibata-cursor-theme-bin`, `tela-circle-icon-theme-dracula`
 
-You can remove all of these with one command:
+Check `pacman -Q` and keep only the installed packages you no longer need in the command:
 
 ```bash
-yay -Rns meowrch-settings meowrch-tools update-grub pawlette mewline hotkeyhub-bin nemo-tags pwvucontrol visual-studio-code-bin bibata-cursor-theme-bin tela-circle-icon-theme-dracula
+yay -Rns meowrch-settings meowrch-tools update-grub pawlette mewline-qs hotkeyhub-bin nemo-tags pwvucontrol visual-studio-code-bin bibata-cursor-theme-bin tela-circle-icon-theme-dracula
 ```
 
 If you enabled Chaotic AUR, at minimum remove:

@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside, FileTree } from '@astrojs/starlight/components';
 
-Начиная с 4.x конфигурация Hyprland в Meowrch написана на **Lua** вместо `hyprland.conf`. Точка входа подключает набор модулей, а ваши личные изменения лежат в отдельном файле, который загружается последним — поэтому обновления не конфликтуют с вашими правками.
+Начиная с 4.x конфигурация Hyprland в Meowrch написана на **Lua** вместо `hyprland.conf`. Личные настройки лежат в отдельном файле `userprefs.lua`, который Meowrch не перезаписывает. После него загружается модуль режима рабочего стола.
 
 ## Структура
 
@@ -23,6 +23,7 @@ import { Aside, FileTree } from '@astrojs/starlight/components';
     - keybindings.lua
     - windowrules.lua
     - appearance.lua
+    - desktop-mode.lua
     - general.lua
     - gpu-env.lua
   - workflows/
@@ -48,6 +49,7 @@ require("default/windowrules")
 require("default/appearance")
 require("default/general")
 require("userprefs")
+require("default/desktop-mode")
 ```
 
 ## Личные правки
@@ -72,7 +74,7 @@ hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty"), { description = "Open termin
 
 ## Автозапуск
 
-`default/autostart.lua` запускает службы сессии через `uwsm-launcher.sh`: агент Polkit, SwayNC, Hypridle, демон `awww`, `udiskie`, историю буфера обмена, панель (`toggle-bar.sh --start`), службу Meowrch UWSM и текущие обои.
+`default/autostart.lua` запускает панель и службы сессии, восстанавливает выбранные обои и загружает Hyprbars, если плагин собран. `awww` запускается только для фото. Плагин не включает плавающие окна сам: см. [Desktop Mode](/ru/meowrch-base/ecosystem/mewline/desktop-mode/).
 
 ## Применение изменений
 

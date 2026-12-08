@@ -23,11 +23,11 @@ Meowrch tries to avoid all three failures at once.
 
 | Area | Decision | Why |
 | :--- | :--- | :--- |
-| Session | BSPWM (X11) **and** Hyprland (Wayland) | Pick stability or modern features; both share one hotkey layout |
-| Bar | Polybar / Waybar / Mewline, switchable at runtime | You are not locked into one panel |
-| Notifications | SwayNC on both sessions | One daemon instead of Dunst + SwayNC |
+| Session | BSPWM on X11, Hyprland and Niri on Wayland | Pick a window layout; the main shortcuts stay the same |
+| Bar | Mewline QS or Waybar / Polybar, switchable at runtime | You are not locked into one panel |
+| Notifications | Mewline, with SwayNC on Wayland and Dunst on X11 as alternatives | Notifications still work with other bars |
 | Theming | Pawlette palettes from the wallpaper | One palette recolors every config instead of N theme packs |
-| Launcher | Rofi | Fast, keyboard-driven, tiny |
+| Launcher | Mewline or Rofi | The same shortcut with any bar |
 | Terminal | Kitty | GPU-accelerated, minimal footprint |
 | File manager | Nemo + nemo-tags | Familiar UX, plus tagging the community had been asking for |
 | Screenshots | Grim/Slurp + Satty | Native Wayland capture and annotation without an Electron app |
@@ -46,14 +46,13 @@ All of them are open source and work outside Meowrch too.
 
 ## What this means for your system
 
-<Aside type="tip" title="1 GB RAM at idle">
-The default session idles around 1 GB of RAM with the full ecosystem running. That is the practical result of the rule above: lightweight components, one bar instead of three, one notification daemon, and no Electron apps in the base setup.
+<Aside type="tip" title="What affects memory use">
+Memory use depends on the session and the apps you have open. For example, photos need no separate video player; video and shaders use resources while running. See [meowrch-settings](/en/optimization/performance-advantages/) to check the system settings.
 </Aside>
 
 You are free to replace anything — that is the Arch way — but you can expect the defaults to be chosen with this trade-off in mind.
 
 ## Trade-offs we accept
 
-- **Dart Sass at install time**: Mewline styles are compiled with `dart-sass`, which adds a dependency but keeps the running process small.
-- **Python UI**: Fabric is not the fastest toolkit, but the process is idle most of the time and the code stays hackable.
+- **Mewline on Quickshell**: the bar and widgets share a QML interface. Waybar and Polybar remain available.
 - **No installer for every distro**: Builder targets Arch; ports are maintained by the community.

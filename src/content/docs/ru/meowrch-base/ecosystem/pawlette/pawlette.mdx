@@ -1,6 +1,6 @@
 ---
 title: Что такое Pawlette?
-description: Pawlette 2.0 в Meowrch 4.1.1 — палитры из обоев, статические темы, движок шаблонов .pawlette, плагины и сообщения, которые вы можете увидеть
+description: Pawlette 2.0 в Meowrch 4.2.0 — палитры из обоев, статические темы, движок шаблонов .pawlette, плагины и сообщения, которые вы можете увидеть
 sidebar:
   order: 1
 ---
@@ -9,9 +9,9 @@ import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 **Pawlette** — движок тем Meowrch. Вместо тяжёлого набора готовых конфигов он строит **палитру** — из обоев, hex-цвета или статической темы — и рендерит ею каждый шаблон `.pawlette` в `~/.config`. Затем плагины применяют результат к запущенным приложениям.
 
-В 4.1.1 весь процесс виден на экране: вы нажимаете `Super + T`, выбираете тему, и через секунду бар, терминал, лончер и границы окон меняют цвет одновременно. Под капотом это четыре отдельных шага, и понимание их делает сообщения об ошибках читаемыми.
+Нажмите `Super + T` и выберите палитру. Pawlette применит цвета к панели, терминалу и другим приложениям. Если одно из них не перекрасилось, полезно знать, на каком шаге это произошло.
 
-<Aside type="note" title="В 4.1.1 используется Pawlette 2.0">
+<Aside type="note" title="В 4.2.0 используется Pawlette 2.0">
 Старый сценарий с магазином тем (`pawlette get-store-themes`, `install-theme`, `update-theme`) удалён. Если вы обновились с 3.x, один раз выполните `pawlette migrate-from-v1`.
 </Aside>
 
@@ -50,7 +50,7 @@ import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 3. **Решите, должна ли поменяться и сама картинка**
 
-   `pawlette apply` меняет только цвета. Чтобы эта же картинка стала фоном рабочего стола, используйте `Super + W` или `set-wallpaper.sh` — см. [Обои](/ru/meowrch-base/customization/wallpapers/). Если хотите связать их навсегда, включите динамическую тему в `Super + T`.
+   `pawlette apply` меняет только цвета. Чтобы эта же картинка стала фоном рабочего стола, используйте `Super + W` или `meowrch-wallpaper apply` — см. [Обои](/ru/meowrch-base/customization/wallpapers/). Если хотите связать их навсегда, включите [динамическую тему](/ru/meowrch-base/customization/themes/#динамическая-тема-от-обоев).
 
 </Steps>
 
@@ -182,7 +182,7 @@ pawlette render --dry-run
 cat ~/.local/state/meowrch/dynamic_theme
 ```
 
-`0` — выключено. Выбор статической темы в `Super + T` всегда пишет `0`; включите динамическую тему первой строкой того же меню. И помните, что хук Pawlette вызывает только `set-wallpaper.sh`: смена обоев напрямую через `awww img` или `feh` меняет картинку, но не перекрашивает систему.
+`0` — выключено. Как включить перекраску, см. в [гайде по темам](/ru/meowrch-base/customization/themes/#динамическая-тема-от-обоев). Смена обоев напрямую через `awww img` или `feh` оставит старую палитру: хук находится в `meowrch-wallpaper`.
 
 ### Цвета выглядят неправильно
 
@@ -190,7 +190,7 @@ cat ~/.local/state/meowrch/dynamic_theme
 
 ## Конфигурация
 
-`~/.config/pawlette/pawlette.toml` необязателен. В дотфайлах Meowrch 4.1.1 он выглядит так:
+`~/.config/pawlette/pawlette.toml` необязателен. В дотфайлах Meowrch 4.2.0 он выглядит так:
 
 ```toml
 backend = "matugen"
@@ -278,7 +278,7 @@ if pgrep -x waybar &>/dev/null; then
 fi
 ```
 
-В дотфайлах 4.1.1 лежит 12 плагинов: `hypr-reload`, `waybar-reload`, `kitty-reload`, `cava-reload`, `dunst-reload`, `swaync-reload`, `xrdb-merge`, `bspwm-recolor-borders`, `adw-gtk3-recolor`, `tela-folder`, `telegram` и `pywal-compat` (он пишет палитру в `~/.cache/wal/` для программ, ожидающих файлы pywal).
+В 4.2.0 добавлены плагины для Zed, Obsidian, Konsole, KeePassXC, Steam (с Millennium) и обновления темы VS Code. [Как каждое приложение получает цвета](https://github.com/meowrch/meowrch/blob/v4.2.0/docs/application-themes.md).
 
 ## Где что лежит
 

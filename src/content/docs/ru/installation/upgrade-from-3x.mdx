@@ -19,12 +19,12 @@ import { Steps, Aside } from '@astrojs/starlight/components';
 | :--- | :--- | :--- |
 | Темы | Pawlette 1 с магазином тем (`get-store-themes`, `install-theme`, `update-theme`), патчи `.prepaw`/`.postpaw`/`.jsonpaw` | Pawlette 2 с палитрами и шаблонами `.pawlette` (`apply`, `render`) |
 | Конфиг Hyprland | `hyprland.conf` + `bind = MOD,KEY,dispatch,param` | Lua: `hyprland.lua` + `default/*.lua`, `hl.bind(...)` |
-| Обои | `swww` на Wayland | `awww` (поддерживаемый форк) |
+| Обои | `swww` на Wayland | `awww` для фото; в 4.2.0 добавлены [живые обои](/ru/meowrch-base/customization/wallpapers/) |
 | GPU-драйверы | `chwd` с локальным репозиторием `cachyos-local` | `GpuDriversManager` в Builder |
-| Уведомления | Dunst в BSPWM | SwayNC в обеих сессиях |
+| Уведомления | Dunst в BSPWM | Mewline; SwayNC на Wayland и Dunst на X11 остаются запасными вариантами |
 | Скриншоты | Flameshot | `satty` + `grim`/`slurp`/`maim` |
 | Аудио-микшер | `pavucontrol` | `pwvucontrol` |
-| Mewline | Панель на Python/Fabric с `config.json` | Та же сборка в 4.x; `mewline-qs` (Quickshell) — отдельный проект, в 4.1 не выпущен |
+| Mewline | Панель на Python/Fabric с `config.json` | В 4.2.0 — [Mewline QS](/ru/meowrch-base/ecosystem/mewline/mewline/) на Quickshell |
 
 ## Шаги миграции
 
@@ -58,9 +58,9 @@ import { Steps, Aside } from '@astrojs/starlight/components';
    ~/.local/bin/set-wallpaper.sh --current
    ```
 
-5. **Добавьте клавиши островка (по желанию)**
+5. **Проверьте горячие клавиши**
 
-   Клавиши Mewline сами не устанавливаются, потому что `Super + A/W/V/T` заняты Rofi-меню. Нужные привязки добавьте в `~/.config/hypr/userprefs.lua` через `hl.bind(...)`.
+   В 4.2.0 `Super + A/W/V/T` уже открывают меню Mewline или Rofi. Если переносите `userprefs.lua`, не копируйте привязки к старому `fabric-cli`: новая панель их не использует.
 
 6. **Удалите остатки**
 

@@ -28,9 +28,9 @@ Each letter combined with Super is chosen deliberately — it should create a di
 - **Super + T** = **T**heme — switches color theme
 - **Super + C** = **C**olor — color picker to identify colors on screen
 - **Super + L** = **L**ock — locks the screen
-- **Super + P** = **P**in — floats the window and pins it on top of others
-- **Super + V** = clipboard history — the Rofi list of everything you copied
-- **Super + N** = **N**otifications — toggle the SwayNC notification center
+- **Super + P** = control centre for Wi-Fi, Bluetooth and sound. To pin a window on Hyprland or BSPWM, press `Super + Shift + Space`.
+- **Super + V** = clipboard history — recent clipboard entries in Mewline or Rofi
+- **Super + N** = **N**otifications — toggle the notification centre
 - **Super + B** = **B**ar — show/hide panel
 - **Super + E** = **E**xplorer — opens file manager
 - **Super + Q** = **Q**uit — closes active window
@@ -53,7 +53,7 @@ When you add **Shift** to Super, you move to the launch level for specific appli
 - **Super + Shift + O** = **O**bsidian (notes)
 - **Super + Shift + P** = **P**wvucontrol (PipeWire mixer)
 - **Super + Shift + Y** = **Y**azi (terminal file manager)
-- **Super + Shift + B** = next **B**ar (cycle mewline/waybar on Hyprland, mewline/polybar on BSPWM)
+- **Super + Shift + B** = next **B**ar (switch between Mewline and Waybar on Wayland, or Mewline and Polybar on X11)
 
 <Aside type="tip">
 **Simple logic:** Super performs system action, Super + Shift launches application. The letter always hints at the name.
@@ -66,7 +66,7 @@ These six application binds live in `~/.config/hypr/userprefs.lua` on Hyprland a
 When you hold **Ctrl** with Super, you manage **workspaces**:
 
 - **Super + Ctrl + ←/→** = previous / next workspace on the current monitor
-- **Super + Ctrl + ↓** = jump to first empty workspace
+- **Super + Ctrl + ↓** = jump to the first empty workspace on Hyprland and BSPWM, or to the next workspace on Niri
 - **Super + Wheel** = scroll through workspaces (on Hyprland the search covers all monitors, on BSPWM it stays on the current one)
 
 **Logic:** Ctrl means "control" over the entire environment, not just a single window.
@@ -86,7 +86,7 @@ When you hold **all three keys** (Super + Shift + Ctrl), you get maximum control
 - **Super + Shift + Ctrl + ←/↑/→/↓** = move window in space
 
 <Aside type="caution" title="On BSPWM the Shift + arrows are taken">
-`~/.config/bspwm/sxhkdrc` in 4.1.1 declares `super + shift + Right` (and the other three arrows) twice: first as a **swap** of the focused window, later as a **resize**. sxhkd keeps the first grab and warns about the interference, so on BSPWM these arrows swap windows and the resize block never runs. Resizing there is done by dragging a border or with `bspc node -z`. `Super + Shift + Ctrl + arrows` exists as well, but it calls the same `bspc node -s` swap.
+`~/.config/bspwm/sxhkdrc` declares `super + shift + Right` (and the other three arrows) twice: first as a **swap** of the focused window, later as a **resize**. sxhkd keeps the first grab and warns about the interference, so on BSPWM these arrows swap windows and the resize block never runs. Resizing there is done by dragging a border or with `bspc node -z`. `Super + Shift + Ctrl + arrows` exists as well, but it calls the same `bspc node -s` swap.
 </Aside>
 
 ### Numbers — for Workspaces
@@ -118,7 +118,7 @@ Some keys are so obvious they don't require associations:
 - **Super + Print** = full-screen screenshot, straight to the clipboard
 - **Ctrl + Shift + Esc** = system monitor (`btop` in kitty, like Task Manager in Windows)
 - **Super + Enter** = terminal (universal convention in tiling WMs)
-- **Super + &#96;** = emoji picker on Hyprland, **Super + .** on BSPWM — the same idea, but the two configs picked different keys
+- **Super + .** = emoji picker (Hyprland binds the physical key as `code:60`).
 - **Super + /** = hotkey cheatsheet (`/` for help)
 - **Super + Space** = toggle floating mode
 
@@ -135,7 +135,7 @@ Instead of rote memorization, try this approach:
    - Super + Shift + Ctrl = window movement
 
 <Aside type="caution">
-**Exception:** Some combinations differ — `Super + S` for the special workspace exists only on Hyprland, `Super + Delete` ends the session on both — but there are very few, and they'll quickly become muscle memory.
+**Exception:** Some combinations differ — `Super + S` opens the special workspace on Hyprland and the overview on Niri, `Super + Delete` ends the session in all three — but there are very few, and they'll quickly become muscle memory.
 </Aside>
 
 ## Customization: Follow the Philosophy
@@ -148,4 +148,4 @@ When adding your own hotkeys, **follow the same philosophy**:
 - Use Ctrl for actions affecting the entire environment
 - Don't break existing patterns — it creates cognitive dissonance
 
-The complete list of what ships in 4.1.1 is on the [hotkeys cheat sheet](/en/meowrch-base/hotkeys/meowrch-hotkeys/).
+The shortcut list for each session is on the [hotkeys cheat sheet](/en/meowrch-base/hotkeys/meowrch-hotkeys/).

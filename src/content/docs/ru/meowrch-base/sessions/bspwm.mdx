@@ -16,6 +16,7 @@ X11-сессия построена на BSPWM и sxhkd. Конфиг разби
 - ~/.config/bspwm/
   - bspwmrc
   - default/
+    - quickshell.sh
     - initial.sh
     - monitors.sh
     - appearance.sh
@@ -33,6 +34,7 @@ X11-сессия построена на BSPWM и sxhkd. Конфиг разби
 `bspwmrc` подключает модули по порядку и затем применяет пользовательские настройки:
 
 ```bash
+~/.config/bspwm/default/quickshell.sh
 ~/.config/bspwm/default/initial.sh
 ~/.config/bspwm/default/monitors.sh
 ~/.config/bspwm/default/autostart.sh
@@ -47,8 +49,9 @@ X11-сессия построена на BSPWM и sxhkd. Конфиг разби
 | :--- | :--- |
 | `initial.sh` | Базовые настройки, рамки, отступы, правила по умолчанию |
 | `monitors.sh` | Раскладка мониторов через `xrandr` |
-| `appearance.sh` | Picom, цвета, восстановление обоев |
-| `autostart.sh` | Агент Polkit, уведомления, слушатели буфера, панель |
+| `appearance.sh` | Цвета, рамки и отступы |
+| `autostart.sh` | Picom, агент Polkit, панель и восстановление обоев |
+| `quickshell.sh` | Передача фокуса окнам Mewline на X11 |
 | `windowrules.sh` | Правила плавающих/полноэкранных окон по приложениям |
 | `clipboard.sh` | Связка `clipnotify` + `cliphist` |
 

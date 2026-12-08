@@ -16,6 +16,7 @@ The X11 session is built on BSPWM + sxhkd. The config is split into small shell 
 - ~/.config/bspwm/
   - bspwmrc
   - default/
+    - quickshell.sh
     - initial.sh
     - monitors.sh
     - appearance.sh
@@ -33,6 +34,7 @@ The X11 session is built on BSPWM + sxhkd. The config is split into small shell 
 `bspwmrc` sources the modules in order and then applies user tweaks:
 
 ```bash
+~/.config/bspwm/default/quickshell.sh
 ~/.config/bspwm/default/initial.sh
 ~/.config/bspwm/default/monitors.sh
 ~/.config/bspwm/default/autostart.sh
@@ -47,8 +49,9 @@ The X11 session is built on BSPWM + sxhkd. The config is split into small shell 
 | :--- | :--- |
 | `initial.sh` | Basic settings, borders, gaps, window rules defaults |
 | `monitors.sh` | Monitor layout through `xrandr` |
-| `appearance.sh` | Picom, colors, wallpaper restore |
-| `autostart.sh` | Polkit agent, notifications, clipboard listeners, status bar |
+| `appearance.sh` | Colours, borders and gaps |
+| `autostart.sh` | Picom, Polkit agent, bar and wallpaper restore |
+| `quickshell.sh` | Passes focus to Mewline windows on X11 |
 | `windowrules.sh` | Per-application floating/fullscreen rules |
 | `clipboard.sh` | `clipnotify` + `cliphist` pipeline |
 

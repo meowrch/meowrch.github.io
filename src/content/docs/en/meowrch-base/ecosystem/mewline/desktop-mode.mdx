@@ -1,0 +1,41 @@
+---
+title: Desktop Mode
+description: Use floating windows, title bars and a dock in Mewline on Hyprland
+sidebar:
+  order: 2
+---
+
+If you would rather move windows with the mouse, there is no need to leave Hyprland. Mewline's **Desktop Mode** gives windows draggable title bars and a dock along the bottom of the screen.
+
+## Turn it on
+
+1. Log in to **Hyprland**. Windows still tile when you log in — the mode starts off.
+2. Click **Desktop** on the left side of the Mewline bar, or press **`Super + F11`**.
+3. Click the same button or press the same keys again to go back to tiling.
+
+:::note[Mewline and Hyprland are required]
+This mode is experimental and only works on Hyprland. If you switched to Waybar, press `Super + Shift + B` to get back to Mewline.
+:::
+
+## What changes
+
+- **Title bars.** Drag a window by its title bar or resize it by its edges. The buttons minimise, maximise and close it. Double-click the title bar to toggle maximising.
+- **Snapping.** With Hyprbars `1.1-mewline`, drop a title bar at the left or right edge to fill half the screen, or at the top edge to maximise it.
+- **Dock.** The **Applications** button opens the app list even if you have no windows open. Click a window icon to focus or restore it, even from another workspace. Maximising leaves the dock visible; full screen does not.
+- **Back to tiling.** Minimised windows are restored, and windows made floating by Desktop Mode tile again. The old tile layout is not reconstructed exactly. Pinned, grouped, full-screen and special-workspace windows are not made floating.
+
+## If the Desktop button or title bars are missing
+
+A plugin called **Hyprbars** draws the title bars. Builder tries to build it during a fresh Hyprland install. If you migrated from 4.1 to 4.2, build it manually. The same command works for a rebuild after a Hyprland update. Run it **without `sudo`**:
+
+```bash
+~/.local/bin/meowrch-hyprbars build
+```
+
+After a successful build, log out of Hyprland and back in. The plugin must match your installed Hyprland build. If the helper reports an incompatibility, leave Desktop Mode off until a compatible helper is available. Normal tiling works without the plugin.
+
+Hyprland **0.57.2** is the version tested for this release. Building needs matching Hyprland and Lua headers, Git, Python, a C++ compiler, Make and `pkg-config`. Do not load stock Hyprbars alongside the Mewline version.
+
+If Mewline closes while the mode is on, run `hyprctl eval 'MewlineDesktop.set_enabled(false)'` to return to tiling.
+
+[More on Hyprbars and recovering the tiled layout](https://github.com/meowrch/meowrch/blob/v4.2.0/docs/hyprland-desktop-mode.md)

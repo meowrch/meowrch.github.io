@@ -3,7 +3,7 @@ title: "Builder: Техническая документация"
 description: "Как устроен автоматический установщик Meowrch 4.x: опрос, пакеты, GPU-драйверы, компоненты загрузки и пост-установка"
 ---
 
-Builder — автоматический установщик Meowrch для Arch Linux, написанный на Python. Он проводит интерактивный опрос, устанавливает пакеты, копирует дотфайлы для Hyprland (Wayland) и/или BSPWM (X11) и завершает установку системной интеграцией (SDDM, Plymouth, GRUB, драйверы).
+Builder — установщик Meowrch для Arch Linux. Он спрашивает, что установить, затем разворачивает настройки выбранных сессий: Hyprland и Niri на Wayland, BSPWM на X11. При необходимости настраивает SDDM, Plymouth, GRUB и видеодрайверы.
 
 Пошаговая инструкция для пользователя — в [полном руководстве по установке](/ru/installation/complete-guide/).
 
@@ -39,12 +39,12 @@ self.build_options: BuildOptions = Question.get_answers()
 1. **Бэкап** — сохранить текущую конфигурацию (`./backup/`)
 2. **Компоненты загрузки** — любые из `grub`, `plymouth`, `sddm`
 3. **GPU-драйверы** — `nvidia`, `intel`, `amd`; найденные через `lspci` карты отмечены заранее
-4. **Оконные менеджеры** — `hyprland` и/или `bspwm`
+4. **Оконные менеджеры** — `hyprland`, `bspwm`, `niri`; можно выбрать несколько
 5. **AUR-помощник** — `yay`, `paru` или `yay-bin` (по умолчанию)
 6. **Chaotic AUR** — готовые AUR-пакеты для более быстрой установки
 7. **Расширения Firefox** — Dark Reader, uBlock Origin, TWP, Unpaywall, Voice Over Translation
 8. **Оболочка** — `fish` или `zsh`
-9. **Опциональные пакеты** — категории `useful`, `development`, `social_media`, `games`, `entertainment`, `office`
+9. **Опциональные пакеты** — например, игры, программы для работы и раздел `wallpapers` с проигрывателями для живых обоев
 
 :::tip
 Некоторые ответы меняют набор пакетов: невыбранные оболочки, компоненты загрузки и `update-grub` убираются из списка. Если в системе уже есть `dracut`, Builder не ставит `mkinitcpio`.
@@ -77,8 +77,10 @@ Builder создаёт стандартные пользовательские �
 | Группа | Примеры |
 | :--- | :--- |
 | База (pacman) | `base-devel`, `pipewire`, `kitty`, `nemo`, `firefox`, `yazi`, `fastfetch`, `btop`, `matugen`, `satty`, `rofi`, шрифты |
-| Под оконный менеджер | Hyprland: `hyprland`, `waybar`, `awww`, `hyprlock`, `hypridle`, `swaync`, `grim`, `slurp` · BSPWM: `bspwm`, `sxhkd`, `picom`, `polybar`, `dunst`, `feh`, `maim` |
-| AUR | `meowrch-settings`, `meowrch-tools`, `pawlette`, `mewline`, `nemo-tags`, `hotkeyhub-bin`, `pwvucontrol`, `visual-studio-code-bin`, `bibata-cursor-theme-bin`, `firefox-gnome-theme` |
+| Под оконный менеджер | Hyprland: `hyprland`, `waybar`, `awww` · BSPWM: `bspwm`, `sxhkd`, `picom`, `polybar`, `feh` · Niri: `niri`, `xwayland-satellite`, `waybar`, `awww` |
+| AUR | `meowrch-settings`, `meowrch-tools`, `pawlette`, `quickshell`, `mewline-qs`, `nemo-tags`, `hotkeyhub-bin`, `pwvucontrol` |
+
+Mewline QS ставится для всех сессий. Фото работают без дополнительных пакетов; для видео, Wallpaper Engine и шейдеров выберите нужное в категории `wallpapers`. Эти пакеты можно [поставить позже](/ru/meowrch-base/customization/wallpapers/).
 
 ### 5. GPU-драйверы
 

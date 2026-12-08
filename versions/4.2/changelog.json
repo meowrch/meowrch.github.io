@@ -1,0 +1,36 @@
+{
+  "label": "4.2.0",
+  "summary": {
+    "ru": "В 4.2.0 появился третий оконный менеджер, обновилась панель и добавились живые обои. Здесь — куда нажать и что проверить, если не заработало.",
+    "en": "4.2.0 adds a third window manager, a new bar, and live wallpapers. Start here to see how to use them and what to check if something is missing."
+  },
+  "highlights": [
+    {
+      "ru": "Mewline теперь на Quickshell во всех трёх сессиях. Для меню обоев и приложений больше не нужно держать Alt.",
+      "en": "Mewline now uses Quickshell in all three sessions. Wallpaper and app menus no longer need the extra Alt key."
+    },
+    {
+      "ru": "Super + W открывает фото, видео, Wallpaper Engine и шейдеры. Super + F11 в Hyprland включает режим рабочего стола с доком и заголовками окон.",
+      "en": "Super + W opens photos, videos, Wallpaper Engine and shaders. Super + F11 on Hyprland toggles Desktop Mode with a dock and title bars."
+    },
+    {
+      "ru": "Niri можно выбрать в Builder или добавить командой meowrch wm add niri. Появились новые темы приложений, а гайд по оптимизациям показывает, что делает meowrch-settings и как это проверить.",
+      "en": "Choose Niri in Builder or add it with meowrch wm add niri. There are more app themes, and the optimisation guide explains what meowrch-settings does and how to check it."
+    }
+  ],
+  "entries": [
+    { "path": "meowrch-base/ecosystem/mewline/mewline", "type": "changed" },
+    { "path": "meowrch-base/ecosystem/mewline/desktop-mode", "type": "new" },
+    { "path": "meowrch-base/ecosystem/mewline/configuration", "type": "changed" },
+    { "path": "meowrch-base/customization/wallpapers", "type": "changed" },
+    { "path": "meowrch-base/customization/themes", "type": "changed" },
+    { "path": "optimization/performance-advantages", "type": "changed" },
+    { "path": "meowrch-base/sessions/niri", "type": "new" },
+    { "path": "meowrch-base/hotkeys/meowrch-hotkeys", "type": "changed" },
+    { "path": "meowrch-base/tour", "type": "changed" },
+    { "path": "installation/updating", "type": "changed" },
+    { "path": "usage/cli", "type": "changed" },
+    { "path": "installation/builder", "type": "changed" },
+    { "path": "introduction/overview", "type": "changed" }
+  ]
+}

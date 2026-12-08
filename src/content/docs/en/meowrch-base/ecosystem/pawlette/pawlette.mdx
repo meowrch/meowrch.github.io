@@ -1,6 +1,6 @@
 ---
 title: What is Pawlette?
-description: Pawlette 2.0 in Meowrch 4.1.1 — palettes from wallpapers, static themes, the .pawlette template engine, plugins and the messages you may see
+description: Pawlette 2.0 in Meowrch 4.2.0 — palettes from wallpapers, static themes, the .pawlette template engine, plugins and the messages you may see
 sidebar:
   order: 1
 ---
@@ -9,9 +9,9 @@ import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 **Pawlette** is the theme engine of Meowrch. Instead of shipping a heavy pack of prebuilt configs, it builds a **palette** — from a wallpaper, a hex color or a static theme — and renders every `.pawlette` template in `~/.config` with that palette. Plugins then apply the result to running applications.
 
-In 4.1.1 the flow is what you see on screen: you press `Super + T`, pick a theme, and within a second the bar, terminal, launcher and window borders change color together. Under the hood that is four separate stages, and knowing them makes error messages readable.
+Press `Super + T` and pick a palette. Pawlette applies the colours to the bar, terminal and other apps. If one of them does not change, it helps to know which step failed.
 
-<Aside type="note" title="Version 4.1.1 uses Pawlette 2.0">
+<Aside type="note" title="Version 4.2.0 uses Pawlette 2.0">
 The old theme-store workflow (`pawlette get-store-themes`, `install-theme`, `update-theme`) was removed. If you upgraded from 3.x, run `pawlette migrate-from-v1` once.
 </Aside>
 
@@ -50,7 +50,7 @@ This is the short path for "make my desktop look like this picture / this color 
 
 3. **Decide whether the wallpaper itself should change too**
 
-   `pawlette apply` only changes colors. To make the same picture the desktop background, use `Super + W` or `set-wallpaper.sh` — see [Wallpapers](/en/meowrch-base/customization/wallpapers/). If you want the two linked forever, enable dynamic theming in `Super + T`.
+   `pawlette apply` only changes colors. To make the same picture the desktop background, use `Super + W` or `meowrch-wallpaper apply` — see [Wallpapers](/en/meowrch-base/customization/wallpapers/). If you want the two linked forever, turn on the [dynamic theme](/en/meowrch-base/customization/themes/#dynamic-theme-from-the-wallpaper).
 
 </Steps>
 
@@ -182,7 +182,7 @@ Check the flag the wallpaper script reads:
 cat ~/.local/state/meowrch/dynamic_theme
 ```
 
-`0` means off. Selecting a static theme in `Super + T` always writes `0`; turn dynamic theming back on with the first row of the same menu. Also remember that only `set-wallpaper.sh` calls the Pawlette hook: changing the wallpaper with `awww img` or `feh` directly changes the picture without recoloring the system.
+`0` means off. For the toggle, see the [theme guide](/en/meowrch-base/customization/themes/#dynamic-theme-from-the-wallpaper). Calling `awww img` or `feh` directly leaves the old palette in place: the hook is in `meowrch-wallpaper`.
 
 ### Colors look wrong
 
@@ -190,7 +190,7 @@ cat ~/.local/state/meowrch/dynamic_theme
 
 ## Configuration
 
-`~/.config/pawlette/pawlette.toml` is optional. The Meowrch 4.1.1 dotfiles ship it as:
+`~/.config/pawlette/pawlette.toml` is optional. The Meowrch 4.2.0 dotfiles ship it as:
 
 ```toml
 backend = "matugen"
@@ -278,7 +278,7 @@ if pgrep -x waybar &>/dev/null; then
 fi
 ```
 
-The 4.1.1 dotfiles ship 12 plugins: `hypr-reload`, `waybar-reload`, `kitty-reload`, `cava-reload`, `dunst-reload`, `swaync-reload`, `xrdb-merge`, `bspwm-recolor-borders`, `adw-gtk3-recolor`, `tela-folder`, `telegram` and `pywal-compat` (which writes the palette to `~/.cache/wal/` for programs that expect pywal files).
+4.2.0 adds plugins for Zed, Obsidian, Konsole, KeePassXC, Steam (with Millennium), and VS Code theme updates. See [how each app picks up its colours](https://github.com/meowrch/meowrch/blob/v4.2.0/docs/application-themes.md).
 
 ## Where files live
 

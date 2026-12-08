@@ -1,62 +1,40 @@
 ---
 title: Обновление Meowrch
-description: Как обновить Meowrch 4.x — update-meowrch, таймер проверки обновлений и миграции между релизами
+description: Как перейти на Meowrch 4.2.0 с 4.1 и где найти резервную копию
 sidebar:
   order: 3
 ---
 
-import { Steps, Aside } from '@astrojs/starlight/components';
+## Переход с 4.1 на 4.2.0
 
-В Meowrch есть командная строка (`meowrch`, входит в `meowrch-tools`). Она сравнивает установленную версию с последним релизом на GitHub и запускает подходящую миграцию, если она существует. Команда `update-meowrch` осталась как алиас для `meowrch update`.
-
-## Проверка обновлений
+Сначала обновите **`meowrch-tools`**: для этого перехода нужен пакет версии **3.2.1 или новее**. Именно в нём новая команда `meowrch` и резервное копирование перед миграцией.
 
 ```bash
-meowrch update
+yay -S meowrch-tools
+meowrch update 4.2.0
 ```
 
-Команда:
+`meowrch update` без номера обновляет до последнего доступного релиза с миграцией. Старый вызов `update-meowrch` тоже работает.
 
-1. читает версию из `/usr/local/share/meowrch/users/$USER/version`
-2. запрашивает у GitHub список релизов и берёт самый новый тег
-3. ищет файл миграции (`migrate_to_<версия>.py` или вариант `_light`), приложенный к релизу
-4. скачивает и запускает его либо сообщает, что миграция не нужна
+Прочитайте, что предлагает изменить миграция, прежде чем подтвердить запуск. Она обновит пакеты (`pacman -Syu`) и заменит часть конфигов. `~/.config/hypr/userprefs.lua` и `~/.config/niri/userprefs.kdl` не перезаписываются. Перед запуском `meowrch` сохраняет `~/.config` и состояние Pawlette в `~/.local/state/meowrch/backups/` и выводит путь к архиву. Свои обои из `~/.local/share/wallpapers/`, если они больше нигде не лежат, лучше сохранить отдельно.
 
-<Aside type="caution" title="Не обновляйтесь из сломанной установки">
-Если существует `/usr/local/share/meowrch/users/$USER/.installing`, значит прошлый запуск прервался. Завершите установку или переустановите Meowrch — в таком состоянии `meowrch update` откажется продолжать.
-</Aside>
+:::tip[После обновления]
+Войдите в сессию заново, чтобы запустилась панель `mewline-qs`. Хотите попробовать кнопку **Desktop** в Hyprland? После миграции Hyprbars нужно [собрать вручную](/ru/meowrch-base/ecosystem/mewline/desktop-mode/).
+:::
 
-## Автоматические проверки
-
-`meowrch-update-checker` устанавливается как systemd-таймер для каждого пользователя. Он запускает `meowrch update check` в контексте пользовательской сессии (с `DISPLAY`/`WAYLAND_DISPLAY`) и показывает уведомление, когда доступен новый релиз.
+## Проверить, что установилось
 
 ```bash
-# Статус таймера
-systemctl status 'meowrch-update-checker@*.timer'
-
-# Запустить проверку вручную для своего пользователя
-sudo systemctl start "meowrch-update-checker@$USER.service"
+meowrch status
+meowrch update status
 ```
 
-## Обновление пакетов
+Первая команда показывает установленную версию, сессию и компоненты. Вторая — доступные миграции. Обычное обновление пакетов (`yay -Syu`) не заменяет миграцию дотфайлов Meowrch.
 
-Миграции обрабатывают только специфичные для Meowrch изменения. Системные пакеты обновляются обычными средствами:
-
-```bash
-# pacman + AUR-помощник (yay или paru)
-yay -Syu
-```
-
-<Aside type="tip" title="Бэкап перед крупным релизом">
-Перед мажорным обновлением (например, 3.x → 4.x) сделайте бэкап, как предлагает Builder при установке:
-
-```bash
-mkdir -p ~/meowrch-backup
-cp -a ~/.config ~/meowrch-backup/
-cp -a ~/.local/share/wallpapers ~/meowrch-backup/
-```
-</Aside>
+Если установщик прервался и остался файл `/usr/local/share/meowrch/users/$USER/.installing`, обновление остановится. Сначала разберитесь с [прерванной установкой](/ru/troubleshooting/installer/).
 
 ## Переход с 3.x
 
-Список несовместимостей (Pawlette 1 → 2, менеджер драйверов, `swww` → `awww`, Lua-конфиг Hyprland, клавиши Mewline) — в статье [Переход с 3.x](/ru/installation/upgrade-from-3x/).
+Если у вас 3.x, начните с [отдельного гайда](/ru/installation/upgrade-from-3x/): там про старые конфиги Hyprland и Pawlette.
+
+[Примечания к релизу 4.2.0](https://github.com/meowrch/meowrch/releases/tag/v4.2.0) · [Все команды `meowrch`](/ru/usage/cli/)

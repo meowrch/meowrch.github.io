@@ -1,10 +1,10 @@
 ---
 title: Welcome to Meowrch wiki
-description: Beautiful Arch Linux dotfiles for Hyprland (Wayland) and BSPWM (X11) with docs for installation, hotkeys, themes, wallpapers, and optimization.
+description: Meowrch on Arch Linux with Hyprland, BSPWM and Niri. Docs for installation, hotkeys, themes, wallpapers and performance.
 template: splash
 hero:
   title: <b>Welcome to<br>Meowrch Wiki</b>
-  tagline: <b>Beautiful Arch Linux dotfiles for Hyprland and BSPWM</b>
+  tagline: <b>Beautiful Arch Linux dotfiles for Hyprland, BSPWM and Niri</b>
   image:
     html: '<span class="meowrch-hero-sticker-wrap"><img id="meowrch-hero-logo" src="https://raw.githubusercontent.com/meowrch/Branding/main/logo/logo.svg" alt="Meowrch logo" loading="eager" decoding="async" width="400" height="400" /><canvas id="meowrch-hero-progress" width="400" height="400" aria-hidden="true"></canvas></span>'
   actions:
@@ -126,13 +126,13 @@ We develop an ecosystem **for the entire Linux community**, not just "making it 
   <FeatureCard
     icon="fluent:dual-screen-status-bar-24-filled"
     iconColor="package"
-    title="Two Environments"
-    body="BSPWM (X11) or Hyprland (Wayland) — stability or modernity."
+    title="Three Sessions"
+    body="Tiling in Hyprland or BSPWM, scrolling columns in Niri."
   />
 </CardGrid>
 
 :::note[Too much information? Not sure where to start?]
-Start here: **[Install Meowrch](/en/installation/complete-guide/)** • **[Hotkeys](/en/meowrch-base/hotkeys/meowrch-hotkeys/)** • **[Themes](/en/meowrch-base/customization/themes/)** • **[Wallpapers](/en/meowrch-base/customization/wallpapers/)** • **[Performance](/en/optimization/performance-advantages/)**
+Start here: **[What's new in 4.2.0](/en/changelog/)** • **[Install Meowrch](/en/installation/complete-guide/)** • **[Hotkeys](/en/meowrch-base/hotkeys/meowrch-hotkeys/)** • **[Themes](/en/meowrch-base/customization/themes/)** • **[Wallpapers](/en/meowrch-base/customization/wallpapers/)** • **[Performance](/en/optimization/performance-advantages/)**
 :::
 
 <div style="margin-top: 4rem; margin-bottom: 3rem;">
@@ -196,7 +196,7 @@ Start here: **[Install Meowrch](/en/installation/complete-guide/)** • **[Hotke
 <div style="margin-top: 4rem; margin-bottom: 3rem;">
   <h1 id="mewline" style="font-family: 'Roboto', sans-serif; font-weight: 900; font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3rem); color: var(--ctp-text); display: flex; align-items: center; justify-content: flex-start; gap: 0.75rem; margin-bottom: 2rem;">
     <Icon name="rocket" style="color: var(--ctp-mauve); width: clamp(1.6rem, 1.1rem + 1.8vw, 2.5rem); height: clamp(1.6rem, 1.1rem + 1.8vw, 2.5rem);" />
-    Mewline — Dynamic island for Linux
+    Mewline QS — the bar and dynamic island
   </h1>
 </div>
 
@@ -262,57 +262,51 @@ Start here: **[Install Meowrch](/en/installation/complete-guide/)** • **[Hotke
     Information about active window and playing music
   </PremiumCard>
   
-  <PremiumCard title="Information Menu" icon="mdi:calendar" iconColor="blue">
-    Calendar and notification history<br/>
-    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+Alt+D</code>
+  <PremiumCard title="Calendar and Notifications" icon="mdi:calendar" iconColor="blue">
+    Calendar and notification centre<br/>
+    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+D / Super+N</code>
   </PremiumCard>
   
   <PremiumCard title="App Launcher" icon="mdi:rocket-launch" iconColor="peach">
     Application launcher<br/>
-    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+Alt+A</code>
+    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+A</code>
   </PremiumCard>
   
   <PremiumCard title="Wallpapers" icon="mdi:image-multiple" iconColor="teal">
-    Wallpaper change with preview<br/>
-    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+Alt+W</code>
+    Photos, videos, Wallpaper Engine and shaders<br/>
+    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+W</code>
   </PremiumCard>
   
   <PremiumCard title="Emoji Picker" icon="mdi:emoticon-outline" iconColor="yellow">
     Emoji selection<br/>
-    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+Alt+.</code>
+    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+.</code>
   </PremiumCard>
   
   <PremiumCard title="Clipboard" icon="mdi:content-copy" iconColor="sapphire">
     Clipboard history<br/>
-    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+Alt+V</code>
+    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+V</code>
   </PremiumCard>
   
-  <PremiumCard title="Network Manager" icon="mdi:wifi" iconColor="green">
-    Wi-Fi and Ethernet<br/>
+  <PremiumCard title="Wi-Fi Networks" icon="mdi:wifi" iconColor="green">
+    Go straight to the network list<br/>
     <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+Alt+N</code>
   </PremiumCard>
   
-  <PremiumCard title="Workspaces" icon="mdi:monitor-multiple" iconColor="maroon">
-    Windows and workspaces manager<br/>
-    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+Alt+Tab</code>
+  <PremiumCard title="Desktop Mode" icon="mdi:monitor-multiple" iconColor="maroon">
+    Title bars and a dock on Hyprland<br/>
+    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+F11</code>
   </PremiumCard>
   
-  <PremiumCard title="Bluetooth" icon="mdi:bluetooth" iconColor="blue">
-    Device management<br/>
-    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+Alt+B</code>
+  <PremiumCard title="Control Centre" icon="mdi:bluetooth" iconColor="blue">
+    Wi-Fi, Bluetooth and sound<br/>
+    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+P</code>
   </PremiumCard>
 </CardGrid>
 
-:::note[Island keybindings in Meowrch dotfiles]
-The keys above are Mewline defaults. Meowrch's dotfiles bind `Super + A/W/V/T/…` to Rofi menus instead, so add the island keys to `~/.config/hypr/userprefs.lua` with `hl.bind(...)` if you want both.
-:::
+:::tip[One set of shortcuts]
+The main menus use the same shortcuts with any bar. If Mewline is not running, Rofi opens instead.
 
-:::tip[All in One Utility]
-**Yes-yes. All this is in one utility.**
-
-Instead of configuring Rofi + Waybar + Dunst + wlogout + network-manager-applet + clipboard manager — **one installation command**.
-
-**[📖 Full Mewline documentation](/en/meowrch-base/ecosystem/mewline/mewline/)** • **[🐛 Report an issue](https://github.com/meowrch/mewline/issues)**
+**[Mewline guide](/en/meowrch-base/ecosystem/mewline/mewline/)** • **[How to turn on Desktop Mode](/en/meowrch-base/ecosystem/mewline/desktop-mode/)**
 :::
 
 <div style="margin-top: 4rem; margin-bottom: 3rem;">
@@ -351,13 +345,13 @@ reboot
 
 <CardGrid>
   <PremiumCard title="Base OS" icon="bi:pc" iconColor="maroon">
-    <a href="https://archlinux.org/">Arch Linux</a> + <a href="/en/optimization/performance-advantages/">aggressive optimization</a>
+    <a href="https://archlinux.org/">Arch Linux</a> + <a href="/en/optimization/performance-advantages/">Meowrch system settings</a>
   </PremiumCard>
   <PremiumCard title="Window Managers" icon="bi:window-stack" iconColor="mauve">
-    <a href="https://github.com/baskerville/bspwm">BSPWM</a> (X11) | <a href="https://hyprland.org/">Hyprland</a> (Wayland)
+    <a href="https://github.com/baskerville/bspwm">BSPWM</a> (X11) | <a href="https://hyprland.org/">Hyprland</a> and <a href="/en/meowrch-base/sessions/niri/">Niri</a> (Wayland)
   </PremiumCard>
   <PremiumCard title="Panels" icon="lets-icons:status-list" iconColor="blue">
-    <a href="https://github.com/polybar/polybar">Polybar</a> | <a href="https://github.com/Alexays/Waybar">Waybar</a> | <a href="https://github.com/meowrch/mewline">Mewline</a>
+    <a href="https://github.com/polybar/polybar">Polybar</a> | <a href="https://github.com/Alexays/Waybar">Waybar</a> | <a href="https://github.com/meowrch/mewline-qs">Mewline QS</a>
   </PremiumCard>
   <PremiumCard title="Customization" icon="material-symbols:palette" iconColor="peach">
     <a href="https://github.com/meowrch/pawlette">Pawlette</a> — palette extracted from your wallpaper, applied to every config
@@ -369,7 +363,7 @@ reboot
     <a href="https://github.com/fish-shell/fish-shell">Fish</a> | <a href="https://www.zsh.org">Zsh</a>
   </PremiumCard>
   <PremiumCard title="Menus" icon="solar:widget-4-bold-duotone" iconColor="custom">
-    <a href="https://github.com/davatorium/rofi">Rofi</a> | <a href="https://github.com/meowrch/mewline">Mewline</a>
+    <a href="https://github.com/davatorium/rofi">Rofi</a> | <a href="https://github.com/meowrch/mewline-qs">Mewline QS</a>
   </PremiumCard>
   <PremiumCard title="Notifications" icon="si:notifications-alt-2-duotone" iconColor="design">
     <a href="https://github.com/dunst-project/dunst">Dunst</a> | <a href="https://github.com/ErikReider/SwayNotificationCenter">Swaync</a>
@@ -398,7 +392,7 @@ reboot
   </PremiumCard>
   <PremiumCard title="Wallpapers" icon="material-symbols:wall-art" iconColor="design">
     <b>Super + W</b><br/>
-    Rofi with preview. One button — new desktop look.
+    Photos or live wallpapers with previews.
   </PremiumCard>
   <PremiumCard title="Color Picker" icon="pepicons-pop:color-picker" iconColor="mauve">
     <b>Super + C</b><br/>

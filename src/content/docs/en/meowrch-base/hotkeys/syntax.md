@@ -1,11 +1,11 @@
 ---
 title: Syntax
-description: "How to read and write hotkeys in Meowrch 4.1.1: hl.bind and hl.unbind in the Hyprland Lua config, plus the sxhkd syntax used by BSPWM"
+description: "How to write hotkeys in Hyprland, BSPWM and Niri"
 sidebar:
   order: 1
 ---
 
-Meowrch 4.1.1 uses two different hotkey systems. Pick the section for your window manager.
+Pick your session below. The shortcuts are often the same, but each session has its own config format.
 
 ## Hyprland (Lua)
 
@@ -31,11 +31,11 @@ local subMod = mainMod .. " + SHIFT"
 local bin = os.getenv("XDG_BIN_HOME") or (os.getenv("HOME") .. "/bin")
 ```
 
-| Part | Values used in 4.1.1 |
+| Part | Example values |
 | :--- | :--- |
 | Modifiers | `SUPER`, `SHIFT`, `CTRL`, `ALT` — upper or lower case both work |
 | Named keys | `Return`, `Escape`, `Space`, `Delete`, `Print`, `Tab`, `left`/`right`/`up`/`down`, `mouse_down`/`mouse_up` |
-| Raw keycode | `code:60` — the physical key above Tab (graves/backtick), used for the emoji picker |
+| Raw keycode | `code:60` — the physical key usually labelled period, used for the emoji picker |
 | Mouse buttons | `mouse:272` (left), `mouse:273` (right) |
 
 Key names other than `code:` and `mouse:` are XKB keysyms and are matched case-insensitively, so `"SUPER + k"` and `"SUPER + K"` are the same bind.
@@ -92,7 +92,7 @@ Each line in the file is interpreted as follows:
 | `~` | Replay the event to the focused client as well |
 | `SYMBOL` | Key symbol; find it with `xev` |
 
-The command is executed as `$SHELL -c COMMAND`, so shell variables work — the Meowrch file relies on that and writes `sh $XDG_BIN_HOME/rofi-menus/powermenu.sh`.
+The command is executed as `$SHELL -c COMMAND`, so shell variables work — the Meowrch file relies on that and writes `bash "$XDG_BIN_HOME/menu-dispatch.sh" power`.
 
 For mouse buttons use `button1`, `button2`, … `button24`. You can write a sequence `{SYMBOL_1,...,SYMBOL_N}` and pass a matching list in the command — sxhkd substitutes the element matching the pressed key:
 
@@ -119,8 +119,21 @@ super + Return
 
 sxhkd grabs the **first** matching chord in the file and prints `Hotkey interference found and may not be matched` for the second one. The second command is never executed.
 
-This happens in the shipped 4.1.1 file: `super + shift + Right` is declared once as a window swap and again, further down, as a resize. The swap wins, so `Super + Shift + ←/↑/→/↓` swaps windows and the resize block is dead code. If you add a bind, search `sxhkdrc` for the same chord first — `grep -n "super + shift" ~/.config/bspwm/sxhkdrc`.
+This happens in the default BSPWM config: `super + shift + Right` is declared once as a window swap and again, further down, as a resize. The swap wins, so `Super + Shift + ←/↑/→/↓` swaps windows and the resize block is dead code. If you add a bind, search `sxhkdrc` for the same chord first — `grep -n "super + shift" ~/.config/bspwm/sxhkdrc`.
 
 Reload with `Ctrl + Shift + R`, which runs `bspc wm -r` and restarts `sxhkd` through `initial.sh`. To test a file without touching the session, run `sxhkd -c ~/.config/bspwm/sxhkdrc` in a terminal: it prints syntax errors and interference warnings, and `Ctrl + C` returns you to the running instance.
 
 For more details see the [sxhkd repository](https://github.com/baskerville/sxhkd) or the [Arch Wiki](https://wiki.archlinux.org/title/Sxhkd).
+
+## Niri (KDL)
+
+Default bindings are in `~/.config/niri/default/binds.kdl`. Put your own in `~/.config/niri/userprefs.kdl`. In a normal Niri session, `Mod` means `Super`.
+
+```kdl
+// ~/.config/niri/userprefs.kdl
+binds {
+    Mod+Shift+G { spawn "gimp"; }
+}
+```
+
+Save the file and Niri reloads it. If the bind does not work, run `niri validate` to check for configuration errors.

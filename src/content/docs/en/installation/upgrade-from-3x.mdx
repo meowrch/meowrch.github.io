@@ -19,12 +19,12 @@ A 3.x → 4.x upgrade is a **major** change. Back up `~/.config`, `~/.local/shar
 | :--- | :--- | :--- |
 | Themes | Pawlette 1 with a theme store (`get-store-themes`, `install-theme`, `update-theme`), `.prepaw`/`.postpaw`/`.jsonpaw` patches | Pawlette 2 with palettes and `.pawlette` templates (`apply`, `render`) |
 | Hyprland config | `hyprland.conf` + `bind = MOD,KEY,dispatch,param` | Lua: `hyprland.lua` + `default/*.lua`, `hl.bind(...)` |
-| Wallpapers | `swww` on Wayland | `awww` (maintained fork) |
+| Wallpapers | `swww` on Wayland | `awww` for photos; 4.2.0 adds [live wallpapers](/en/meowrch-base/customization/wallpapers/) |
 | GPU drivers | `chwd` with a local `cachyos-local` repo | `GpuDriversManager` in Builder |
-| Notifications | Dunst on BSPWM | SwayNC on both sessions |
+| Notifications | Dunst on BSPWM | Mewline, with SwayNC on Wayland and Dunst on X11 as alternatives |
 | Screenshots | Flameshot | `satty` + `grim`/`slurp`/`maim` |
 | Audio mixer | `pavucontrol` | `pwvucontrol` |
-| Mewline | Python/Fabric bar with `config.json` | Same build in 4.x; `mewline-qs` (Quickshell) is a separate, unreleased-in-4.1 project |
+| Mewline | Python/Fabric bar with `config.json` | [Mewline QS](/en/meowrch-base/ecosystem/mewline/mewline/) on Quickshell in 4.2.0 |
 
 ## Migration steps
 
@@ -58,9 +58,9 @@ A 3.x → 4.x upgrade is a **major** change. Back up `~/.config`, `~/.local/shar
    ~/.local/bin/set-wallpaper.sh --current
    ```
 
-5. **Add island hotkeys (optional)**
+5. **Check your hotkeys**
 
-   Mewline keys are not installed automatically because `Super + A/W/V/T` belong to Rofi menus. Add the ones you need to `~/.config/hypr/userprefs.lua` using `hl.bind(...)`.
+   In 4.2.0 `Super + A/W/V/T` already open Mewline or Rofi. If you are bringing over `userprefs.lua`, leave out any old `fabric-cli` binds; the new bar does not use them.
 
 6. **Remove leftovers**
 

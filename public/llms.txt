@@ -2,7 +2,7 @@
 # Auto-generated. Do not edit manually.
 site: https://meowrch.github.io
 title: Meowrch Wiki
-description: Arch Linux rice & dotfiles for Hyprland and BSPWM
+description: Meowrch desktop configuration and documentation for Arch Linux
 languages: en, ru
 sitemap: https://meowrch.github.io/sitemap-index.xml
 
@@ -29,6 +29,7 @@ Arch Linux, Hyprland, BSPWM, dotfiles, ricing, customization, optimization, trou
 /en/meowrch-base/customization/wallpapers/
 /en/meowrch-base/ecosystem/bluevein/
 /en/meowrch-base/ecosystem/mewline/configuration/
+/en/meowrch-base/ecosystem/mewline/desktop-mode/
 /en/meowrch-base/ecosystem/mewline/mewline/
 /en/meowrch-base/ecosystem/nemo-tags/
 /en/meowrch-base/ecosystem/pawlette/create-theme/
@@ -39,6 +40,7 @@ Arch Linux, Hyprland, BSPWM, dotfiles, ricing, customization, optimization, trou
 /en/meowrch-base/hotkeys/syntax/
 /en/meowrch-base/sessions/bspwm/
 /en/meowrch-base/sessions/hyprland/
+/en/meowrch-base/sessions/niri/
 /en/meowrch-base/tour/
 /en/meowrch-base/xdg/
 /en/optimization/
@@ -54,6 +56,7 @@ Arch Linux, Hyprland, BSPWM, dotfiles, ricing, customization, optimization, trou
 /en/troubleshooting/nvidia/nvidia-x11-screen-tearing/
 /en/troubleshooting/nvidia/overview/
 /en/usage/
+/en/usage/cli/
 /en/usage/gaming/
 /en/usage/gaming/base/
 /en/usage/gaming/launchers/lutris/
@@ -76,6 +79,7 @@ Arch Linux, Hyprland, BSPWM, dotfiles, ricing, customization, optimization, trou
 /ru/meowrch-base/customization/wallpapers/
 /ru/meowrch-base/ecosystem/bluevein/
 /ru/meowrch-base/ecosystem/mewline/configuration/
+/ru/meowrch-base/ecosystem/mewline/desktop-mode/
 /ru/meowrch-base/ecosystem/mewline/mewline/
 /ru/meowrch-base/ecosystem/nemo-tags/
 /ru/meowrch-base/ecosystem/pawlette/create-theme/
@@ -86,6 +90,7 @@ Arch Linux, Hyprland, BSPWM, dotfiles, ricing, customization, optimization, trou
 /ru/meowrch-base/hotkeys/syntax/
 /ru/meowrch-base/sessions/bspwm/
 /ru/meowrch-base/sessions/hyprland/
+/ru/meowrch-base/sessions/niri/
 /ru/meowrch-base/tour/
 /ru/meowrch-base/xdg/
 /ru/optimization/
@@ -101,6 +106,7 @@ Arch Linux, Hyprland, BSPWM, dotfiles, ricing, customization, optimization, trou
 /ru/troubleshooting/nvidia/nvidia-x11-screen-tearing/
 /ru/troubleshooting/nvidia/overview/
 /ru/usage/
+/ru/usage/cli/
 /ru/usage/gaming/
 /ru/usage/gaming/base/
 /ru/usage/gaming/launchers/lutris/

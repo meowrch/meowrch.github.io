@@ -1,10 +1,16 @@
 ---
 /**
- * Interactive hotkey cheat sheet: switch between Hyprland and BSPWM, filter by
- * text and category. Data comes from `src/data/hotkeys.ts`.
+ * Interactive hotkey cheat sheet: switch sessions, filter by text and category.
  */
-import { hotkeyCategories, hotkeySets } from '../data/hotkeys';
+import { hotkeyCategories, hotkeySets as legacyHotkeySets } from '../data/hotkeys';
+import { hotkeySets42 } from '../data/hotkeys-4.2';
 import { Icon } from '@astrojs/starlight/components';
+
+interface Props {
+	release?: '4.2';
+}
+
+const hotkeySets = Astro.props.release === '4.2' ? hotkeySets42 : legacyHotkeySets;
 
 const labels = {
 	en: {

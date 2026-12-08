@@ -1,62 +1,40 @@
 ---
 title: Updating Meowrch
-description: How to update Meowrch 4.x — update-meowrch, the update checker timer and migrations between releases
+description: Upgrade from Meowrch 4.1 to 4.2.0 and find your backup
 sidebar:
   order: 3
 ---
 
-import { Steps, Aside } from '@astrojs/starlight/components';
+## Upgrade from 4.1 to 4.2.0
 
-Meowrch ships a command line (`meowrch`, part of `meowrch-tools`) that compares your installed version with the latest GitHub release and runs the matching migration when one exists. `update-meowrch` is still available as an alias for `meowrch update`.
-
-## Check for updates
+Update **`meowrch-tools`** first. This migration needs version **3.2.1 or newer**, which provides the `meowrch` command and takes a backup before running the migration.
 
 ```bash
-meowrch update
+yay -S meowrch-tools
+meowrch update 4.2.0
 ```
 
-The command:
+With no version number, `meowrch update` goes to the latest available release with a migration. The old `update-meowrch` invocation still works.
 
-1. reads your version from `/usr/local/share/meowrch/users/$USER/version`
-2. queries GitHub releases for the newest tag
-3. looks for a migration file (`migrate_to_<version>.py` or the `_light` variant) attached to the release
-4. downloads and runs it, or tells you that no migration is required
+Read what the migration will change before confirming. It updates your packages (`pacman -Syu`) and replaces some configuration files. It does not overwrite `~/.config/hypr/userprefs.lua` or `~/.config/niri/userprefs.kdl`. Before running the migration, `meowrch` saves `~/.config` and Pawlette's state to `~/.local/state/meowrch/backups/` and prints the archive path. Keep a separate copy of your own wallpapers in `~/.local/share/wallpapers/` if you do not have one already.
 
-<Aside type="caution" title="Do not update from a broken install">
-If `/usr/local/share/meowrch/users/$USER/.installing` exists, a previous run was interrupted. Finish or reinstall Meowrch before updating — `meowrch update` refuses to continue in that state.
-</Aside>
+:::tip[After an upgrade]
+Log out and back in for the new `mewline-qs` bar. Want to try **Desktop** on Hyprland? After a migration, [build Hyprbars by hand](/en/meowrch-base/ecosystem/mewline/desktop-mode/).
+:::
 
-## Automatic checks
-
-`meowrch-update-checker` is installed as a systemd timer for every user. It runs `meowrch update check` in the user's session context (with `DISPLAY`/`WAYLAND_DISPLAY` set) and shows a notification when a new release is available.
+## Check what is installed
 
 ```bash
-# See the timer status
-systemctl status 'meowrch-update-checker@*.timer'
-
-# Run a check manually for your user
-sudo systemctl start "meowrch-update-checker@$USER.service"
+meowrch status
+meowrch update status
 ```
 
-## Podman/Arch updates
+The first command shows the installed version, session and components. The second lists available migrations. A regular package update (`yay -Syu`) does not migrate the Meowrch dotfiles.
 
-Migrations only handle Meowrch-specific changes. System packages are still updated with your usual tooling:
-
-```bash
-# pacman + AUR helper (yay or paru)
-yay -Syu
-```
-
-<Aside type="tip" title="Backup before a major release">
-Before a major bump (for example 3.x → 4.x) create the same backup Builder offers during installation:
-
-```bash
-mkdir -p ~/meowrch-backup
-cp -a ~/.config ~/meowrch-backup/
-cp -a ~/.local/share/wallpapers ~/meowrch-backup/
-```
-</Aside>
+If an interrupted installation left `/usr/local/share/meowrch/users/$USER/.installing` behind, the updater will stop. Deal with the [interrupted installation](/en/troubleshooting/installer/) first.
 
 ## Upgrading from 3.x
 
-See [Upgrade from 3.x](/en/installation/upgrade-from-3x/) for the list of breaking changes (Pawlette 1 → 2, driver manager, `swww` → `awww`, Hyprland Lua config, Mewline keybindings).
+If you are still on 3.x, start with the [separate upgrade guide](/en/installation/upgrade-from-3x/) for the old Hyprland and Pawlette configs.
+
+[4.2.0 release notes](https://github.com/meowrch/meowrch/releases/tag/v4.2.0) · [All `meowrch` commands](/en/usage/cli/)

@@ -1,115 +1,40 @@
 ---
-title: Mewline
-description: What Mewline is in Meowrch 4.x, how it is installed, and what the status bar and dynamic island can do
+title: Getting to know Mewline
+description: The Mewline QS bar, menus and shortcuts in Meowrch 4.2.0
 sidebar:
   order: 1
 ---
 
-import { Card, CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
+**Mewline** is the top bar and the menus that open from it. In Meowrch 4.2.0 it was rewritten in Quickshell and ships as **`mewline-qs`** for all three sessions: Hyprland, Niri and BSPWM. You do not need to install the old `mewline` package.
 
-**Mewline** is Meowrch's own status bar and "dynamic island". In Meowrch 3.x and 4.x it is the Python + [Fabric](https://github.com/Fabric-Development/fabric) build (`mewline` on the AUR); the Quickshell rewrite (`mewline-qs`) is developed separately and is not part of the 4.1 release.
+![The Mewline QS top bar and open menus](https://raw.githubusercontent.com/meowrch/mewline-qs/v2.7.2/.meta/assets/main.png)
 
-![Mewline overview](https://raw.githubusercontent.com/meowrch/mewline/main/assets/preview.png)
+## Where to start
 
-## What it gives you
+On the left are the workspaces and the **Menu** button with a cat. **Quick access** has apps, clipboard history, emoji, wallpaper and themes. The arrow beside **Menu** reveals the system tray. On the right, click the clock for the calendar, the bell for notifications, and the network icons for the control centre.
 
-<CardGrid>
-  <Card title="Status bar" icon="laptop">
-    Tray, workspaces, clock, combined sound/brightness controls, keyboard layout, battery, power button and OCR.
-  </Card>
-  <Card title="Dynamic island" icon="puzzle">
-    A popup layer with launcher, calendar, notifications, Bluetooth, Wi-Fi, wallpapers, themes, clipboard and emoji.
-  </Card>
-  <Card title="Privacy dots" icon="approve-check-circle">
-    Indicators that light up when an app uses the microphone, camera, geolocation or screen capture.
-  </Card>
-  <Card title="One tool instead of many" icon="setting">
-    Replaces a separate bar, notification daemon, launcher and clipboard manager, and follows Pawlette themes.
-  </Card>
-</CardGrid>
+If you prefer the keyboard, start here:
 
-- **Hyprland and BSPWM support** — the same bar works on both session types
-- **Multi-monitor** — panels are created for every detected display (Hyprland)
-- **Theming** — colors come from Pawlette, so the bar recolors with the wallpaper
-- **OSD** — volume and brightness overlays
-- **Keyboard control** — every island module has a hotkey
-
----
-
-## Installation
-
-In a normal Meowrch install Mewline comes preinstalled from the AUR (`mewline`). To install it on another Arch system:
-
-```bash
-# Runtime dependencies
-sudo pacman -S dart-sass tesseract tesseract-data-eng tesseract-data-rus slurp grim cliphist
-yay -S gnome-bluetooth-3.0 gray-git fabric-cli-git
-
-# Mewline itself
-yay -S mewline-git
-```
-
-Then generate the default config and start the bar:
-
-```bash
-mewline --generate-default-config
-micro ~/.config/mewline/config.json
-mewline
-```
-
-<Aside type="tip" title="Autostart">
-Meowrch starts Mewline through `~/.local/bin/toggle-bar.sh --start`, which is launched from `~/.config/hypr/default/autostart.lua`. If you maintain your own config, call `mewline` once at session start.
-</Aside>
-
-## Bar modules
-
-| Module | Description |
+| Shortcut | What opens |
 | :--- | :--- |
-| `tray` | System tray |
-| `workspaces` | Workspace switcher |
-| `datetime` | Date and time |
-| `combined_controls` | Sound, brightness and privacy dots in one group |
-| `language` | Keyboard layout indicator |
-| `battery` | Charge level and status |
-| `power` | Opens the power menu in the island |
-| `ocr` | OCR of a screen region via Tesseract |
+| `Super + A` | Search for an app |
+| `Super + W` / `Super + T` | [Wallpapers](/en/meowrch-base/customization/wallpapers/) / [themes](/en/meowrch-base/customization/themes/) |
+| `Super + V` | Clipboard history |
+| `Super + P` / `Super + Alt + N` | Control centre / go straight to the Wi-Fi list |
+| `Super + D` / `Super + N` | Calendar / notifications |
+| `Super + I` / `Super + O` | Dashboard and quick access / [Mewline settings](/en/meowrch-base/ecosystem/mewline/configuration/) |
+| `Super + X` | Lock, suspend, log out and shut down |
 
-## Island modules and default keys
+There is also `Super + M` for music and `Super + U` for system usage. See the [cheat sheet](/en/meowrch-base/hotkeys/meowrch-hotkeys/) for the full list.
 
-| Module | Description | Default key |
-| :--- | :--- | :--- |
-| `compact` | Active window and now-playing track | — |
-| `notifications` | Live notifications | — |
-| `power_menu` | Lock, suspend, logout, reboot, shutdown | `Super + Alt + P` |
-| `date_notification` | Calendar and notification history | `Super + Alt + D` |
-| `bluetooth` | Bluetooth devices | `Super + Alt + B` |
-| `app_launcher` | Application launcher | `Super + Alt + A` |
-| `wallpapers` | Wallpaper picker | `Super + Alt + W` |
-| `emoji` | Emoji picker | `Super + Alt + .` |
-| `clipboard` | Clipboard history (`cliphist`) | `Super + Alt + V` |
-| `network` | Wi-Fi and Ethernet | `Super + Alt + N` |
-| `pawlette-themes` | Theme picker | `Super + Alt + T` |
-| `workspaces` | Windows and workspaces overview | `Super + Alt + Tab` |
+:::tip[There is no second shortcut to remember]
+In 4.2.0 `Super + W` opens the wallpaper picker regardless of the bar: Mewline's picker if it is running, Rofi otherwise. The app launcher, theme picker and clipboard work the same way. The calendar and settings do not have a separate menu without Mewline.
+:::
 
-<Aside type="note" title="Keys are not installed automatically">
-Meowrch's dotfiles bind `Super + A/W/V/T/…` to Rofi menus. If you want the `Super + Alt` island keys too, add them to `~/.config/hypr/userprefs.lua` with `hl.bind(...)` — `mewline --create-keybindings` writes the legacy `hyprland.conf` format, which 4.x does not load.
-</Aside>
+## If the bar is missing or you want a different one
 
-## Updating
+**`Super + B`** hides or shows the bar. **`Super + Shift + B`** switches between Mewline and Waybar (Hyprland, Niri) or Polybar (BSPWM). Meowrch remembers the choice separately for each session.
 
-```bash
-yay -Syu mewline
-pkill -f mewline && mewline &
-```
+On Hyprland with Hyprbars set up, there is also a **Desktop** button. It turns on [Desktop Mode](/en/meowrch-base/ecosystem/mewline/desktop-mode/) with floating windows, title bars and a dock.
 
-Mewline merges your `config.json` with defaults, so new options appear automatically after an update.
-
-## Configuration
-
-The config lives at `~/.config/mewline/config.json` and is documented on a separate page:
-
-<LinkCard
-	title="Configuration reference"
-	description="Every config.json option, module parameter and a full example."
-	href="/en/meowrch-base/ecosystem/mewline/configuration/"
-/>
+[Mewline QS repository](https://github.com/meowrch/mewline-qs)

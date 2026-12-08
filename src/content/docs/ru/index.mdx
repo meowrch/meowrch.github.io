@@ -1,10 +1,10 @@
 ---
 title: Добро пожаловать в Meowrch wiki
-description: "Красивые дотфайлы (dotfiles) для Arch Linux: Hyprland (Wayland) и BSPWM (X11), а также документация по установке, хоткеям, темам, обоям и оптимизации."
+description: "Meowrch на Arch Linux: Hyprland, BSPWM и Niri, установка, горячие клавиши, темы, обои и оптимизация."
 template: splash
 hero:
   title: <b>Добро пожаловать в<br>Meowrch Wiki</b>
-  tagline: "<b>Красивые дотфайлы для Arch Linux: Hyprland и BSPWM</b>"
+  tagline: "<b>Красивые дотфайлы для Arch Linux: Hyprland, BSPWM и Niri</b>"
   image:
     html: '<span class="meowrch-hero-sticker-wrap"><img id="meowrch-hero-logo" src="https://raw.githubusercontent.com/meowrch/Branding/main/logo/logo.svg" alt="Meowrch logo" loading="eager" decoding="async" width="400" height="400" /><canvas id="meowrch-hero-progress" width="400" height="400" aria-hidden="true"></canvas></span>'
   actions:
@@ -126,13 +126,13 @@ import videoPreview from '../../../assets/screenshots/video-preview-youtube.png'
   <FeatureCard
     icon="fluent:dual-screen-status-bar-24-filled"
     iconColor="package"
-    title="Два окружения"
-    body="BSPWM (X11) или Hyprland (Wayland) — стабильность или современность."
+    title="Три сессии"
+    body="Плитка в Hyprland или BSPWM, прокручиваемые колонки в Niri."
   />
 </CardGrid>
 
 :::note[Слишком много информации? Не знаете с чего начать?]
-Начните отсюда: **[Установка](/ru/installation/complete-guide/)** • **[Горячие клавиши](/ru/meowrch-base/hotkeys/meowrch-hotkeys/)** • **[Темы](/ru/meowrch-base/customization/themes/)** • **[Обои](/ru/meowrch-base/customization/wallpapers/)** • **[Производительность](/ru/optimization/performance-advantages/)**
+Начните отсюда: **[Что нового в 4.2.0](/ru/changelog/)** • **[Установка](/ru/installation/complete-guide/)** • **[Горячие клавиши](/ru/meowrch-base/hotkeys/meowrch-hotkeys/)** • **[Темы](/ru/meowrch-base/customization/themes/)** • **[Обои](/ru/meowrch-base/customization/wallpapers/)** • **[Производительность](/ru/optimization/performance-advantages/)**
 :::
 
 <div style="margin-top: 4rem; margin-bottom: 3rem;">
@@ -196,7 +196,7 @@ import videoPreview from '../../../assets/screenshots/video-preview-youtube.png'
 <div style="margin-top: 4rem; margin-bottom: 3rem;">
   <h1 id="mewline" style="font-family: 'Roboto', sans-serif; font-weight: 900; font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3rem); color: var(--ctp-text); display: flex; align-items: center; justify-content: flex-start; gap: 0.75rem; margin-bottom: 2rem;">
     <Icon name="rocket" style="color: var(--ctp-mauve); width: clamp(1.6rem, 1.1rem + 1.8vw, 2.5rem); height: clamp(1.6rem, 1.1rem + 1.8vw, 2.5rem);" />
-    Mewline — динамический остров для Linux
+    Mewline QS — панель и динамический островок
   </h1>
 </div>
 
@@ -262,57 +262,51 @@ import videoPreview from '../../../assets/screenshots/video-preview-youtube.png'
     Информация об активном окне и играющей музыке
   </PremiumCard>
   
-  <PremiumCard title="Меню основной информации" icon="mdi:calendar" iconColor="blue">
-    Календарь и история уведомлений<br/>
-    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+Alt+D</code>
+  <PremiumCard title="Календарь и уведомления" icon="mdi:calendar" iconColor="blue">
+    Календарь и центр уведомлений<br/>
+    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+D / Super+N</code>
   </PremiumCard>
   
   <PremiumCard title="Лаунчер приложений" icon="mdi:rocket-launch" iconColor="peach">
     Запуск приложений<br/>
-    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+Alt+A</code>
+    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+A</code>
   </PremiumCard>
   
   <PremiumCard title="Обои" icon="mdi:image-multiple" iconColor="teal">
-    Смена обоев с превью<br/>
-    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+Alt+W</code>
+    Фото, видео, Wallpaper Engine и шейдеры<br/>
+    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+W</code>
   </PremiumCard>
   
   <PremiumCard title="Выбор эмодзи" icon="mdi:emoticon-outline" iconColor="yellow">
     Выбор эмодзи<br/>
-    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+Alt+.</code>
+    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+.</code>
   </PremiumCard>
   
   <PremiumCard title="Буфер обмена" icon="mdi:content-copy" iconColor="sapphire">
     История буфера обмена<br/>
-    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+Alt+V</code>
+    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+V</code>
   </PremiumCard>
   
-  <PremiumCard title="Менеджер сетей" icon="mdi:wifi" iconColor="green">
-    Wi-Fi и Ethernet<br/>
+  <PremiumCard title="Сети Wi-Fi" icon="mdi:wifi" iconColor="green">
+    Сразу к списку сетей<br/>
     <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+Alt+N</code>
   </PremiumCard>
   
-  <PremiumCard title="Рабочие столы" icon="mdi:monitor-multiple" iconColor="maroon">
-    Менеджер окон и рабочих столов<br/>
-    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+Alt+Tab</code>
+  <PremiumCard title="Режим рабочего стола" icon="mdi:monitor-multiple" iconColor="maroon">
+    Заголовки окон и док в Hyprland<br/>
+    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+F11</code>
   </PremiumCard>
   
-  <PremiumCard title="Bluetooth" icon="mdi:bluetooth" iconColor="blue">
-    Управление устройствами<br/>
-    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+Alt+B</code>
+  <PremiumCard title="Центр управления" icon="mdi:bluetooth" iconColor="blue">
+    Wi-Fi, Bluetooth и звук<br/>
+    <code style="font-size: 0.9em; color: var(--ctp-flamingo);">Super+P</code>
   </PremiumCard>
 </CardGrid>
 
-:::note[Клавиши островка в дотфайлах Meowrch]
-Клавиши выше — значения по умолчанию Mewline. В дотфайлах Meowrch сочетания `Super + A/W/V/T/…` заняты Rofi-меню, поэтому добавляйте клавиши островка в `~/.config/hypr/userprefs.lua` через `hl.bind(...)`, если нужны оба набора.
-:::
+:::tip[Один набор клавиш]
+Основные меню открываются теми же клавишами с любой панелью. Если Mewline не запущен, вместо него откроется Rofi.
 
-:::tip[Всё в одной утилите]
-**Да-да. Это всё — в одной утилите.**
-
-Вместо настройки Rofi + Waybar + Dunst + wlogout + network-manager-applet + clipboard manager — **одна команда установки**.
-
-**[📖 Полная документация Mewline](/ru/meowrch-base/ecosystem/mewline/mewline/)** • **[🐛 Сообщить о проблеме](https://github.com/meowrch/mewline/issues)**
+**[Гайд по Mewline](/ru/meowrch-base/ecosystem/mewline/mewline/)** • **[Как включить Desktop Mode](/ru/meowrch-base/ecosystem/mewline/desktop-mode/)**
 :::
 
 <div style="margin-top: 4rem; margin-bottom: 3rem;">
@@ -351,13 +345,13 @@ reboot
 
 <CardGrid>
   <PremiumCard title="Базовая ОС" icon="bi:pc" iconColor="maroon">
-    <a href="https://archlinux.org/">Arch Linux</a> + <a href="/ru/optimization/performance-advantages/">агрессивная оптимизация</a>
+    <a href="https://archlinux.org/">Arch Linux</a> + <a href="/ru/optimization/performance-advantages/">системные настройки Meowrch</a>
   </PremiumCard>
   <PremiumCard title="Оконные менеджеры" icon="bi:window-stack" iconColor="mauve">
-    <a href="https://github.com/baskerville/bspwm">BSPWM</a> (X11) | <a href="https://hyprland.org/">Hyprland</a> (Wayland)
+    <a href="https://github.com/baskerville/bspwm">BSPWM</a> (X11) | <a href="https://hyprland.org/">Hyprland</a> и <a href="/ru/meowrch-base/sessions/niri/">Niri</a> (Wayland)
   </PremiumCard>
   <PremiumCard title="Панели" icon="lets-icons:status-list" iconColor="blue">
-    <a href="https://github.com/polybar/polybar">Polybar</a> | <a href="https://github.com/Alexays/Waybar">Waybar</a> | <a href="https://github.com/meowrch/mewline">Mewline</a>
+    <a href="https://github.com/polybar/polybar">Polybar</a> | <a href="https://github.com/Alexays/Waybar">Waybar</a> | <a href="https://github.com/meowrch/mewline-qs">Mewline QS</a>
   </PremiumCard>
   <PremiumCard title="Кастомизация" icon="material-symbols:palette" iconColor="peach">
     <a href="https://github.com/meowrch/pawlette">Pawlette</a> — палитра из ваших обоев, применяемая ко всем конфигам
@@ -369,7 +363,7 @@ reboot
     <a href="https://github.com/fish-shell/fish-shell">Fish</a> | <a href="https://www.zsh.org">Zsh</a>
   </PremiumCard>
   <PremiumCard title="Меню" icon="solar:widget-4-bold-duotone" iconColor="custom">
-    <a href="https://github.com/davatorium/rofi">Rofi</a> | <a href="https://github.com/meowrch/mewline">Mewline</a>
+    <a href="https://github.com/davatorium/rofi">Rofi</a> | <a href="https://github.com/meowrch/mewline-qs">Mewline QS</a>
   </PremiumCard>
   <PremiumCard title="Уведомления" icon="si:notifications-alt-2-duotone" iconColor="design">
     <a href="https://github.com/dunst-project/dunst">Dunst</a> | <a href="https://github.com/ErikReider/SwayNotificationCenter">Swaync</a>
@@ -398,7 +392,7 @@ reboot
   </PremiumCard>
   <PremiumCard title="Обои" icon="material-symbols:wall-art" iconColor="design">
     <b>Super + W</b><br/>
-    Rofi с предпросмотром. Одна кнопка — новый вид рабочего стола.
+    Фото или живые обои с предпросмотром.
   </PremiumCard>
   <PremiumCard title="Выбор цвета" icon="pepicons-pop:color-picker" iconColor="mauve">
     <b>Super + C</b><br/>

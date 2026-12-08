@@ -47,7 +47,7 @@ const archivePrefixes = registry.locales.flatMap((locale) =>
 export const siteMeta = {
 	site: 'https://meowrch.github.io',
 	title: 'Meowrch Wiki',
-	description: 'Arch Linux rice & dotfiles for Hyprland and BSPWM',
+	description: 'Meowrch desktop configuration and documentation for Arch Linux',
 };
 
 const jsonLd = {

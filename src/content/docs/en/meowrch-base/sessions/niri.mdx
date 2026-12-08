@@ -1,0 +1,35 @@
+---
+title: Niri
+description: Try the Niri session in Meowrch 4.2.0 and find its settings and shortcuts
+sidebar:
+  order: 6
+---
+
+**Niri** is the third session introduced in 4.2.0. It runs on Wayland and arranges windows in columns. A new column can sit just off the edge of your screen instead of squeezing your open windows. Move right to bring it into view.
+
+## Log in to Niri
+
+Select `niri` in Builder's window manager list. If Meowrch is already installed, add the session from a terminal:
+
+```bash
+meowrch wm add niri
+```
+
+Log out and pick **Niri** on the login screen. Your Hyprland and BSPWM sessions stay as they were.
+
+## First shortcuts
+
+- **`Super + ←` / `→`** — focus a neighbouring column.
+- **`Super + Shift + ←` / `→`** — make the column narrower or wider.
+- **`Super + [` / `]`** — take a window into a column / move a window out of a column.
+- **`Super + S`** — show the workspace overview.
+
+Mewline keeps the same menu shortcuts: `Super + A` for apps and `Super + W` for wallpapers. Press `Super + /` for Niri's built-in cheat sheet or see the [hotkey list](/en/meowrch-base/hotkeys/meowrch-hotkeys/).
+
+## Where to put your settings
+
+`~/.config/niri/config.kdl` is the entry point. It includes files from `default/`, then your `userprefs.kdl` and `local.kdl` (if present). Put personal changes in **`~/.config/niri/userprefs.kdl`** so Meowrch updates and reinstalls leave them alone. Niri reads colours from `theme.kdl`, which Pawlette generates from `theme.kdl.pawlette`.
+
+If you cannot log into Niri after an edit, run `niri validate` from another session or a TTY. It will point out the error in the KDL configuration.
+
+[Niri documentation](https://niri-wm.github.io/niri/Configuration%3A-Introduction.html)

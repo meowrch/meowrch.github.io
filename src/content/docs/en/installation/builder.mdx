@@ -3,7 +3,7 @@ title: "Builder: Technical Documentation"
 description: "How Meowrch's automatic Arch Linux installer works in version 4.x: survey, packages, GPU drivers, boot components and post-install steps"
 ---
 
-Builder is Meowrch's automatic Arch Linux setup tool written in Python. It runs an interactive survey, installs packages, applies dotfiles for Hyprland (Wayland) and/or BSPWM (X11), and finishes with system integration (SDDM, Plymouth, GRUB, drivers).
+Builder is Meowrch's Arch Linux installer. It asks what you want to install and sets up the sessions you choose: Hyprland and Niri on Wayland, BSPWM on X11. It can also configure SDDM, Plymouth, GRUB and graphics drivers.
 
 For end-user step-by-step installation, see the [complete installation guide](/en/installation/complete-guide/).
 
@@ -41,12 +41,12 @@ The survey asks nine questions and then lets you pick optional packages by categ
 1. **Backup** — save the existing configuration (`./backup/`)
 2. **Boot components** — any of `grub`, `plymouth`, `sddm`
 3. **GPU drivers** — `nvidia`, `intel`, `amd`; cards detected with `lspci` are pre-selected
-4. **Window managers** — `hyprland` and/or `bspwm`
+4. **Window managers** — `hyprland`, `bspwm`, `niri`; you can choose more than one
 5. **AUR helper** — `yay`, `paru` or `yay-bin` (default)
 6. **Chaotic AUR** — use prebuilt AUR packages for faster installation
 7. **Firefox extensions** — Dark Reader, uBlock Origin, TWP, Unpaywall, Voice Over Translation
 8. **Shell** — `fish` or `zsh`
-9. **Optional packages** — categories `useful`, `development`, `social_media`, `games`, `entertainment`, `office`
+9. **Optional packages** — for example games, work apps and the `wallpapers` category with players for live wallpapers
 
 :::tip
 Some answers adjust the package set: unselected shells, boot components and `update-grub` are removed from the install list. If `dracut` is already present, Builder skips `mkinitcpio`.
@@ -79,8 +79,10 @@ Builder creates the standard user directories and copies `home/.config`, `home/.
 | Group | Examples |
 | :--- | :--- |
 | Base (pacman) | `base-devel`, `pipewire`, `kitty`, `nemo`, `firefox`, `yazi`, `fastfetch`, `btop`, `matugen`, `satty`, `rofi`, fonts |
-| WM-specific | Hyprland: `hyprland`, `waybar`, `awww`, `hyprlock`, `hypridle`, `swaync`, `grim`, `slurp` · BSPWM: `bspwm`, `sxhkd`, `picom`, `polybar`, `dunst`, `feh`, `maim` |
-| AUR | `meowrch-settings`, `meowrch-tools`, `pawlette`, `mewline`, `nemo-tags`, `hotkeyhub-bin`, `pwvucontrol`, `visual-studio-code-bin`, `bibata-cursor-theme-bin`, `firefox-gnome-theme` |
+| WM-specific | Hyprland: `hyprland`, `waybar`, `awww` · BSPWM: `bspwm`, `sxhkd`, `picom`, `polybar`, `feh` · Niri: `niri`, `xwayland-satellite`, `waybar`, `awww` |
+| AUR | `meowrch-settings`, `meowrch-tools`, `pawlette`, `quickshell`, `mewline-qs`, `nemo-tags`, `hotkeyhub-bin`, `pwvucontrol` |
+
+All sessions get Mewline QS. Photos need no optional packages. For videos, Wallpaper Engine and shaders, pick the players you want in `wallpapers` or [install them later](/en/meowrch-base/customization/wallpapers/).
 
 ### 5. GPU drivers
 
